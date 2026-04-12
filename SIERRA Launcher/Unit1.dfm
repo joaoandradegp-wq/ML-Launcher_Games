@@ -1,6 +1,6 @@
 object Form1: TForm1
-  Left = 562
-  Top = 139
+  Left = 253
+  Top = 107
   BorderIcons = [biSystemMenu, biMinimize]
   BorderStyle = bsSingle
   ClientHeight = 467
@@ -26636,11 +26636,11 @@ object Form1: TForm1
       445C5858000000000000}
   end
   object btn_jogar: TRxSpeedButton
-    Left = 211
-    Top = 271
-    Width = 209
-    Height = 33
-    Caption = 'INICIAR'
+    Left = 171
+    Top = 95
+    Width = 286
+    Height = 114
+    Caption = 'INICIAR DEBUGANDO'
     Font.Charset = ANSI_CHARSET
     Font.Color = clWindowText
     Font.Height = -16
@@ -26652,7 +26652,7 @@ object Form1: TForm1
   end
   object logo: TImage
     Left = 87
-    Top = 48
+    Top = 232
     Width = 460
     Height = 215
     AutoSize = True

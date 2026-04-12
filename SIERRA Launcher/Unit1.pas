@@ -47,11 +47,9 @@ var
   Form1: TForm1;
 
 const
-
-Array_SIERRA: Array[1..1] of Campos =
-(  {JOGO}                  {RESOURCE}       {CONFIG}             {EXE}
-  ('SIERRA\Phantasmagoria','.\resource.cfg','sierra_dosbox.conf','SIERRA.exe')
-);
+  PASTA_JOGO   = 'SIERRA\Phantasmagoria\';
+  RESOURCE_CFG = 'resource.cfg';
+  CONF_FILE    = 'sierra_dosbox.conf';
 
 implementation
 
@@ -71,7 +69,7 @@ end;
 procedure TForm1.btn_jogarClick(Sender: TObject);
 begin
   Try
-  CopyFile(PChar(Form1.DIR_App+'BIN\dosbox-0.74.conf'),PChar(Array_SIERRA[1][3]),True);
+  CopyFile(PChar(Form1.DIR_App+'BIN\dosbox-0.74.conf'),PChar(CONF_FILE),True);
   Finally
   AbfWav1.Play;
   end;
@@ -79,14 +77,15 @@ end;
 
 procedure TForm1.abfWav1PlayAfter(Sender: TObject);
 var
-i:Integer;
+i: Integer;
+SL: TStringList;
 begin
 //-------------------------------------
 Sleep(4000);
 //-------------------------------------
 
 Arquivo_DOSBOX_Fisico:=TStringList.Create;
-Arquivo_DOSBOX_Fisico.LoadFromFile(DIR_APP+Array_SIERRA[1][3]);
+Arquivo_DOSBOX_Fisico.LoadFromFile(DIR_APP+CONF_FILE);
 
    for i:=0 to Arquivo_DOSBOX_Fisico.Count-1 do
    begin
@@ -143,22 +142,23 @@ Arquivo_DOSBOX_Fisico.LoadFromFile(DIR_APP+Array_SIERRA[1][3]);
 
     if Pos('[autoexec]',Arquivo_DOSBOX_Fisico[i]) = 1 then
     begin
-    Arquivo_DOSBOX_Fisico.Add('@ECHO OFF');
-    Arquivo_DOSBOX_Fisico.Add('mount c "'+DIR_App+Array_SIERRA[1][1]+'"');
+    //Arquivo_DOSBOX_Fisico.Add('@ECHO OFF');
+    Arquivo_DOSBOX_Fisico.Add('mount c "'+DIR_App+PASTA_JOGO+'"');
     Arquivo_DOSBOX_Fisico.Add('cls');
     Arquivo_DOSBOX_Fisico.Add('c:');
-    Arquivo_DOSBOX_Fisico.Add('sierra '+Array_SIERRA[1][2]);
-    Arquivo_DOSBOX_Fisico.Add('Exit.');
+    Arquivo_DOSBOX_Fisico.Add('sierra '+RESOURCE_CFG);
+    //Arquivo_DOSBOX_Fisico.Add('Exit.');
     end;
 
    end;
 
-Arquivo_DOSBOX_Fisico.SaveToFile(DIR_APP+Array_SIERRA[1][3]);
+Arquivo_DOSBOX_Fisico.SaveToFile(DIR_APP+CONF_FILE);
 Arquivo_DOSBOX_Fisico.Free;
 
 ShellExecute(Handle,'open',pchar(DIR_App+'BIN\DOSBox.exe')
-                          ,pchar('-conf '+Array_SIERRA[1][3]+' -noconsole -c "exit"')
-                          ,pchar(DIR_App),SW_HIDE);
+                          ,pchar('-conf '+CONF_FILE)
+                       //   ,pchar('-conf '+CONF_FILE+' -noconsole -c "exit"')
+                          ,pchar(DIR_App),SW_NORMAL);
 
 //-------------------------------------
 Sleep(4000);
@@ -184,9 +184,9 @@ end;
 
 procedure TForm1.FormDestroy(Sender: TObject);
 begin
-DeleteFile(DIR_App+Array_SIERRA[1][3]);
-DeleteFile('stdout.txt');
-DeleteFile('stderr.txt');
+//DeleteFile(DIR_App+CONF_FILE);
+//DeleteFile('stdout.txt');
+//DeleteFile('stderr.txt');
 end;
 
 procedure TForm1.Sair1Click(Sender: TObject);

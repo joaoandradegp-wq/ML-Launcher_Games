@@ -41,7 +41,7 @@ object AboutBox: TAboutBox
       Width = 187
       Height = 78
       Caption = 
-        'SIERRA Launcher'#13#10'Vers'#227'o 1.0'#13#10#13#10'Rafael Fernando Moreno '#13#10'Mercado ' +
+        'SIERRA Launcher'#13#10'Vers'#227'o 1.1'#13#10#13#10'Rafael Fernando Moreno '#13#10'Mercado ' +
         'Livre: RAFAELFMORENO'#13#10'CPF: 307.334.118-86'
       Font.Charset = ANSI_CHARSET
       Font.Color = clWindowText
