@@ -1,0 +1,3 @@
+[Geral]
+; Pasta onde estão BIN, LUCAS, ISO, WIN... (padrão: pasta do .exe)
+PastaJogos=D:\Jogos\Classicos

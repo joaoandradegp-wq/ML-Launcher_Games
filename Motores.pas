@@ -1,0 +1,260 @@
+﻿unit Motores;
+
+{ Motores de execução: a "receita" de como iniciar cada tipo de jogo.
+  Para um jogo novo normalmente basta escolher um destes motores no Catalogo.pas.
+  Se surgir um tipo de jogo diferente, crie aqui uma nova classe derivada de TMotor
+  e implemente o Executar. }
+
+interface
+
+uses
+  System.SysUtils, System.Classes, System.StrUtils,
+  Winapi.Windows,
+  Jogos, Funcoes;
+
+type
+  { ScummVM: BIN\scummvm.exe -f -n -c"<pasta>\scumm.ini" -p"<pasta>" <id-do-jogo> }
+  TMotorScummVM = class(TMotor)
+  private
+    FPasta: string;     // relativa à PastaJogos, sem '\' no final (ex.: 'LUCAS\DIG')
+    FJogoId: string;    // id do ScummVM (ex.: 'dig')
+  public
+    constructor Create(const APasta, AJogoId: string);
+    procedure Executar(const Ctx: TContexto); override;
+  end;
+
+  { Executa um .exe diretamente. }
+  TMotorExe = class(TMotor)
+  private
+    FExe: string;           // relativo à PastaJogos
+    FPastaTrabalho: string; // relativa à PastaJogos ('' = a própria PastaJogos)
+    FParametros: string;
+    FMostrar: Integer;
+  public
+    constructor Create(const AExe: string; const APastaTrabalho: string = '';
+      const AParametros: string = ''; AMostrar: Integer = SW_SHOW);
+    procedure Executar(const Ctx: TContexto); override;
+  end;
+
+  // DOSBox: gera um .conf novo a partir de um modelo, aplicando os "ajustes"
+  // (chave=valor) e acrescentando as linhas do [autoexec].
+  // Nas linhas do autoexec use:
+  //   {APP}      -> PastaJogos (com '\' no final)
+  //   {ESCOLHA}  -> valor da opção escolhida no combo (ex.: imagem de CD do idioma)
+  TMotorDosBox = class(TMotor)
+  private
+    FConfBase: string;      // modelo, relativo à PastaJogos (ex.: 'BIN\dosbox-0.74.conf')
+    FConfNome: string;      // conf gerado, relativo à PastaJogos
+    FAjustes: TStringList;  // chave=valor
+    FAutoexec: TStringList;
+    FArgumentos: string;
+    FMostrar: Integer;
+    function Expandir(const Linha: string; const Ctx: TContexto): string;
+    procedure GerarConf(const Ctx: TContexto);
+  public
+    constructor Create(const AConfBase, AConfNome: string);
+    destructor Destroy; override;
+    { Cada um devolve Self para permitir encadear: Create(...).Ajuste(...).Linha(...) }
+    function Ajuste(const Chave, Valor: string): TMotorDosBox;
+    function Linha(const Texto: string): TMotorDosBox;
+    function Linhas(const Textos: array of string): TMotorDosBox;
+    { Argumentos extras da linha de comando (depois de -conf) e modo da janela. }
+    function Argumentos(const Valor: string; AMostrar: Integer): TMotorDosBox;
+    procedure Executar(const Ctx: TContexto); override;
+    procedure Limpar(const APastaJogos: string); override;
+  end;
+
+  { PIXRUN (Creature Crunch): PIXRUN.exe "<nome>" <pasta-dados> <drive> "<savegame>" 8 96 DEBUG }
+  TMotorPixRun = class(TMotor)
+  private
+    FExe, FNome, FPastaDados: string;
+  public
+    constructor Create(const AExe, ANome, APastaDados: string);
+    procedure Executar(const Ctx: TContexto); override;
+  end;
+
+implementation
+
+{ TMotorScummVM }
+
+constructor TMotorScummVM.Create(const APasta, AJogoId: string);
+begin
+  inherited Create;
+  FPasta := APasta;
+  FJogoId := AJogoId;
+end;
+
+procedure TMotorScummVM.Executar(const Ctx: TContexto);
+var
+  Pasta: string;
+begin
+  Pasta := Ctx.PastaJogos + FPasta;
+  IniciarProcesso(Ctx.Janela,
+    '"' + Ctx.PastaJogos + 'BIN\scummvm.exe"',
+    '-f -n -c"' + Pasta + '\scumm.ini" -p"' + Pasta + '" ' + FJogoId,
+    Ctx.PastaJogos, SW_HIDE);
+end;
+
+{ TMotorExe }
+
+constructor TMotorExe.Create(const AExe, APastaTrabalho, AParametros: string;
+  AMostrar: Integer);
+begin
+  inherited Create;
+  FExe := AExe;
+  FPastaTrabalho := APastaTrabalho;
+  FParametros := AParametros;
+  FMostrar := AMostrar;
+end;
+
+procedure TMotorExe.Executar(const Ctx: TContexto);
+var
+  Trabalho: string;
+begin
+  if FPastaTrabalho <> '' then
+    Trabalho := Ctx.PastaJogos + FPastaTrabalho
+  else
+    Trabalho := Ctx.PastaJogos;
+  IniciarProcesso(Ctx.Janela, '"' + Ctx.PastaJogos + FExe + '"', FParametros,
+    Trabalho, FMostrar);
+end;
+
+{ TMotorDosBox }
+
+constructor TMotorDosBox.Create(const AConfBase, AConfNome: string);
+begin
+  inherited Create;
+  FConfBase := AConfBase;
+  FConfNome := AConfNome;
+  FAjustes := TStringList.Create;
+  FAutoexec := TStringList.Create;
+  FArgumentos := ' -noconsole -c "exit"';
+  FMostrar := SW_HIDE;
+end;
+
+destructor TMotorDosBox.Destroy;
+begin
+  FAutoexec.Free;
+  FAjustes.Free;
+  inherited;
+end;
+
+function TMotorDosBox.Ajuste(const Chave, Valor: string): TMotorDosBox;
+begin
+  FAjustes.Add(Chave + '=' + Valor);
+  Result := Self;
+end;
+
+function TMotorDosBox.Linha(const Texto: string): TMotorDosBox;
+begin
+  FAutoexec.Add(Texto);
+  Result := Self;
+end;
+
+function TMotorDosBox.Linhas(const Textos: array of string): TMotorDosBox;
+var
+  S: string;
+begin
+  for S in Textos do
+    FAutoexec.Add(S);
+  Result := Self;
+end;
+
+function TMotorDosBox.Argumentos(const Valor: string; AMostrar: Integer): TMotorDosBox;
+begin
+  FArgumentos := Valor;
+  FMostrar := AMostrar;
+  Result := Self;
+end;
+
+function TMotorDosBox.Expandir(const Linha: string; const Ctx: TContexto): string;
+begin
+  Result := StringReplace(Linha, '{APP}', Ctx.PastaJogos, [rfReplaceAll]);
+  Result := StringReplace(Result, '{ESCOLHA}', Ctx.Escolha, [rfReplaceAll]);
+end;
+
+procedure TMotorDosBox.GerarConf(const Ctx: TContexto);
+var
+  Conf: TStringList;
+  i, j: Integer;
+  Chave: string;
+  TemAutoexec: Boolean;
+begin
+  if not FileExists(Ctx.PastaJogos + FConfBase) then
+    raise Exception.CreateFmt('Arquivo de configuração base do DOSBox não encontrado:'#13#10'%s',
+      [Ctx.PastaJogos + FConfBase]);
+
+  Conf := TStringList.Create;
+  try
+    Conf.LoadFromFile(Ctx.PastaJogos + FConfBase);
+
+    // 1) troca o valor das chaves listadas em Ajuste(...)
+    for i := 0 to Conf.Count - 1 do
+      for j := 0 to FAjustes.Count - 1 do
+      begin
+        Chave := FAjustes.Names[j];
+        if StartsStr(Chave + '=', Conf[i]) then
+        begin
+          Conf[i] := Chave + '=' + FAjustes.ValueFromIndex[j];
+          Break;
+        end;
+      end;
+
+    // 2) acrescenta as linhas no final do [autoexec]
+    TemAutoexec := False;
+    for i := 0 to Conf.Count - 1 do
+      if StartsText('[autoexec]', Conf[i]) then
+      begin
+        TemAutoexec := True;
+        Break;
+      end;
+    if not TemAutoexec then
+      Conf.Add('[autoexec]');
+    for i := 0 to FAutoexec.Count - 1 do
+      Conf.Add(Expandir(FAutoexec[i], Ctx));
+
+    Conf.SaveToFile(Ctx.PastaJogos + FConfNome);
+  finally
+    Conf.Free;
+  end;
+end;
+
+procedure TMotorDosBox.Executar(const Ctx: TContexto);
+begin
+  GerarConf(Ctx);
+  IniciarProcesso(Ctx.Janela, Ctx.PastaJogos + 'BIN\DOSBox.exe',
+    '-conf ' + FConfNome + FArgumentos, Ctx.PastaJogos, FMostrar);
+end;
+
+procedure TMotorDosBox.Limpar(const APastaJogos: string);
+begin
+  System.SysUtils.DeleteFile(APastaJogos + FConfNome);
+end;
+
+{ TMotorPixRun }
+
+constructor TMotorPixRun.Create(const AExe, ANome, APastaDados: string);
+begin
+  inherited Create;
+  FExe := AExe;
+  FNome := ANome;
+  FPastaDados := APastaDados;
+end;
+
+procedure TMotorPixRun.Executar(const Ctx: TContexto);
+var
+  Save, Params: string;
+begin
+  // mantém exatamente o formato de parâmetros do launcher original (savegame entre aspas)
+  if Ctx.Escolha <> '' then
+    Save := '"' + Ctx.Escolha + '"'
+  else
+    Save := ' ';
+
+  Params := '"' + FNome + '" ' + Ctx.PastaJogos + FPastaDados + ' ' +
+    ExtractFileDrive(Ctx.PastaJogos) + ' "' + Save + '" 8 96 DEBUG';
+
+  IniciarProcesso(Ctx.Janela, Ctx.PastaJogos + FExe, Params, Ctx.PastaJogos, SW_SHOW);
+end;
+
+end.

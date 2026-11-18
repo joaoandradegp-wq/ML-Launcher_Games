@@ -1,0 +1,246 @@
+﻿unit Jogos;
+
+{ Modelo de dados do ML Launcher: o que é um jogo, um título e um motor de execução.
+  Esta unit NÃO tem interface gráfica nem sabe de DOSBox/ScummVM — isso fica em Motores.pas.
+  Para cadastrar jogos, veja Catalogo.pas. }
+
+interface
+
+uses
+  System.SysUtils, System.Classes, System.Generics.Collections, System.UITypes,
+  Winapi.Windows, Vcl.Graphics, Funcoes;
+
+type
+  { Item de uma lista de opções mostrada ao usuário antes de jogar
+    (idioma do áudio, savegame a carregar...). }
+  TEscolha = record
+    Texto: string;   // o que aparece no combo
+    Valor: string;   // o que o motor recebe em TContexto.Escolha
+    class function Criar(const ATexto, AValor: string): TEscolha; static;
+  end;
+
+  { Tudo que um motor precisa saber na hora de executar. }
+  TContexto = record
+    PastaJogos: string;   // raiz dos jogos, com '\' no final
+    Escolha: string;      // valor da opção selecionada (vazio se não houver)
+    Janela: HWND;         // janela dona (para ShellExecute)
+  end;
+
+  { Estratégia de execução (ScummVM, DOSBox, .exe direto...). Implementações em Motores.pas. }
+  TMotor = class
+  public
+    procedure Executar(const Ctx: TContexto); virtual; abstract;
+    { Chamado ao fechar o launcher, para apagar arquivos temporários gerados. }
+    procedure Limpar(const APastaJogos: string); virtual;
+  end;
+
+  TJogo = class;
+
+  { Um "título" é algo que o botão JOGAR inicia: ex. Monkey Island 1 e Monkey Island 2
+    são dois títulos do mesmo jogo/pacote. }
+  TTitulo = class
+  private
+    FMotor: TMotor;
+  public
+    Jogo: TJogo;
+    Id: string;
+    Legenda: string;              // texto do botão JOGAR quando este título está selecionado
+    Capa: string;                 // nome da imagem no ImageCollection exibida como "card" (opcional)
+    Fundo: string;                // imagem de fundo que substitui a do jogo ao selecionar (opcional)
+    Voz: string;                  // .wav tocado antes de iniciar (relativo à PastaJogos); vazio = usa o do jogo
+    VozFn: TFunc<string, string>; // alternativa dinâmica à Voz (recebe PastaJogos, devolve o caminho)
+    EsperaAntes: Integer;         // ms entre o fim da voz e a execução
+    EsperaDepois: Integer;        // ms até o botão voltar a ficar habilitado
+    Oculto: Boolean;              // True = não vira card; só aparece como alternativo de outro título
+    Alternativo: TTitulo;         // título que entra no lugar ao dar duplo clique
+    OpcaoRotulo: string;          // texto ao lado do combo de opções (ex.: 'Idioma do áudio:')
+    Opcoes: TArray<TEscolha>;     // opções fixas
+    CarregarOpcoes: TFunc<string, TArray<TEscolha>>; // opções dinâmicas (recebe PastaJogos)
+    constructor Create(AJogo: TJogo; const AId, ALegenda: string);
+    destructor Destroy; override;
+    function ArquivoVoz(const APastaJogos: string): string;
+    function ObterOpcoes(const APastaJogos: string): TArray<TEscolha>;
+    function TemOpcoes: Boolean;
+    property Motor: TMotor read FMotor write FMotor; // o título é dono do motor
+  end;
+
+  TExtra = record
+    Texto: string;     // item de menu
+    Alvo: string;      // arquivo/pasta relativo à PastaJogos
+  end;
+
+  TJogo = class
+  public
+    Id: string;
+    Nome: string;
+    Icone: string;                // imagem do ImageCollection usada na lista (ex.: 'ico_dig')
+    Fundo: string;                // imagem de fundo do "palco"
+    ModoFundo: TModoImagem;
+    CorFundo: TColor;
+    Voz: string;                  // .wav padrão dos títulos
+    Dica: string;                 // texto pequeno exibido no palco (opcional)
+    Titulos: TObjectList<TTitulo>;
+    Extras: TList<TExtra>;
+    constructor Create(const AId, ANome, AIcone: string);
+    destructor Destroy; override;
+    function NovoTitulo(const AId, ALegenda: string): TTitulo;
+    procedure AdicionarExtra(const ATexto, AAlvo: string);
+    { Títulos que viram cards (os não-ocultos), na ordem do cadastro. }
+    function TitulosVisiveis: TArray<TTitulo>;
+  end;
+
+  TCatalogo = class
+  public
+    Jogos: TObjectList<TJogo>;
+    constructor Create;
+    destructor Destroy; override;
+    function Novo(const AId, ANome, AIcone: string): TJogo;
+    procedure LimparTemporarios(const APastaJogos: string);
+  end;
+
+implementation
+
+{ TEscolha }
+
+class function TEscolha.Criar(const ATexto, AValor: string): TEscolha;
+begin
+  Result.Texto := ATexto;
+  Result.Valor := AValor;
+end;
+
+{ TMotor }
+
+procedure TMotor.Limpar(const APastaJogos: string);
+begin
+  // por padrão não há nada a limpar
+end;
+
+{ TTitulo }
+
+constructor TTitulo.Create(AJogo: TJogo; const AId, ALegenda: string);
+begin
+  inherited Create;
+  Jogo := AJogo;
+  Id := AId;
+  Legenda := ALegenda;
+  EsperaAntes := 4000;
+  EsperaDepois := 4000;
+end;
+
+destructor TTitulo.Destroy;
+begin
+  FMotor.Free;
+  inherited;
+end;
+
+function TTitulo.ArquivoVoz(const APastaJogos: string): string;
+begin
+  if Assigned(VozFn) then
+    Exit(VozFn(APastaJogos));
+  if Voz <> '' then
+    Result := APastaJogos + Voz
+  else if (Jogo <> nil) and (Jogo.Voz <> '') then
+    Result := APastaJogos + Jogo.Voz
+  else
+    Result := '';
+end;
+
+function TTitulo.ObterOpcoes(const APastaJogos: string): TArray<TEscolha>;
+begin
+  if Assigned(CarregarOpcoes) then
+    Result := CarregarOpcoes(APastaJogos)
+  else
+    Result := Opcoes;
+end;
+
+function TTitulo.TemOpcoes: Boolean;
+begin
+  Result := Assigned(CarregarOpcoes) or (Length(Opcoes) > 0);
+end;
+
+{ TJogo }
+
+constructor TJogo.Create(const AId, ANome, AIcone: string);
+begin
+  inherited Create;
+  Id := AId;
+  Nome := ANome;
+  Icone := AIcone;
+  ModoFundo := miAjustar;
+  CorFundo := clBtnFace;
+  Titulos := TObjectList<TTitulo>.Create(True);
+  Extras := TList<TExtra>.Create;
+end;
+
+destructor TJogo.Destroy;
+begin
+  Extras.Free;
+  Titulos.Free;
+  inherited;
+end;
+
+function TJogo.NovoTitulo(const AId, ALegenda: string): TTitulo;
+begin
+  Result := TTitulo.Create(Self, AId, ALegenda);
+  Titulos.Add(Result);
+end;
+
+procedure TJogo.AdicionarExtra(const ATexto, AAlvo: string);
+var
+  E: TExtra;
+begin
+  E.Texto := ATexto;
+  E.Alvo := AAlvo;
+  Extras.Add(E);
+end;
+
+function TJogo.TitulosVisiveis: TArray<TTitulo>;
+var
+  T: TTitulo;
+  Lista: TList<TTitulo>;
+begin
+  Lista := TList<TTitulo>.Create;
+  try
+    for T in Titulos do
+      if not T.Oculto then
+        Lista.Add(T);
+    Result := Lista.ToArray;
+  finally
+    Lista.Free;
+  end;
+end;
+
+{ TCatalogo }
+
+constructor TCatalogo.Create;
+begin
+  inherited Create;
+  Jogos := TObjectList<TJogo>.Create(True);
+end;
+
+destructor TCatalogo.Destroy;
+begin
+  Jogos.Free;
+  inherited;
+end;
+
+function TCatalogo.Novo(const AId, ANome, AIcone: string): TJogo;
+begin
+  Result := TJogo.Create(AId, ANome, AIcone);
+  Jogos.Add(Result);
+end;
+
+procedure TCatalogo.LimparTemporarios(const APastaJogos: string);
+var
+  J: TJogo;
+  T: TTitulo;
+begin
+  for J in Jogos do
+    for T in J.Titulos do
+      if T.Motor <> nil then
+        T.Motor.Limpar(APastaJogos);
+  System.SysUtils.DeleteFile(APastaJogos + 'stdout.txt');
+  System.SysUtils.DeleteFile(APastaJogos + 'stderr.txt');
+end;
+
+end.

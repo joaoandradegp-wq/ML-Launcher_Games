@@ -1,0 +1,175 @@
+object frmPrincipal: TfrmPrincipal
+  Left = 0
+  Top = 0
+  Caption = 'ML Launcher'
+  ClientHeight = 561
+  ClientWidth = 1040
+  Color = clBtnFace
+  Constraints.MinHeight = 560
+  Constraints.MinWidth = 860
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -12
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  Menu = MainMenu1
+  Position = poScreenCenter
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  OnShow = FormShow
+  TextHeight = 15
+  object pnlLista: TPanel
+    Left = 0
+    Top = 0
+    Width = 280
+    Height = 542
+    Align = alLeft
+    BevelOuter = bvNone
+    TabOrder = 0
+    object edtBusca: TEdit
+      AlignWithMargins = True
+      Left = 3
+      Top = 3
+      Width = 274
+      Height = 23
+      Align = alTop
+      TabOrder = 0
+      TextHint = 'Buscar jogo...'
+      OnChange = edtBuscaChange
+    end
+    object lvJogos: TListView
+      Left = 0
+      Top = 29
+      Width = 280
+      Height = 513
+      Align = alClient
+      Columns = <
+        item
+          AutoSize = True
+        end>
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -15
+      Font.Name = 'Segoe UI'
+      Font.Style = []
+      HideSelection = False
+      ReadOnly = True
+      RowSelect = True
+      ParentFont = False
+      ShowColumnHeaders = False
+      TabOrder = 1
+      ViewStyle = vsReport
+      OnSelectItem = lvJogosSelectItem
+    end
+  end
+  object pnlPalco: TPanel
+    Left = 280
+    Top = 0
+    Width = 760
+    Height = 542
+    Align = alClient
+    BevelOuter = bvNone
+    DoubleBuffered = True
+    ParentBackground = False
+    ParentDoubleBuffered = False
+    TabOrder = 1
+    OnResize = pnlPalcoResize
+    object pbPalco: TPaintBox
+      Left = 0
+      Top = 0
+      Width = 760
+      Height = 542
+      Align = alClient
+      OnDblClick = pbPalcoDblClick
+      OnMouseDown = pbPalcoMouseDown
+      OnMouseMove = pbPalcoMouseMove
+      OnPaint = pbPalcoPaint
+    end
+    object lblDica: TLabel
+      Left = 24
+      Top = 8
+      Width = 712
+      Height = 15
+      Alignment = taCenter
+      AutoSize = False
+      Transparent = True
+      Visible = False
+    end
+    object lblOpcao: TLabel
+      Left = 240
+      Top = 440
+      Width = 3
+      Height = 15
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -12
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+      Transparent = True
+      Visible = False
+    end
+    object cbOpcao: TComboBox
+      Left = 330
+      Top = 436
+      Width = 220
+      Height = 23
+      Style = csDropDownList
+      TabOrder = 0
+      Visible = False
+      OnDropDown = cbOpcaoDropDown
+    end
+    object btnJogar: TButton
+      Left = 260
+      Top = 478
+      Width = 240
+      Height = 40
+      Caption = 'INICIAR'
+      Enabled = False
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      ParentFont = False
+      TabOrder = 1
+      OnClick = btnJogarClick
+    end
+  end
+  object StatusBar1: TStatusBar
+    Left = 0
+    Top = 542
+    Width = 1040
+    Height = 19
+    Panels = <
+      item
+        Width = 320
+      end
+      item
+        Width = 50
+      end>
+  end
+  object MainMenu1: TMainMenu
+    Left = 40
+    Top = 8
+    object mnuArquivo: TMenuItem
+      Caption = '&Arquivo'
+      object mnuSair: TMenuItem
+        Caption = '&Sair'
+        OnClick = mnuSairClick
+      end
+    end
+    object mnuExtras: TMenuItem
+      Caption = '&Extras'
+      Visible = False
+    end
+    object mnuRegistro: TMenuItem
+      Caption = '&Registro'
+      OnClick = mnuRegistroClick
+    end
+    object mnuSobre: TMenuItem
+      Caption = 'S&obre...'
+      OnClick = mnuSobreClick
+    end
+  end
+end

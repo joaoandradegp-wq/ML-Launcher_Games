@@ -1,0 +1,376 @@
+﻿unit Catalogo;
+
+{ ============================================================================
+  CATÁLOGO DE JOGOS  -  ESTE É O ARQUIVO QUE VOCÊ EDITA PARA ADICIONAR UM JOGO.
+
+  Receita rápida (jogo ScummVM, o caso mais comum):
+
+    J := Cat.Novo('meujogo', 'Nome na lista', 'ico_meujogo');
+    J.Fundo := 'bg_lucas';  J.ModoFundo := miCentralizar;
+    J.Voz := 'BIN\meujogo_voice.wav';
+    T := J.NovoTitulo('meujogo', 'INICIAR');
+    T.Capa := 'meujogo_logo';
+    T.Motor := TMotorScummVM.Create('LUCAS\MEUJOGO', 'idscummvm');
+
+  As imagens (ico_meujogo, meujogo_logo...) são os NOMES de itens do ImageCollection.
+  Basta colocar meujogo_logo.png na pasta Imagens\ (ou adicionar no ImageCollection do
+  Imagens.dfm) que ela é encontrada pelo nome do arquivo, sem extensão.
+  ============================================================================ }
+
+interface
+
+uses
+  Jogos;
+
+procedure RegistrarJogos(Cat: TCatalogo);
+
+implementation
+
+uses
+  System.SysUtils, System.Types, System.UITypes, System.Generics.Collections,
+  Winapi.Windows, Vcl.Graphics,
+  Funcoes, Motores;
+
+const
+  { Trecho comum dos jogos Windows 95 rodando dentro do DOSBox (Atmosfear, Hell Cab). }
+  LINHAS_WIN95: array[0..9] of string = (
+    'c:\windows\smartdrv.exe',
+    'cls',
+    'SET PATH=%PATH%;C:\WINDOWS;',
+    'SET TEMP=C:\WINDOWS\TEMP',
+    'lh devlod C:\SB16\DRV\CSP.SYS /UNIT=0 /BLASTER=A:220',
+    'lh devlod C:\SB16\DRV\CTMMSYS.SYS',
+    'SET SOUND=C:\SB16',
+    'SET BLASTER=A220 I7 D1 H5 P330 T6',
+    'SET MIDI=SYNTH:1 MAP:E',
+    'C:\SB16\MIXERSET /P /Q');
+
+const
+  CONF_PADRAO = 'BIN\dosbox-0.74.conf';
+
+{ ---- Ajudantes ---- }
+
+procedure FundoLucas(J: TJogo);
+begin
+  J.Fundo := 'bg_lucas';
+  J.ModoFundo := miCentralizar;
+  J.CorFundo := clBtnFace;
+end;
+
+{ Título ScummVM com um logo único (DIG, Full Throttle, Loom...). }
+procedure JogoScummVMSimples(Cat: TCatalogo; const Id, Nome, Logo, Voz, Pasta,
+  IdScummVM: string; EsperaAntes: Integer);
+var
+  J: TJogo;
+  T: TTitulo;
+begin
+  J := Cat.Novo(Id, Nome, 'ico_' + Id);
+  FundoLucas(J);
+  J.Voz := Voz;
+  T := J.NovoTitulo(Id, 'INICIAR');
+  T.Capa := Logo;
+  T.EsperaAntes := EsperaAntes;
+  T.Motor := TMotorScummVM.Create(Pasta, IdScummVM);
+end;
+
+{ Ajustes de áudio/CPU usados por Twinsen e Time Commando. }
+function DosBoxAudio22k(Motor: TMotorDosBox): TMotorDosBox;
+begin
+  Result := Motor
+    .Ajuste('fullscreen', 'true')
+    .Ajuste('memsize', '30')
+    .Ajuste('core', 'auto')
+    .Ajuste('cycleup', '5000')
+    .Ajuste('cycledown', '5000')
+    .Ajuste('rate', '22050')
+    .Ajuste('blocksize', '2048')
+    .Ajuste('prebuffer', '10')
+    .Ajuste('oplrate', '22050')
+    .Ajuste('pcrate', '22050')
+    .Ajuste('tandyrate', '22050')
+    .Ajuste('buttonwrap', 'true')
+    .Ajuste('keyboardlayout', 'none');
+end;
+
+function ListarSavegamesCrunch(Pasta: string): TArray<TEscolha>;
+var
+  Arqs: TStringDynArray;
+  i: Integer;
+begin
+  Arqs := ListarArquivos(Pasta + 'Class6\Crunch', '*.gam');
+  TArray.Sort<string>(Arqs);
+  SetLength(Result, Length(Arqs) + 1);
+  Result[0] := TEscolha.Criar('NOVO JOGO', '');
+  for i := 0 to High(Arqs) do
+    Result[i + 1] := TEscolha.Criar(ChangeFileExt(ExtractFileName(Arqs[i]), ''), Arqs[i]);
+end;
+
+{ ---- Registro dos jogos ---- }
+
+procedure RegistrarJogos(Cat: TCatalogo);
+var
+  J: TJogo;
+  T, Jack, Cryptic: TTitulo;
+begin
+  // ------------------------------------------------------------------ ALONE IN THE DARK
+  J := Cat.Novo('aitd', 'Alone in the Dark', 'ico_aitd');
+  FundoLucas(J);
+  J.Voz := 'BIN\alone_voice.wav';
+
+  T := J.NovoTitulo('aitd1', 'ALONE IN THE DARK');
+  T.Capa := 'aitd_1';
+  T.EsperaAntes := 1000;
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd1_dosbox.conf')
+    .Ajuste('fullscreen', 'true').Ajuste('fullresolution', 'desktop')
+    .Ajuste('aspect', 'false').Ajuste('core', 'dynamic')
+    .Ajuste('cputype', 'pentium_slow').Ajuste('cycles', '12000')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}INFOGRAM\INDARK"',
+             'imgmount d "{APP}ISO\ALONE1\ALONECD.cue" -t cdrom',
+             'c:', 'cls', 'INDARK.exe', 'Exit.']);
+
+  T := J.NovoTitulo('aitd2', 'ALONE IN THE DARK 2');
+  T.Capa := 'aitd_2';
+  T.EsperaAntes := 1000;
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd2_dosbox.conf')
+    .Ajuste('fullscreen', 'true').Ajuste('fullresolution', 'desktop')
+    .Ajuste('aspect', 'false').Ajuste('core', 'dynamic')
+    .Ajuste('cputype', '486_slow').Ajuste('cycles', '19000')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}INFOGRAM\INDARK2"',
+             'imgmount d "{APP}ISO\ALONE2\AITD2.cue" -t cdrom',
+             'c:', 'cls', 'AITD2.exe', 'Exit.']);
+
+  // Jack in the Dark: escondido, entra no lugar do AITD 2 com duplo clique na capa
+  Jack := J.NovoTitulo('jack', 'JACK IN THE DARK');
+  Jack.Capa := 'aitd_jack';
+  Jack.Oculto := True;
+  Jack.EsperaAntes := 1000;
+  Jack.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd2b_dosbox.conf')
+    .Ajuste('fullscreen', 'true').Ajuste('fullresolution', 'desktop')
+    .Ajuste('aspect', 'false').Ajuste('core', 'dynamic')
+    .Ajuste('cputype', '486_slow')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}INFOGRAM\INDARK2\JACKDARK"',
+             'imgmount d "{APP}ISO\ALONE2\AITD2.cue" -t cdrom',
+             'c:', 'cls', 'indark2.exe 16 1', 'Exit.']);
+  J.Titulos[1].Alternativo := Jack;
+  Jack.Alternativo := J.Titulos[1];
+
+  T := J.NovoTitulo('aitd3', 'ALONE IN THE DARK 3');
+  T.Capa := 'aitd_3';
+  T.EsperaAntes := 1000;
+  T.OpcaoRotulo := 'Idioma do áudio:';
+  T.Opcoes := [TEscolha.Criar('Português (Brasil)', 'ISO\ALONE3\AITD3.cue'),
+               TEscolha.Criar('English', 'ISO\ALONE3_ENG\AITD3.cue')];
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd3_dosbox.conf')
+    .Ajuste('fullscreen', 'true').Ajuste('fullresolution', 'desktop')
+    .Ajuste('aspect', 'false').Ajuste('core', 'dynamic')
+    .Ajuste('cputype', '486_slow').Ajuste('cycles', '26000')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}INFOGRAM\INDARK3"',
+             'imgmount d "{APP}{ESCOLHA}" -t cdrom',
+             'c:', 'cls', 'AITD3.exe', 'Exit.']);
+
+  // ------------------------------------------------------------------ ATMOSFEAR
+  J := Cat.Novo('atmos', 'Atmosfear', 'ico_atmos');
+  J.CorFundo := clBlack;
+  J.Fundo := '';
+  J.AdicionarExtra('Manual (PDF)', 'CARDS\00.pdf');
+  J.AdicionarExtra('Pasta dos cartões de referência', 'CARDS');
+
+  T := J.NovoTitulo('atmos', 'INICIAR');
+  T.Capa := 'atmos_logo';
+  // sorteia uma das vozes AT_*.wav a cada execução
+  T.VozFn := function(Pasta: string): string
+    begin
+      Result := WavAleatorio(Pasta + 'ISO\ATMOSFEAR\', 'AT_', 110 * 1024);
+    end;
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'fear_dosbox.conf')
+    .Ajuste('fullscreen', 'true').Ajuste('fullresolution', 'original')
+    .Ajuste('memsize', '32').Ajuste('aspect', 'false')
+    .Ajuste('scaler', 'normal2x').Ajuste('core', 'auto')
+    .Ajuste('cputype', 'auto').Ajuste('cycles', 'max')
+    .Ajuste('cycleup', '1000').Ajuste('cycledown', '1000')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}WIN\FEAR" -freesize 5000',
+             'mount d "{APP}ISO\ATMOSFEAR"',
+             'c:'])
+    .Linhas(LINHAS_WIN95)
+    .Linhas(['win c:\runexit\runexit C:\FEAR\ATMOS.EXE', 'Exit.']);
+
+  // ------------------------------------------------------------------ BLOOD
+  J := Cat.Novo('blood', 'Blood', 'ico_blood');
+  J.CorFundo := clBlack;
+  J.Voz := 'BIN\blood_voice.wav';
+  J.Dica := 'Dê dois cliques na imagem para alternar entre Blood e Cryptic Passage.';
+
+  T := J.NovoTitulo('blood', 'ONE UNIT: WHOLE BLOOD');
+  T.Fundo := 'blood_1';
+  T.EsperaDepois := 6000;
+  T.Motor := TMotorDosBox.Create('BIN\dosbox-0.74-blood.conf', 'BLOOD\blood_dosbox.conf')
+    .Ajuste('fullscreen', 'true').Ajuste('fullresolution', 'desktop')
+    .Argumentos(' -noconsole -c "exit"', SW_SHOW)
+    .Linhas(['@ECHO OFF', 'mount c "{APP}BLOOD"', 'c:',
+             'imgmount D game.ins -t iso', 'cls', 'BLOOD.exe', 'Exit.']);
+
+  Cryptic := J.NovoTitulo('cryptic', 'CRYPTIC PASSAGE');
+  Cryptic.Fundo := 'blood_cryptic';
+  Cryptic.Oculto := True;
+  Cryptic.EsperaDepois := 6000;
+  Cryptic.Motor := TMotorDosBox.Create('BIN\dosbox-0.74-blood.conf', 'BLOOD\cryptic_dosbox.conf')
+    .Ajuste('fullscreen', 'true').Ajuste('fullresolution', 'desktop')
+    .Argumentos(' -noconsole -c "exit"', SW_SHOW)
+    .Linhas(['@ECHO OFF', 'mount c "{APP}BLOOD"', 'c:',
+             'imgmount D game.ins -t iso', 'cls', 'CRYPTIC.exe', 'Exit.']);
+  J.Titulos[0].Alternativo := Cryptic;
+  Cryptic.Alternativo := J.Titulos[0];
+
+  // ------------------------------------------------------------------ CREATURE CRUNCH
+  J := Cat.Novo('crunch', 'Creature Crunch', 'ico_crunch');
+  J.Fundo := 'crunch_bg';
+  J.CorFundo := TColor(RGB(73, 35, 95));
+  J.Voz := 'ISO\crunch_voice.wav';
+  T := J.NovoTitulo('crunch', 'INICIAR');
+  T.OpcaoRotulo := 'Carregar:';
+  T.CarregarOpcoes := ListarSavegamesCrunch;
+  T.Motor := TMotorPixRun.Create('ISO\PIXCEL\PIXRUN.exe', 'Crunch', 'ISO');
+
+  // ------------------------------------------------------------------ THE DIG
+  JogoScummVMSimples(Cat, 'dig', 'The Dig', 'dig_logo', 'BIN\lucas_voice.wav',
+    'LUCAS\DIG', 'dig', 1000);
+
+  // ------------------------------------------------------------------ MANIAC MANSION / DOTT
+  J := Cat.Novo('dott', 'Maniac Mansion / Day of the Tentacle', 'ico_dott');
+  FundoLucas(J);
+  T := J.NovoTitulo('maniac', 'MANIAC MANSION');
+  T.Capa := 'dott_maniac';
+  T.Voz := 'BIN\mmd_voice.wav';
+  T.EsperaAntes := 1000;
+  T.Motor := TMotorExe.Create('LUCAS\MMD\Maniac.exe', 'LUCAS\MMD');
+  T := J.NovoTitulo('tentacle', 'DAY OF THE TENTACLE');
+  T.Capa := 'dott_tentacle';
+  T.Voz := 'BIN\tentacle_voice.wav';
+  T.EsperaAntes := 5000;
+  T.Motor := TMotorScummVM.Create('LUCAS\DOTT\tentacle', 'tentacle');
+
+  // ------------------------------------------------------------------ FULL THROTTLE
+  JogoScummVMSimples(Cat, 'ft', 'Full Throttle', 'ft_logo', 'BIN\ft_voice.wav',
+    'LUCAS\FT\ft', 'ft', 5000);
+
+  // ------------------------------------------------------------------ TIMEGATE
+  J := Cat.Novo('gate', 'Timegate', 'ico_gate');
+  J.Fundo := 'gate_bg';
+  J.CorFundo := TColor(RGB(49, 8, 10));
+  J.Voz := 'BIN\timegate_voice.wav';
+  T := J.NovoTitulo('gate', 'INICIAR');
+  T.Capa := 'gate_logo';
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'timegate_dosbox.conf')
+    .Ajuste('fullscreen', 'true').Ajuste('fullresolution', 'desktop')
+    .Ajuste('memsize', '16').Ajuste('aspect', 'false').Ajuste('core', 'auto')
+    .Ajuste('cycles', 'auto').Ajuste('cycleup', '1000').Ajuste('cycledown', '500')
+    .Ajuste('gus', 'true')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}INFOGRAM\TIMEGATE"',
+             'imgmount d "{APP}ISO\TIMEGATE.ISO" -t iso',
+             'c:', 'cls', 'TIMEGATE.exe', 'Exit.']);
+
+  // ------------------------------------------------------------------ HELL CAB
+  J := Cat.Novo('hell', 'Hell Cab', 'ico_hell');
+  J.Fundo := 'hell_bg';
+  J.CorFundo := TColor(RGB(255, 190, 0));
+  J.Voz := 'BIN\hell_voice.wav';
+  T := J.NovoTitulo('hell', 'INICIAR');
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'hell_dosbox.conf')
+    .Ajuste('fullscreen', 'true').Ajuste('fullresolution', 'original')
+    .Ajuste('output', 'ddraw').Ajuste('memsize', '32').Ajuste('aspect', 'false')
+    .Ajuste('scaler', 'normal2x').Ajuste('core', 'auto').Ajuste('cputype', 'auto')
+    .Ajuste('cycles', 'max').Ajuste('cycleup', '1000').Ajuste('cycledown', '1000')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}WIN\HELLCAB" -freesize 5000',
+             'imgmount d "{APP}ISO\HELLCAB.iso" -t iso',
+             'c:'])
+    .Linhas(LINHAS_WIN95)
+    .Linhas(['win c:\runexit\runexit C:\HELLCAB\HELLCAB.EXE', 'Exit.']);
+
+  // ------------------------------------------------------------------ INDIANA JONES
+  J := Cat.Novo('indy', 'Indiana Jones', 'ico_indy');
+  FundoLucas(J);
+  J.Voz := 'BIN\indiana_voice.wav';
+  T := J.NovoTitulo('indy3', 'LAST CRUSADE');
+  T.Capa := 'indy_1';
+  T.Motor := TMotorScummVM.Create('LUCAS\crusade', 'indy3');
+  T := J.NovoTitulo('atlantis', 'FATE OF ATLANTIS');
+  T.Capa := 'indy_2';
+  T.Motor := TMotorScummVM.Create('LUCAS\atlantis', 'atlantis');
+
+  // ------------------------------------------------------------------ GABRIEL KNIGHT
+  JogoScummVMSimples(Cat, 'knight', 'Gabriel Knight: Sins of the Fathers', 'gk_logo',
+    'BIN\gk_voice.wav', 'LUCAS\gk1', 'gk1-cd-win', 2000);
+
+  // ------------------------------------------------------------------ LOOM
+  JogoScummVMSimples(Cat, 'loom', 'Loom', 'loom_logo', 'BIN\loom_voice.wav',
+    'LUCAS\LOOM', 'loom', 3000);
+
+  // ------------------------------------------------------------------ MONKEY ISLAND
+  J := Cat.Novo('monkey', 'Monkey Island', 'ico_monkey');
+  FundoLucas(J);
+  J.Voz := 'BIN\monkey_voice.wav';
+  T := J.NovoTitulo('monkey1', 'MONKEY ISLAND');
+  T.Capa := 'monkey_1';
+  T.EsperaAntes := 3000;
+  T.Motor := TMotorScummVM.Create('LUCAS\MONKEY', 'monkey');
+  T := J.NovoTitulo('monkey2', 'MONKEY ISLAND 2');
+  T.Capa := 'monkey_2';
+  T.EsperaAntes := 3000;
+  T.Motor := TMotorScummVM.Create('LUCAS\MONKEY2', 'monkey2');
+
+  // ------------------------------------------------------------------ TWINSEN'S ODYSSEY
+  J := Cat.Novo('ody', 'Little Big Adventure 2 (Twinsen''s Odyssey)', 'ico_ody');
+  J.Fundo := 'ody_bg';
+  J.CorFundo := clBlack;
+  J.Voz := 'BIN\to_voice.wav';
+  T := J.NovoTitulo('ody', 'INICIAR');
+  T.Motor := DosBoxAudio22k(TMotorDosBox.Create(CONF_PADRAO, 'twinsen_dosbox.conf'))
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}TWINSEN"',
+             'imgmount d "{APP}ISO\TWINSEN.CUE" -t iso',
+             'c:', 'cls', 'TWINSEN.exe', 'Exit.']);
+
+  // ------------------------------------------------------------------ SAM & MAX
+  JogoScummVMSimples(Cat, 'samnmax', 'Sam & Max Hit the Road', 'samnmax_logo',
+    'BIN\samnmax_voice.wav', 'LUCAS\SAMNMAX', 'samnmax', 4000);
+
+  // ------------------------------------------------------------------ PHANTASMAGORIA
+  J := Cat.Novo('sierra', 'Phantasmagoria', 'ico_sierra');
+  J.Fundo := 'sierra_bg';
+  J.CorFundo := TColor(RGB(51, 55, 60));
+  J.Voz := 'BIN\sierra_voice.wav';
+  T := J.NovoTitulo('sierra', 'INICIAR DEBUGANDO');
+  T.Capa := 'sierra_logo';
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'sierra_dosbox.conf')
+    .Ajuste('fullscreen', 'true').Ajuste('fullresolution', 'original')
+    .Ajuste('output', 'overlay').Ajuste('machine', 'svga_s3').Ajuste('memsize', '8')
+    .Ajuste('aspect', 'false').Ajuste('scaler', 'normal2x').Ajuste('core', 'auto')
+    .Ajuste('cycles', 'max').Ajuste('rate', '22050').Ajuste('blocksize', '2048')
+    .Ajuste('prebuffer', '10').Ajuste('sbtype', 'sb1').Ajuste('oplrate', '22050')
+    .Ajuste('pcrate', '22050').Ajuste('tandyrate', '22050')
+    .Ajuste('keyboardlayout', 'none')
+    .Argumentos('', SW_NORMAL)   // sem -noconsole: janela de console visível para depuração
+    .Linhas(['mount c "{APP}SIERRA\Phantasmagoria\"', 'cls', 'c:', 'sierra resource.cfg']);
+
+  // ------------------------------------------------------------------ TIME COMMANDO
+  J := Cat.Novo('time', 'Time Commando', 'ico_time');
+  J.Fundo := 'time_bg';
+  J.CorFundo := TColor(RGB(71, 34, 4));
+  J.Voz := 'BIN\time_voice.wav';
+  T := J.NovoTitulo('time', 'INICIAR');
+  T.Capa := 'time_logo';
+  T.Motor := DosBoxAudio22k(TMotorDosBox.Create(CONF_PADRAO, 'timecomm_dosbox.conf'))
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}TIME"',
+             'imgmount d "{APP}ISO\GAME.DAT" -t iso',
+             'c:', 'cls', 'TIMECO.exe', 'Exit.']);
+end;
+
+end.
