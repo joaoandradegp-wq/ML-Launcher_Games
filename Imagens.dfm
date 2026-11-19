@@ -11,8 +11,8 @@ object dmImagens: TdmImagens
     AutoFill = True
     Images = <>
     ImageCollection = Colecao
-    Width = 40
-    Height = 40
+    Width = 24
+    Height = 24
     Left = 112
     Top = 24
   end

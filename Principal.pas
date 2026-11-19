@@ -36,6 +36,7 @@ type
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure FormShow(Sender: TObject);
+    procedure FormAfterMonitorDpiChanged(Sender: TObject; OldDPI, NewDPI: Integer);
     procedure mnuSairClick(Sender: TObject);
     procedure mnuRegistroClick(Sender: TObject);
     procedure mnuSobreClick(Sender: TObject);
@@ -59,6 +60,8 @@ type
     FFundo: TGraphic;
     FOcupado: Boolean;
     FAvisouImagens: Boolean;
+    function S(Valor: Integer): Integer;
+    procedure AjustarIcones;
     procedure PreencherLista(const Filtro: string);
     procedure AbrirJogo(AJogo: TJogo);
     procedure SelecionarSlot(Indice: Integer);
@@ -103,12 +106,40 @@ begin
     Result := clWindowText;
 end;
 
+{ ---------------------------------------------------------------- high DPI }
+
+{ Converte um valor de design (96 DPI) para o DPI do monitor atual. }
+function TfrmPrincipal.S(Valor: Integer): Integer;
+begin
+  Result := MulDiv(Valor, CurrentPPI, 96);
+end;
+
+{ Ajusta o tamanho dos ícones da lista de jogos ao DPI atual do form. }
+procedure TfrmPrincipal.AjustarIcones;
+const
+  ICONE_BASE = 36; // tamanho do ícone em 96 DPI (use 20 ou 32 se preferir)
+begin
+  dmImagens.IconesJogos.SetSize(S(ICONE_BASE), S(ICONE_BASE));
+  // reatribui para o ListView reler o novo tamanho
+  lvJogos.SmallImages := nil;
+  lvJogos.SmallImages := dmImagens.IconesJogos;
+end;
+
+procedure TfrmPrincipal.FormAfterMonitorDpiChanged(Sender: TObject;
+  OldDPI, NewDPI: Integer);
+begin
+  // janela movida entre monitores com escalas diferentes
+  AjustarIcones;
+  Reposicionar;
+  pbPalco.Invalidate;
+end;
+
 { ---------------------------------------------------------------- ciclo de vida }
 
 procedure TfrmPrincipal.FormCreate(Sender: TObject);
 begin
   FSlot := -1;
-  lvJogos.SmallImages := dmImagens.IconesJogos;
+  AjustarIcones;
 
   FCatalogo := TCatalogo.Create;
   RegistrarJogos(FCatalogo);
@@ -307,6 +338,7 @@ end;
 
 procedure TfrmPrincipal.Reposicionar;
 const
+  // valores de design em 96 DPI; sempre convertidos com S() ao usar
   MARGEM = 24;
   GAP = 28;
   BTN_W = 240;
@@ -315,45 +347,46 @@ const
 var
   W, H, i, N, TopoArea, BaseArea, MaxH, MaxW, X, Y, LinhaOpcao, TotalW: Integer;
   G: TGraphic;
-  Escala: Double;
+  Escala, Fator: Double;
   Tam: TArray<TSize>;
 begin
   W := pnlPalco.ClientWidth;
   H := pnlPalco.ClientHeight;
+  Fator := CurrentPPI / 96;
 
-  btnJogar.SetBounds((W - BTN_W) div 2, H - BASE - BTN_H, BTN_W, BTN_H);
-  BaseArea := btnJogar.Top - 8;
+  btnJogar.SetBounds((W - S(BTN_W)) div 2, H - S(BASE) - S(BTN_H), S(BTN_W), S(BTN_H));
+  BaseArea := btnJogar.Top - S(8);
 
   if cbOpcao.Visible then
   begin
-    LinhaOpcao := btnJogar.Top - 12 - cbOpcao.Height;
-    TotalW := lblOpcao.Width + 8 + cbOpcao.Width;
+    LinhaOpcao := btnJogar.Top - S(12) - cbOpcao.Height;
+    TotalW := lblOpcao.Width + S(8) + cbOpcao.Width;
     lblOpcao.Left := (W - TotalW) div 2;
     lblOpcao.Top := LinhaOpcao + (cbOpcao.Height - lblOpcao.Height) div 2;
-    cbOpcao.SetBounds(lblOpcao.Left + lblOpcao.Width + 8, LinhaOpcao,
+    cbOpcao.SetBounds(lblOpcao.Left + lblOpcao.Width + S(8), LinhaOpcao,
       cbOpcao.Width, cbOpcao.Height);
-    BaseArea := LinhaOpcao - 8;
+    BaseArea := LinhaOpcao - S(8);
   end;
 
   TopoArea := 0;
   if lblDica.Visible then
   begin
-    lblDica.SetBounds(MARGEM, 8, W - 2 * MARGEM, lblDica.Height);
-    TopoArea := lblDica.Top + lblDica.Height + 4;
+    lblDica.SetBounds(S(MARGEM), S(8), W - 2 * S(MARGEM), lblDica.Height);
+    TopoArea := lblDica.Top + lblDica.Height + S(4);
   end;
 
   N := TotalDeCards;
   if N = 0 then
     Exit;
 
-  MaxH := BaseArea - TopoArea - 2 * MARGEM;
-  if MaxH < 40 then
-    MaxH := 40;
-  MaxW := (W - 2 * MARGEM - (N - 1) * GAP) div N;
-  if MaxW < 40 then
-    MaxW := 40;
+  MaxH := BaseArea - TopoArea - 2 * S(MARGEM);
+  if MaxH < S(40) then
+    MaxH := S(40);
+  MaxW := (W - 2 * S(MARGEM) - (N - 1) * S(GAP)) div N;
+  if MaxW < S(40) then
+    MaxW := S(40);
 
-  // 1) tamanho de cada card: original, reduzido só se não couber
+  // 1) tamanho de cada card: original (na escala do monitor), reduzido só se não couber
   SetLength(Tam, Length(FCartoes));
   TotalW := 0;
   for i := 0 to High(FCartoes) do
@@ -364,15 +397,15 @@ begin
     G := dmImagens.Imagem(FCartoes[i].Titulo.Capa);
     if G = nil then
       Continue;
-    Escala := 1.0;
-    if G.Width > MaxW then
+    Escala := Fator;
+    if G.Width * Escala > MaxW then
       Escala := MaxW / G.Width;
     if G.Height * Escala > MaxH then
       Escala := MaxH / G.Height;
     Tam[i] := TSize.Create(Round(G.Width * Escala), Round(G.Height * Escala));
     Inc(TotalW, Tam[i].cx);
   end;
-  Inc(TotalW, (N - 1) * GAP);
+  Inc(TotalW, (N - 1) * S(GAP));
 
   // 2) posiciona: centralizado na horizontal e na vertical da área livre
   X := (W - TotalW) div 2;
@@ -385,7 +418,7 @@ begin
     end;
     Y := TopoArea + (BaseArea - TopoArea - Tam[i].cy) div 2;
     FCartoes[i].Area := Rect(X, Y, X + Tam[i].cx, Y + Tam[i].cy);
-    Inc(X, Tam[i].cx + GAP);
+    Inc(X, Tam[i].cx + S(GAP));
   end;
 end;
 
@@ -419,9 +452,9 @@ begin
     if (i = FSlot) and (TotalDeCards > 1) then
     begin
       Cv.Pen.Color := COR_SELECAO;
-      Cv.Pen.Width := 4;
+      Cv.Pen.Width := S(4);
       Cv.Brush.Style := bsClear;
-      Cv.Rectangle(R.Left - 4, R.Top - 4, R.Right + 4, R.Bottom + 4);
+      Cv.Rectangle(R.Left - S(4), R.Top - S(4), R.Right + S(4), R.Bottom + S(4));
       Cv.Brush.Style := bsSolid;
     end;
   end;

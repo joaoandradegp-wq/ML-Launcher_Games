@@ -14,6 +14,7 @@ object frmPrincipal: TfrmPrincipal
   Font.Style = []
   Menu = MainMenu1
   Position = poScreenCenter
+  OnAfterMonitorDpiChanged = FormAfterMonitorDpiChanged
   OnCreate = FormCreate
   OnDestroy = FormDestroy
   OnShow = FormShow
@@ -150,8 +151,8 @@ object frmPrincipal: TfrmPrincipal
       end>
   end
   object MainMenu1: TMainMenu
-    Left = 40
-    Top = 8
+    Left = 13
+    Top = 3
     object mnuArquivo: TMenuItem
       Caption = '&Arquivo'
       object mnuSair: TMenuItem

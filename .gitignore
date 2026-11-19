@@ -1,3 +1,5 @@
 ML-Launcher_Games.zip
 *.dcu
 *.db
+/__history
+*.exe
