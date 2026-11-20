@@ -28,7 +28,7 @@ implementation
 
 uses
   System.SysUtils, System.Types, System.UITypes, System.Generics.Collections,
-  Winapi.Windows, Vcl.Graphics, Funcoes, Motores;
+  Winapi.Windows, Vcl.Graphics, Funcoes, Motores, ShellAPI;
 
 const
   {ATMOSFEAR e HELLCAB}
@@ -313,10 +313,17 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('hell', 'INICIAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'hell_dosbox.conf')
-    .Ajuste('fullscreen', 'true').Ajuste('fullresolution', 'original')
-    .Ajuste('output', 'ddraw').Ajuste('memsize', '32').Ajuste('aspect', 'false')
-    .Ajuste('scaler', 'normal2x').Ajuste('core', 'auto').Ajuste('cputype', 'auto')
-    .Ajuste('cycles', 'max').Ajuste('cycleup', '1000').Ajuste('cycledown', '1000')
+    .Ajuste('fullscreen', 'true')
+    .Ajuste('fullresolution', 'original')
+    .Ajuste('output', 'ddraw')
+    .Ajuste('memsize', '32')
+    .Ajuste('aspect', 'false')
+    .Ajuste('scaler', 'normal2x')
+    .Ajuste('core', 'auto')
+    .Ajuste('cputype', 'auto')
+    .Ajuste('cycles', 'max')
+    .Ajuste('cycleup', '1000')
+    .Ajuste('cycledown', '1000')
     .Linhas(['@ECHO OFF',
              'mount c "{APP}WIN\HELLCAB" -freesize 5000',
              'imgmount d "{APP}ISO\HELLCAB.iso" -t iso',
@@ -424,6 +431,143 @@ begin
              'imgmount d "{APP}ISO\GAME.DAT" -t iso',
              'c:', 'cls', 'TIMECO.exe', 'Exit.']);
   //------------------------------------------------------------
+
+  {SOKOBAN}
+  J := Cat.Novo('sban', 'Sokoban', 'ico_sban');
+  J.Fundo := 'sban_bg';
+  J.CorFundo := TColor(RGB(49, 8, 10));
+  //------------------------------------------------------------
+  T := J.NovoTitulo('sban', 'INICIAR');
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'sokoban_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'auto')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}SBAN"',
+             'c:', 'cls', 'SOKOBAN.exe', 'Exit.']);
+  //------------------------------------------------------------
+
+  {CARMEN SANDIEGO}
+  J := Cat.Novo('carmen', 'Carmen Sandiego', 'ico_carmen');
+  J.Fundo := 'carmen_bg';
+  J.CorFundo := TColor(RGB(49, 8, 10));
+  J.Voz := 'BIN\carmen_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('carmen', 'INICIAR');
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'carmen_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'auto')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}CARMEN"',
+             'c:', 'cls', 'CARMEN.exe', 'Exit.']);
+  //------------------------------------------------------------
+
+  {ELIFOOT 2}
+  J := Cat.Novo('elifoot', 'Elifoot 2', 'ico_elifoot');
+  J.Fundo := 'elifoot_bg';
+  J.CorFundo := TColor(RGB(49, 8, 10));
+  //------------------------------------------------------------
+  T := J.NovoTitulo('elifoot', 'INICIAR');
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'elifoot_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'auto')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}ELIFOOT"',
+             'c:', 'cls', 'ELIFOOT.exe', 'Exit.']);
+  //------------------------------------------------------------
+
+  {HOME ALONE}
+  J := Cat.Novo('home', 'Home Alone', 'ico_home');
+  J.Fundo := 'home_bg';
+  J.CorFundo := TColor(RGB(49, 8, 10));
+  J.Voz := 'BIN\home_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('home', 'INICIAR');
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'home_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'auto')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}HOME"',
+             'c:', 'cls', 'PLAY.exe', 'Exit.']);
+  //------------------------------------------------------------
+
+  {NECRODOME}
+  J := Cat.Novo('necro', 'Necrodome', 'ico_necro');
+  J.Fundo := 'necro_bg';
+  J.CorFundo := TColor(RGB(49, 8, 10));
+  J.Voz := 'BIN\necro_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('necro', 'INICIAR');
+  T.Motor := TMotorExe.Create('NECRO\NECRO95.exe', 'NECRO');
+  //------------------------------------------------------------
+
+  {STREET ROD}
+  J := Cat.Novo('srod', 'Street Rod', 'ico_srod');
+  J.Fundo := 'srod_bg';
+  J.CorFundo := TColor(RGB(49, 8, 10));
+  J.Voz := 'BIN\srod_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('srod', 'INICIAR');
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'srod_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'auto')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}SROD"',
+             'c:', 'cls', 'SR.exe', 'Exit.']);
+  //------------------------------------------------------------
+
+  {PRINCE OF PERSIA}
+  J := Cat.Novo('prince', 'Prince of Persia', 'ico_prince');
+  J.Fundo := 'prince_bg';
+  J.CorFundo := TColor(RGB(49, 8, 10));
+  J.Voz := 'BIN\prince_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('prince', 'INICIAR');
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'prince_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'auto')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}PRINCE"',
+             'c:', 'cls', 'persia.bat', 'Exit.']);
+  //------------------------------------------------------------
+
+
+
 end;
 
 end.
