@@ -566,6 +566,29 @@ begin
              'c:', 'cls', 'persia.bat', 'Exit.']);
   //------------------------------------------------------------
 
+  {WARCRAFT II}
+  J := Cat.Novo('war2', 'Warcraft II', 'ico_war2');
+  J.Fundo := 'war2_bg';
+  J.CorFundo := TColor(RGB(49, 8, 10));
+  //------------------------------------------------------------
+  T := J.NovoTitulo('war2', 'INICIAR');
+  T.Capa := 'war2_logo';
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'war2_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'32')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'auto')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}WAR2"',
+             'c:', 'cls', 'war2.exe', 'Exit.']);
+  //------------------------------------------------------------
+
+
+
 
 
 end;
