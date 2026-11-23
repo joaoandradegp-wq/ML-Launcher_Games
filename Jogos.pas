@@ -8,7 +8,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, System.UITypes,
-  Winapi.Windows, Vcl.Graphics, Funcoes;
+  Winapi.Windows, Vcl.Graphics, Funcoes, System.Types;
 
 type
   { Item de uma lista de opções mostrada ao usuário antes de jogar
@@ -70,23 +70,33 @@ type
     Alvo: string;      // arquivo/pasta relativo à PastaJogos
   end;
 
+  THotspot = record
+    Area: TRect;      // em pixels da imagem original
+    Alvo: string;     // arquivo a abrir (relativo à PastaJogos)
+    Som: string;      // .wav tocado ao abrir (relativo), opcional
+  end;
+
   TJogo = class
   public
     Id: string;
     Nome: string;
-    Icone: string;                // imagem do ImageCollection usada na lista (ex.: 'ico_dig')
-    Fundo: string;                // imagem de fundo do "palco"
+    Icone: string;
+    Fundo: string;
     ModoFundo: TModoImagem;
     CorFundo: TColor;
-    Voz: string;                  // .wav padrão dos títulos
-    Dica: string;                 // texto pequeno exibido no palco (opcional)
+    Voz: string;
+    Dica: string;
     Titulos: TObjectList<TTitulo>;
     Extras: TList<TExtra>;
+    TelaImagem: string;           // <- campos novos aqui, junto dos outros campos
+    TelaSomErro: string;
+    Hotspots: TList<THotspot>;
     constructor Create(const AId, ANome, AIcone: string);
     destructor Destroy; override;
     function NovoTitulo(const AId, ALegenda: string): TTitulo;
     procedure AdicionarExtra(const ATexto, AAlvo: string);
-    { Títulos que viram cards (os não-ocultos), na ordem do cadastro. }
+    procedure AdicionarHotspot(L, T, R, B: Integer; const AAlvo: string;
+      const ASom: string = '');   // <- o método novo fica entre os métodos
     function TitulosVisiveis: TArray<TTitulo>;
   end;
 
@@ -172,10 +182,12 @@ begin
   CorFundo := clBtnFace;
   Titulos := TObjectList<TTitulo>.Create(True);
   Extras := TList<TExtra>.Create;
+  Hotspots := TList<THotspot>.Create;
 end;
 
 destructor TJogo.Destroy;
 begin
+  Hotspots.Free;
   Extras.Free;
   Titulos.Free;
   inherited;
@@ -194,6 +206,16 @@ begin
   E.Texto := ATexto;
   E.Alvo := AAlvo;
   Extras.Add(E);
+end;
+
+procedure TJogo.AdicionarHotspot(L, T, R, B: Integer; const AAlvo, ASom: string);
+var
+  H: THotspot;
+begin
+  H.Area := Rect(L, T, R, B);
+  H.Alvo := AAlvo;
+  H.Som := ASom;
+  Hotspots.Add(H);
 end;
 
 function TJogo.TitulosVisiveis: TArray<TTitulo>;

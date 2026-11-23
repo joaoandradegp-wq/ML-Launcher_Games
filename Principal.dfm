@@ -27,7 +27,6 @@ object frmPrincipal: TfrmPrincipal
     Align = alLeft
     BevelOuter = bvNone
     TabOrder = 0
-    ExplicitHeight = 440
     object edtBusca: TEdit
       AlignWithMargins = True
       Left = 3
@@ -62,7 +61,6 @@ object frmPrincipal: TfrmPrincipal
       TabOrder = 1
       ViewStyle = vsReport
       OnSelectItem = lvJogosSelectItem
-      ExplicitHeight = 411
     end
   end
   object pnlPalco: TPanel
@@ -77,8 +75,6 @@ object frmPrincipal: TfrmPrincipal
     ParentDoubleBuffered = False
     TabOrder = 1
     OnResize = pnlPalcoResize
-    ExplicitWidth = 740
-    ExplicitHeight = 440
     object pbPalco: TPaintBox
       Left = 0
       Top = 0
@@ -155,8 +151,6 @@ object frmPrincipal: TfrmPrincipal
       item
         Width = 50
       end>
-    ExplicitTop = 440
-    ExplicitWidth = 1020
   end
   object MainMenu1: TMainMenu
     Left = 13

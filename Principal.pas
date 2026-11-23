@@ -108,7 +108,7 @@ var
 implementation
 
 uses
-  Imagens, Catalogo, Sobre;
+  Imagens, Catalogo, Sobre, Cartoes;
 
 {$R *.dfm}
 
@@ -782,6 +782,16 @@ var
   Item: TMenuItem;
 begin
   mnuExtras.Clear;
+
+  if FJogo.TelaImagem <> '' then
+  begin
+    Item := TMenuItem.Create(Self);
+    Item.Caption := 'Cartões de referência...';
+    Item.Tag := -1;                      // -1 = abre a tela de cartões
+    Item.OnClick := ExtraClick;
+    mnuExtras.Add(Item);
+  end;
+
   for i := 0 to FJogo.Extras.Count - 1 do
   begin
     Item := TMenuItem.Create(Self);
@@ -797,6 +807,12 @@ procedure TfrmPrincipal.ExtraClick(Sender: TObject);
 var
   Alvo: string;
 begin
+  if TMenuItem(Sender).Tag = -1 then
+  begin
+    TfrmCartoes.Mostrar(Self, FJogo);
+    Exit;
+  end;
+
   Alvo := PastaJogos + FJogo.Extras[TMenuItem(Sender).Tag].Alvo;
   if FileExists(Alvo) or DirectoryExists(Alvo) then
     AbrirComPadrao(Handle, Alvo)

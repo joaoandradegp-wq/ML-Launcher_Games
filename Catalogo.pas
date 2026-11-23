@@ -198,8 +198,15 @@ begin
   {ATMOSFEAR}
   J := Cat.Novo('atmos', 'Atmosfear', 'ico_atmos');
   J.CorFundo := clBlack;
-  J.AdicionarExtra('Manual (PDF)', 'ISO\ATMOSFEAR\CARDS\00.pdf');
-  J.AdicionarExtra('Pasta dos cartões de referência', 'ISO\ATMOSFEAR\CARDS');
+  J.AdicionarExtra('Manual (PDF)', 'CARDS\00.pdf');
+  J.TelaImagem := 'atmos_cards';
+  J.TelaSomErro := 'ISO\ATMOSFEAR\INSTALL\AT_0472C.wav';
+  J.AdicionarHotspot(  8,   8, 201, 233, 'CARDS\01.pdf', 'ISO\ATMOSFEAR\INSTALL\BJUJU2.wav');
+  J.AdicionarHotspot(224,   8, 417, 233, 'CARDS\02.pdf', 'ISO\ATMOSFEAR\INSTALL\BATS.wav');
+  J.AdicionarHotspot(440,   8, 633, 233, 'CARDS\03.pdf', 'ISO\ATMOSFEAR\INSTALL\WITCH.wav');
+  J.AdicionarHotspot(  8, 248, 201, 473, 'CARDS\04.pdf', 'ISO\ATMOSFEAR\INSTALL\EGYPT.wav');
+  J.AdicionarHotspot(224, 248, 417, 473, 'CARDS\05.pdf', 'ISO\ATMOSFEAR\INSTALL\HELEN.wav');
+  J.AdicionarHotspot(440, 248, 633, 473, 'CARDS\06.pdf', 'ISO\ATMOSFEAR\INSTALL\HOWL.wav');
   //------------------------------------------------------------
   T := J.NovoTitulo('atmos', 'JOGAR');  {BOTÃO JOGAR - 02/16}
   T.Capa := 'atmos_logo';
