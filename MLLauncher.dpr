@@ -8,7 +8,8 @@ uses
   Catalogo in 'Catalogo.pas',
   Imagens in 'Imagens.pas' {dmImagens: TDataModule},
   Sobre in 'Sobre.pas' {frmSobre},
-  Principal in 'Principal.pas' {frmPrincipal};
+  Principal in 'Principal.pas' {frmPrincipal},
+  Cartoes in 'Cartoes.pas' {frmCartoes};
 
 {$R *.res}
 
