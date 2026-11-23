@@ -126,6 +126,8 @@ begin
   {ALONE IN THE DARK}
   J := Cat.Novo('aitd', 'Alone in the Dark', 'ico_aitd');
   J.Voz := 'BIN\alone_voice.wav';
+  J.Fundo := 'alone_bg';
+  J.ModoFundo := miEsticar;
   //------------------------------------------------------------
   T := J.NovoTitulo('aitd1', 'ALONE IN THE DARK');
   T.Capa := 'aitd_1';
@@ -138,7 +140,7 @@ begin
     .Ajuste('cputype'       ,'pentium_slow')
     .Ajuste('cycles'        ,'12000')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}INFOGRAM\INDARK"',
+             'mount c "{APP}INSTALL\INFOGRAM\INFOGRAM\INDARK"',
              'imgmount d "{APP}ISO\ALONE1\ALONECD.cue" -t cdrom',
              'c:', 'cls', 'INDARK.exe', 'Exit.']);
   //------------------------------------------------------------
@@ -153,7 +155,7 @@ begin
     .Ajuste('cputype'       ,'486_slow')
     .Ajuste('cycles'        ,'19000')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}INFOGRAM\INDARK2"',
+             'mount c "{APP}INSTALL\INFOGRAM\INDARK2"',
              'imgmount d "{APP}ISO\ALONE2\AITD2.cue" -t cdrom',
              'c:', 'cls', 'AITD2.exe', 'Exit.']);
   //------------------------------------------------------------
@@ -168,7 +170,7 @@ begin
     .Ajuste('core'          ,'dynamic')
     .Ajuste('cputype'       ,'486_slow')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}INFOGRAM\INDARK2\JACKDARK"',
+             'mount c "{APP}INSTALL\INFOGRAM\INDARK2\JACKDARK"',
              'imgmount d "{APP}ISO\ALONE2\AITD2.cue" -t cdrom',
              'c:', 'cls', 'indark2.exe 16 1', 'Exit.']);
   J.Titulos[1].Alternativo := Jack;
@@ -177,7 +179,7 @@ begin
   T := J.NovoTitulo('aitd3', 'ALONE IN THE DARK 3');
   T.Capa := 'aitd_3';
   T.EsperaAntes := 1000;
-  T.OpcaoRotulo := 'Idioma do áudio:';
+  T.OpcaoRotulo := 'Áudio:';
   T.Opcoes := [TEscolha.Criar('Português (Brasil)', 'ISO\ALONE3\AITD3.cue'),
                TEscolha.Criar('English', 'ISO\ALONE3_ENG\AITD3.cue')];
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd3_dosbox.conf')
@@ -188,7 +190,7 @@ begin
     .Ajuste('cputype'       ,'486_slow')
     .Ajuste('cycles'        ,'26000')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}INFOGRAM\INDARK3"',
+             'mount c "{APP}INSTALL\INFOGRAM\INDARK3"',
              'imgmount d "{APP}{ESCOLHA}" -t cdrom',
              'c:', 'cls', 'AITD3.exe', 'Exit.']);
   //------------------------------------------------------------
@@ -196,8 +198,7 @@ begin
   {ATMOSFEAR}
   J := Cat.Novo('atmos', 'Atmosfear', 'ico_atmos');
   J.CorFundo := clBlack;
-  J.Fundo := '';
-  J.AdicionarExtra('Manual (PDF)', 'CARDS\00.pdf');
+  J.AdicionarExtra('Manual (PDF)', 'ISO\ATMOSFEAR\CARDS\00.pdf');
   J.AdicionarExtra('Pasta dos cartões de referência', 'CARDS');
   //------------------------------------------------------------
   T := J.NovoTitulo('atmos', 'INICIAR');
@@ -219,7 +220,7 @@ begin
     .Ajuste('cycleup'       ,'1000')
     .Ajuste('cycledown'     ,'1000')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}WIN\FEAR" -freesize 5000',
+             'mount c "{APP}INSTALL\WIN\FEAR" -freesize 5000',
              'mount d "{APP}ISO\ATMOSFEAR"',
              'c:'])
     .Linhas(LINHAS_WIN95)
@@ -235,23 +236,23 @@ begin
   T := J.NovoTitulo('blood', 'ONE UNIT: WHOLE BLOOD');
   T.Fundo := 'blood_1';
   T.EsperaDepois := 6000;
-  T.Motor := TMotorDosBox.Create('BIN\dosbox-0.74-blood.conf', 'BLOOD\blood_dosbox.conf')
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'blood_dosbox.conf')
     .Ajuste('fullscreen', 'true')
     .Ajuste('fullresolution', 'desktop')
     .Argumentos(' -noconsole -c "exit"', SW_SHOW)
-    .Linhas(['@ECHO OFF', 'mount c "{APP}BLOOD"', 'c:',
-             'imgmount D game.ins -t iso', 'cls', 'BLOOD.exe', 'Exit.']);
+    .Linhas(['@ECHO OFF', 'mount c "{APP}INSTALL\BLOOD"', 'c:',
+             'imgmount D {APP}INSTALL\BLOOD\game.ins -t iso', 'cls', 'BLOOD.exe', 'Exit.']);
   //------------------------------------------------------------
   Cryptic := J.NovoTitulo('cryptic', 'CRYPTIC PASSAGE');
   Cryptic.Fundo := 'blood_cryptic';
   Cryptic.Oculto := True;
   Cryptic.EsperaDepois := 6000;
-  Cryptic.Motor := TMotorDosBox.Create('BIN\dosbox-0.74-blood.conf', 'BLOOD\cryptic_dosbox.conf')
+  Cryptic.Motor := TMotorDosBox.Create(CONF_PADRAO, 'cryptic_dosbox.conf')
     .Ajuste('fullscreen', 'true')
     .Ajuste('fullresolution', 'desktop')
     .Argumentos(' -noconsole -c "exit"', SW_SHOW)
-    .Linhas(['@ECHO OFF', 'mount c "{APP}BLOOD"', 'c:',
-             'imgmount D game.ins -t iso', 'cls', 'CRYPTIC.exe', 'Exit.']);
+    .Linhas(['@ECHO OFF', 'mount c "{APP}INSTALL\BLOOD"', 'c:',
+             'imgmount D {APP}INSTALL\BLOOD\game.ins -t iso', 'cls', 'CRYPTIC.exe', 'Exit.']);
   J.Titulos[0].Alternativo := Cryptic;
   Cryptic.Alternativo := J.Titulos[0];
   //------------------------------------------------------------
@@ -260,17 +261,17 @@ begin
   J := Cat.Novo('crunch', 'Creature Crunch', 'ico_crunch');
   J.Fundo := 'crunch_bg';
   J.CorFundo := TColor(RGB(73, 35, 95));
-  J.Voz := 'ISO\crunch_voice.wav';
+  J.Voz := 'BIN\crunch_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('crunch', 'INICIAR');
   T.OpcaoRotulo := 'Carregar:';
   T.CarregarOpcoes := ListarSavegamesCrunch;
-  T.Motor := TMotorPixRun.Create('ISO\PIXCEL\PIXRUN.exe', 'Crunch', 'ISO');
+  T.Motor := TMotorPixRun.Create('ISO\CLASS6\PIXCEL\PIXRUN.exe', 'Crunch', 'ISO');
   //------------------------------------------------------------
 
   {THE DIG}
   JogoScummVMSimples(Cat, 'dig', 'The Dig', 'dig_logo', 'BIN\lucas_voice.wav',
-    'LUCAS\DIG', 'dig', 1000);
+    'POINT\DIG', 'dig', 1000);
   //------------------------------------------------------------
 
   {MANIAC MANSION / DOTT}
@@ -282,19 +283,19 @@ begin
   T.CapaEscala := 1.3;
   T.Voz := 'BIN\mmd_voice.wav';
   T.EsperaAntes := 1000;
-  T.Motor := TMotorExe.Create('LUCAS\MMD\Maniac.exe', 'LUCAS\MMD');
+  T.Motor := TMotorExe.Create('POINT\MMD\Maniac.exe', 'LUCAS\MMD');
   //------------------------------------------------------------
   T := J.NovoTitulo('tentacle', 'DAY OF THE TENTACLE');
   T.Capa := 'dott_tentacle';
   T.CapaEscala := 1.3;
   T.Voz := 'BIN\tentacle_voice.wav';
   T.EsperaAntes := 5000;
-  T.Motor := TMotorScummVM.Create('LUCAS\DOTT\tentacle', 'tentacle');
+  T.Motor := TMotorScummVM.Create('POINT\DOTT\tentacle', 'tentacle');
   //------------------------------------------------------------
 
   {FULL THROTTLE}
   JogoScummVMSimples(Cat, 'ft', 'Full Throttle', 'ft_logo', 'BIN\ft_voice.wav',
-    'LUCAS\FT\ft', 'ft', 5000);
+    'POINT\FT\ft', 'ft', 5000);
   //------------------------------------------------------------
 
   {TIMEGATE}
@@ -316,8 +317,8 @@ begin
     .Ajuste('cycledown', '500')
     .Ajuste('gus', 'true')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}INFOGRAM\TIMEGATE"',
-             'imgmount d "{APP}ISO\TIMEGATE.ISO" -t iso',
+             'mount c "{APP}INSTALL\INFOGRAM\TIMEGATE"',
+             'imgmount d "{APP}ISO\TIMEGATE\TIMEGATE.ISO" -t iso',
              'c:', 'cls', 'TIMEGATE.exe', 'Exit.']);
   //------------------------------------------------------------
 
@@ -341,8 +342,8 @@ begin
     .Ajuste('cycleup', '1000')
     .Ajuste('cycledown', '1000')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}WIN\HELLCAB" -freesize 5000',
-             'imgmount d "{APP}ISO\HELLCAB.iso" -t iso',
+             'mount c "{APP}INSTALL\WIN\HELLCAB" -freesize 5000',
+             'imgmount d "{APP}ISO\HELLCAB\HELLCAB.iso" -t iso',
              'c:'])
     .Linhas(LINHAS_WIN95)
     .Linhas(['win c:\runexit\runexit C:\HELLCAB\HELLCAB.EXE', 'Exit.']);
@@ -356,22 +357,22 @@ begin
   T := J.NovoTitulo('indy3', 'LAST CRUSADE');
   T.Capa := 'indy_1';
   T.CapaEscala := 1.5;
-  T.Motor := TMotorScummVM.Create('LUCAS\crusade', 'indy3');
+  T.Motor := TMotorScummVM.Create('POINT\CRUSADE', 'indy3');
   //------------------------------------------------------------
   T := J.NovoTitulo('atlantis', 'FATE OF ATLANTIS');
   T.Capa := 'indy_2';
   T.CapaEscala := 1.5;
-  T.Motor := TMotorScummVM.Create('LUCAS\atlantis', 'atlantis');
+  T.Motor := TMotorScummVM.Create('POINT\ATLANTIS', 'atlantis');
   //------------------------------------------------------------
 
   {GABRIEL KNIGHT}
   JogoScummVMSimples(Cat, 'knight', 'Gabriel Knight: Sins of the Fathers', 'gk_logo',
-    'BIN\gk_voice.wav', 'LUCAS\gk1', 'gk1-cd-win', 2000);
+    'BIN\gk_voice.wav', 'POINT\GK', 'gk1-cd-win', 2000);
   //------------------------------------------------------------
 
   {LOOM}
   JogoScummVMSimples(Cat, 'loom', 'Loom', 'loom_logo', 'BIN\loom_voice.wav',
-    'LUCAS\LOOM', 'loom', 3000);
+    'POINT\LOOM', 'loom', 3000);
   //------------------------------------------------------------
 
   {MONKEY ISLAND}
@@ -383,13 +384,13 @@ begin
   T.Capa := 'monkey_1';
   T.CapaEscala := 1.5;
   T.EsperaAntes := 3000;
-  T.Motor := TMotorScummVM.Create('LUCAS\MONKEY', 'monkey');
+  T.Motor := TMotorScummVM.Create('POINT\MONKEY', 'monkey');
   //------------------------------------------------------------
   T := J.NovoTitulo('monkey2', 'MONKEY ISLAND 2');
   T.Capa := 'monkey_2';
   T.CapaEscala := 1.5;
   T.EsperaAntes := 3000;
-  T.Motor := TMotorScummVM.Create('LUCAS\MONKEY2', 'monkey2');
+  T.Motor := TMotorScummVM.Create('POINT\MONKEY2', 'monkey2');
   //------------------------------------------------------------
 
   {TWINSEN'S ODYSSEY}
@@ -400,14 +401,14 @@ begin
   T := J.NovoTitulo('ody', 'INICIAR');
   T.Motor := DosBoxAudio22k(TMotorDosBox.Create(CONF_PADRAO, 'twinsen_dosbox.conf'))
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}TWINSEN"',
-             'imgmount d "{APP}ISO\TWINSEN.CUE" -t iso',
+             'mount c "{APP}INSTALL\TWINSEN"',
+             'imgmount d "{APP}ISO\TWINSEN\TWINSEN.CUE" -t iso',
              'c:', 'cls', 'TWINSEN.exe', 'Exit.']);
   //------------------------------------------------------------
 
   {SAM & MAX}
   JogoScummVMSimples(Cat, 'samnmax', 'Sam & Max Hit the Road', 'samnmax_logo',
-    'BIN\samnmax_voice.wav', 'LUCAS\SAMNMAX', 'samnmax', 4000);
+    'BIN\samnmax_voice.wav', 'POINT\SAMNMAX', 'samnmax', 4000);
   //------------------------------------------------------------
 
   {PHANTASMAGORIA}
@@ -436,7 +437,7 @@ begin
     .Ajuste('tandyrate', '22050')
     .Ajuste('keyboardlayout', 'none')
     .Argumentos('', SW_NORMAL)
-    .Linhas(['mount c "{APP}SIERRA\Phantasmagoria\"', 'cls', 'c:', 'sierra resource.cfg']);
+    .Linhas(['mount c "{APP}INSTALL\SIERRA\Phantasmagoria\"', 'cls', 'c:', 'sierra resource.cfg']);
   //------------------------------------------------------------
 
   {TIME COMMANDO}
@@ -449,8 +450,8 @@ begin
   T.Capa := 'time_logo';
   T.Motor := DosBoxAudio22k(TMotorDosBox.Create(CONF_PADRAO, 'timecomm_dosbox.conf'))
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}TIME"',
-             'imgmount d "{APP}ISO\GAME.DAT" -t iso',
+             'mount c "{APP}INSTALL\TIME"',
+             'imgmount d "{APP}ISO\COMMANDO\GAME.DAT" -t iso',
              'c:', 'cls', 'TIMECO.exe', 'Exit.']);
   //------------------------------------------------------------
 
@@ -470,7 +471,7 @@ begin
     .Ajuste('cycles'        ,'auto')
     .Ajuste('prebuffer'     ,'80')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}SBAN"',
+             'mount c "{APP}DOS\SBAN"',
              'c:', 'cls', 'SOKOBAN.COM', 'Exit.']);
   //------------------------------------------------------------
 
@@ -492,7 +493,7 @@ begin
     .Ajuste('cycles'        ,'auto')
     .Ajuste('prebuffer'     ,'80')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}CARMEN"',
+             'mount c "{APP}DOS\CARMEN"',
              'c:', 'cls', 'CARMEN.exe', 'Exit.']);
   //------------------------------------------------------------
 
@@ -513,7 +514,7 @@ begin
     .Ajuste('cycles'        ,'auto')
     .Ajuste('prebuffer'     ,'80')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}ELIFOOT"',
+             'mount c "{APP}DOS\ELIFOOT"',
              'c:', 'cls', 'ELIFOOT2.exe', 'Exit.']);
   //------------------------------------------------------------
 
@@ -534,7 +535,7 @@ begin
     .Ajuste('cycles'        ,'auto')
     .Ajuste('prebuffer'     ,'80')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}HOME"',
+             'mount c "{APP}DOS\HOME"',
              'c:', 'cls', 'PLAY.exe', 'Exit.']);
   //------------------------------------------------------------
 
@@ -547,7 +548,7 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('necro', 'INICIAR');
   T.Capa := 'necro_logo';
-  T.Motor := TMotorExe.Create('NECRO\NECRO95.exe', 'NECRO');
+  T.Motor := TMotorExe.Create('INSTALL\NECRO\NECRO95.exe', 'NECRO');
   //------------------------------------------------------------
 
   {STREET ROD}
@@ -567,7 +568,7 @@ begin
     .Ajuste('cycles'        ,'auto')
     .Ajuste('prebuffer'     ,'80')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}SROD"',
+             'mount c "{APP}DOS\SROD"',
              'c:', 'cls', 'SR.exe', 'Exit.'])
     .Teclas(8000, '3');
   //------------------------------------------------------------
@@ -590,7 +591,7 @@ begin
     .Ajuste('cycles'        ,'auto')
     .Ajuste('prebuffer'     ,'80')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}PRINCE"',
+             'mount c "{APP}DOS\PRINCE"',
              'c:', 'cls', 'persia.bat', 'Exit.']);
   //------------------------------------------------------------
 
@@ -599,7 +600,7 @@ begin
   J.Fundo := 'war2_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(49, 8, 10));
-  J.Dica := 'No jogo, o suporte é apenas as campanhas de Beyond the Dark Portal.';
+  J.Dica := 'No jogo, selecione apenas as campanhas de Beyond the Dark Portal.';
   //------------------------------------------------------------
   T := J.NovoTitulo('war2', 'INICIAR');
   T.Capa := 'war2_logo';
@@ -616,8 +617,8 @@ begin
     .Ajuste('cycles'        ,'max')
     .Ajuste('prebuffer'     ,'20')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}WAR2"',
-             'mount d "{APP}WAR2" -t cdrom',
+             'mount c "{APP}INSTALL\WAR2"',
+             'mount d "{APP}INSTALL\WAR2" -t cdrom',
              'c:', 'cls', 'war2.exe', 'Exit.']);
   //------------------------------------------------------------
 
