@@ -345,10 +345,12 @@ const
   BTN_H = 40;
   BASE = 24;
 var
-  W, H, i, N, TopoArea, BaseArea, MaxH, MaxW, X, Y, LinhaOpcao, TotalW: Integer;
+  W, H, i, N, TopoArea, BaseArea, BaseCentro, MaxH, MaxW, X, Y, LinhaOpcao, TotalW: Integer;
   G: TGraphic;
   Escala, Fator: Double;
   Tam: TArray<TSize>;
+  JogoTemOpcoes: Boolean;
+  Tit: TTitulo;
 begin
   W := pnlPalco.ClientWidth;
   H := pnlPalco.ClientHeight;
@@ -356,16 +358,27 @@ begin
 
   btnJogar.SetBounds((W - S(BTN_W)) div 2, H - S(BASE) - S(BTN_H), S(BTN_W), S(BTN_H));
   BaseArea := btnJogar.Top - S(8);
+  BaseCentro := BaseArea;   // <- acrescente: área usada só para centralizar
+
+    // reserva a linha de opções se QUALQUER título do jogo tiver opções,
+  // para as capas não "pularem" ao trocar de título
+  JogoTemOpcoes := False;
+  if FJogo <> nil then
+    for Tit in FJogo.Titulos do
+      if Tit.TemOpcoes then
+        JogoTemOpcoes := True;
+
+  LinhaOpcao := btnJogar.Top - S(12) - cbOpcao.Height;
+  if JogoTemOpcoes then
+    BaseArea := LinhaOpcao - S(8);
 
   if cbOpcao.Visible then
   begin
-    LinhaOpcao := btnJogar.Top - S(12) - cbOpcao.Height;
     TotalW := lblOpcao.Width + S(8) + cbOpcao.Width;
     lblOpcao.Left := (W - TotalW) div 2;
     lblOpcao.Top := LinhaOpcao + (cbOpcao.Height - lblOpcao.Height) div 2;
     cbOpcao.SetBounds(lblOpcao.Left + lblOpcao.Width + S(8), LinhaOpcao,
       cbOpcao.Width, cbOpcao.Height);
-    BaseArea := LinhaOpcao - S(8);
   end;
 
   TopoArea := 0;
@@ -386,7 +399,7 @@ begin
   if MaxW < S(40) then
     MaxW := S(40);
 
-  // 1) tamanho de cada card: original (na escala do monitor), reduzido só se não couber
+    // 1) tamanho de cada card: original, reduzido só se não couber
   SetLength(Tam, Length(FCartoes));
   TotalW := 0;
   for i := 0 to High(FCartoes) do
@@ -397,7 +410,9 @@ begin
     G := dmImagens.Imagem(FCartoes[i].Titulo.Capa);
     if G = nil then
       Continue;
-    Escala := Fator;
+    Escala := FCartoes[i].Titulo.CapaEscala * Fator;
+    if Escala <= 0 then
+      Escala := 1.0;
     if G.Width * Escala > MaxW then
       Escala := MaxW / G.Width;
     if G.Height * Escala > MaxH then
@@ -405,6 +420,7 @@ begin
     Tam[i] := TSize.Create(Round(G.Width * Escala), Round(G.Height * Escala));
     Inc(TotalW, Tam[i].cx);
   end;
+
   Inc(TotalW, (N - 1) * S(GAP));
 
   // 2) posiciona: centralizado na horizontal e na vertical da área livre
@@ -416,7 +432,9 @@ begin
       FCartoes[i].Area := TRect.Empty;
       Continue;
     end;
-    Y := TopoArea + (BaseArea - TopoArea - Tam[i].cy) div 2;
+    Y := TopoArea + (BaseCentro - TopoArea - Tam[i].cy) div 2;
+      if Y + Tam[i].cy > BaseArea then      // não invade a linha do combo
+      Y := BaseArea - Tam[i].cy;
     FCartoes[i].Area := Rect(X, Y, X + Tam[i].cx, Y + Tam[i].cy);
     Inc(X, Tam[i].cx + S(GAP));
   end;

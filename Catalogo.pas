@@ -50,7 +50,7 @@ CONF_PADRAO = 'BIN\dosbox-0.74.conf';
 procedure FundoLucas(J: TJogo);
 begin
 J.Fundo := 'bg_lucas';
-J.ModoFundo := miCentralizar;
+J.ModoFundo := miLadrilhar;
 J.CorFundo := clBtnFace;
 end;
 
@@ -62,12 +62,25 @@ J:TJogo;
 T:TTitulo;
 begin
 J := Cat.Novo(Id, Nome, 'ico_' + Id);
-FundoLucas(J);
+
+   if id = 'ft' then
+   begin
+   J.Fundo := 'ft_bg';
+   J.ModoFundo := miLadrilhar;
+   end
+   else
+   FundoLucas(J);
+
 J.Voz := Voz;
+
 T := J.NovoTitulo(Id, 'INICIAR');
 T.Capa := Logo;
 T.EsperaAntes := EsperaAntes;
 T.Motor := TMotorScummVM.Create(Pasta, IdScummVM);
+
+   if (Id = 'ft') or (Id = 'dig') then
+   T.CapaEscala := 1.3;
+
 end;
 
 { Ajustes de áudio/CPU usados por Twinsen e Time Commando. }
@@ -266,12 +279,14 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('maniac', 'MANIAC MANSION');
   T.Capa := 'dott_maniac';
+  T.CapaEscala := 1.3;
   T.Voz := 'BIN\mmd_voice.wav';
   T.EsperaAntes := 1000;
   T.Motor := TMotorExe.Create('LUCAS\MMD\Maniac.exe', 'LUCAS\MMD');
   //------------------------------------------------------------
   T := J.NovoTitulo('tentacle', 'DAY OF THE TENTACLE');
   T.Capa := 'dott_tentacle';
+  T.CapaEscala := 1.3;
   T.Voz := 'BIN\tentacle_voice.wav';
   T.EsperaAntes := 5000;
   T.Motor := TMotorScummVM.Create('LUCAS\DOTT\tentacle', 'tentacle');
@@ -285,6 +300,7 @@ begin
   {TIMEGATE}
   J := Cat.Novo('gate', 'Timegate', 'ico_gate');
   J.Fundo := 'gate_bg';
+  J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(49, 8, 10));
   J.Voz := 'BIN\timegate_voice.wav';
   //------------------------------------------------------------
@@ -339,10 +355,12 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('indy3', 'LAST CRUSADE');
   T.Capa := 'indy_1';
+  T.CapaEscala := 1.5;
   T.Motor := TMotorScummVM.Create('LUCAS\crusade', 'indy3');
   //------------------------------------------------------------
   T := J.NovoTitulo('atlantis', 'FATE OF ATLANTIS');
   T.Capa := 'indy_2';
+  T.CapaEscala := 1.5;
   T.Motor := TMotorScummVM.Create('LUCAS\atlantis', 'atlantis');
   //------------------------------------------------------------
 
@@ -363,11 +381,13 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('monkey1', 'MONKEY ISLAND');
   T.Capa := 'monkey_1';
+  T.CapaEscala := 1.5;
   T.EsperaAntes := 3000;
   T.Motor := TMotorScummVM.Create('LUCAS\MONKEY', 'monkey');
   //------------------------------------------------------------
   T := J.NovoTitulo('monkey2', 'MONKEY ISLAND 2');
   T.Capa := 'monkey_2';
+  T.CapaEscala := 1.5;
   T.EsperaAntes := 3000;
   T.Motor := TMotorScummVM.Create('LUCAS\MONKEY2', 'monkey2');
   //------------------------------------------------------------
@@ -393,7 +413,8 @@ begin
   {PHANTASMAGORIA}
   J := Cat.Novo('sierra', 'Phantasmagoria', 'ico_sierra');
   J.Fundo := 'sierra_bg';
-  J.CorFundo := TColor(RGB(51, 55, 60));
+  J.ModoFundo := miEsticar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\sierra_voice.wav';
   T := J.NovoTitulo('sierra', 'INICIAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'sierra_dosbox.conf')
@@ -421,7 +442,8 @@ begin
   {TIME COMMANDO}
   J := Cat.Novo('time', 'Time Commando', 'ico_time');
   J.Fundo := 'time_bg';
-  J.CorFundo := TColor(RGB(71, 34, 4));
+  J.ModoFundo := miEsticar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\time_voice.wav';
   T := J.NovoTitulo('time', 'INICIAR');
   T.Capa := 'time_logo';
@@ -435,7 +457,7 @@ begin
   {SOKOBAN}
   J := Cat.Novo('sban', 'Sokoban', 'ico_sban');
   J.Fundo := 'sban_bg';
-  J.CorFundo := TColor(RGB(49, 8, 10));
+  J.CorFundo := TColor(clWhite);
   //------------------------------------------------------------
   T := J.NovoTitulo('sban', 'INICIAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'sokoban_dosbox.conf')
@@ -449,13 +471,14 @@ begin
     .Ajuste('prebuffer'     ,'80')
     .Linhas(['@ECHO OFF',
              'mount c "{APP}SBAN"',
-             'c:', 'cls', 'SOKOBAN.exe', 'Exit.']);
+             'c:', 'cls', 'SOKOBAN.COM', 'Exit.']);
   //------------------------------------------------------------
 
   {CARMEN SANDIEGO}
   J := Cat.Novo('carmen', 'Carmen Sandiego', 'ico_carmen');
   J.Fundo := 'carmen_bg';
-  J.CorFundo := TColor(RGB(49, 8, 10));
+  J.ModoFundo := miEsticar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\carmen_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('carmen', 'INICIAR');
@@ -476,7 +499,8 @@ begin
   {ELIFOOT 2}
   J := Cat.Novo('elifoot', 'Elifoot 2', 'ico_elifoot');
   J.Fundo := 'elifoot_bg';
-  J.CorFundo := TColor(RGB(49, 8, 10));
+  J.ModoFundo := miEsticar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
   //------------------------------------------------------------
   T := J.NovoTitulo('elifoot', 'INICIAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'elifoot_dosbox.conf')
@@ -490,13 +514,13 @@ begin
     .Ajuste('prebuffer'     ,'80')
     .Linhas(['@ECHO OFF',
              'mount c "{APP}ELIFOOT"',
-             'c:', 'cls', 'ELIFOOT.exe', 'Exit.']);
+             'c:', 'cls', 'ELIFOOT2.exe', 'Exit.']);
   //------------------------------------------------------------
 
   {HOME ALONE}
   J := Cat.Novo('home', 'Home Alone', 'ico_home');
   J.Fundo := 'home_bg';
-  J.CorFundo := TColor(RGB(49, 8, 10));
+  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\home_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('home', 'INICIAR');
@@ -517,17 +541,19 @@ begin
   {NECRODOME}
   J := Cat.Novo('necro', 'Necrodome', 'ico_necro');
   J.Fundo := 'necro_bg';
-  J.CorFundo := TColor(RGB(49, 8, 10));
+  J.ModoFundo := miLadrilhar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\necro_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('necro', 'INICIAR');
+  T.Capa := 'necro_logo';
   T.Motor := TMotorExe.Create('NECRO\NECRO95.exe', 'NECRO');
   //------------------------------------------------------------
 
   {STREET ROD}
   J := Cat.Novo('srod', 'Street Rod', 'ico_srod');
   J.Fundo := 'srod_bg';
-  J.CorFundo := TColor(RGB(49, 8, 10));
+  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\srod_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('srod', 'INICIAR');
@@ -542,13 +568,15 @@ begin
     .Ajuste('prebuffer'     ,'80')
     .Linhas(['@ECHO OFF',
              'mount c "{APP}SROD"',
-             'c:', 'cls', 'SR.exe', 'Exit.']);
+             'c:', 'cls', 'SR.exe', 'Exit.'])
+    .Teclas(8000, '3');
   //------------------------------------------------------------
 
   {PRINCE OF PERSIA}
   J := Cat.Novo('prince', 'Prince of Persia', 'ico_prince');
   J.Fundo := 'prince_bg';
-  J.CorFundo := TColor(RGB(49, 8, 10));
+  J.ModoFundo := miEsticar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('prince', 'INICIAR');
@@ -569,27 +597,29 @@ begin
   {WARCRAFT II}
   J := Cat.Novo('war2', 'Warcraft II', 'ico_war2');
   J.Fundo := 'war2_bg';
+  J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(49, 8, 10));
+  J.Dica := 'No jogo, o suporte é apenas as campanhas de Beyond the Dark Portal.';
   //------------------------------------------------------------
   T := J.NovoTitulo('war2', 'INICIAR');
   T.Capa := 'war2_logo';
+  T.CapaEscala := 0.7;
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'war2_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
-    .Ajuste('memsize'       ,'32')
-    .Ajuste('aspect'        ,'false')
-    .Ajuste('core'          ,'auto')
+    .Ajuste('output'        ,'overlay')
+    .Ajuste('memsize'       ,'64')
+    .Ajuste('aspect'        ,'true')
+    .Ajuste('scaler'        ,'normal2x')
+    .Ajuste('core'          ,'dynamic')
     .Ajuste('cputype'       ,'auto')
-    .Ajuste('cycles'        ,'auto')
-    .Ajuste('prebuffer'     ,'80')
+    .Ajuste('cycles'        ,'max')
+    .Ajuste('prebuffer'     ,'20')
     .Linhas(['@ECHO OFF',
              'mount c "{APP}WAR2"',
+             'mount d "{APP}WAR2" -t cdrom',
              'c:', 'cls', 'war2.exe', 'Exit.']);
   //------------------------------------------------------------
-
-
-
-
 
 end;
 

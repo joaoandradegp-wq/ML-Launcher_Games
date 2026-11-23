@@ -46,6 +46,7 @@ type
     Id: string;
     Legenda: string;              // texto do botão JOGAR quando este título está selecionado
     Capa: string;                 // nome da imagem no ImageCollection exibida como "card" (opcional)
+    CapaEscala: Double;           // 1.0 = tamanho original; 1.5 = 150%...
     Fundo: string;                // imagem de fundo que substitui a do jogo ao selecionar (opcional)
     Voz: string;                  // .wav tocado antes de iniciar (relativo à PastaJogos); vazio = usa o do jogo
     VozFn: TFunc<string, string>; // alternativa dinâmica à Voz (recebe PastaJogos, devolve o caminho)
@@ -123,6 +124,7 @@ begin
   Jogo := AJogo;
   Id := AId;
   Legenda := ALegenda;
+  CapaEscala := 1.0;
   EsperaAntes := 4000;
   EsperaDepois := 4000;
 end;

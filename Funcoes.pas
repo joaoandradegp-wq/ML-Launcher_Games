@@ -7,7 +7,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Types, System.IOUtils, System.Math,
-  System.IniFiles,
+  System.IniFiles, System.StrUtils,
   Winapi.Windows, Winapi.ShellAPI, Winapi.MMSystem,
   Vcl.Graphics;
 
@@ -15,8 +15,9 @@ type
   { Como a imagem é encaixada numa área:
     miEsticar     - preenche toda a área (pode distorcer)
     miAjustar     - cabe inteira, mantendo a proporção, centralizada
-    miCentralizar - tamanho original, centralizada }
-  TModoImagem = (miEsticar, miAjustar, miCentralizar);
+    miCentralizar - tamanho original, centralizada
+    miLadrilhar   - repete a imagem lado a lado, em tamanho original }
+  TModoImagem = (miEsticar, miAjustar, miCentralizar, miLadrilhar);
 
 const
   VERSAO_APP = '1.0';
@@ -59,7 +60,112 @@ procedure AbrirComPadrao(Janela: HWND; const Alvo: string);
 procedure IniciarProcesso(Janela: HWND; const Exe, Parametros, PastaTrabalho: string;
   Mostrar: Integer);
 
+// Espera a janela do DOSBox ficar ativa, aguarda AtrasoMs e digita a sequência nela.
+// Em Sequencia, letras minúsculas e números são digitados como estão; teclas especiais
+// entre chaves: ENTER, ESC, SPACE, TAB, UP, DOWN, LEFT, RIGHT, F1..F12 e WAIT=500
+// (pausa em ms). Exemplos: '3'   '3{ENTER}'   '{WAIT=1000}n{ENTER}'
+// Roda em thread própria, sem travar a tela.
+procedure EnviarTeclasAoDOSBox(AtrasoMs: Integer; const Sequencia: string);
+
 implementation
+
+{ ---------------------------------------------------------------- teclas no DOSBox }
+
+function TituloJanelaAtiva: string;
+var
+  H: HWND;
+  Buf: array[0..255] of Char;
+begin
+  H := GetForegroundWindow;
+  if H = 0 then
+    Exit('');
+  GetWindowText(H, Buf, Length(Buf));
+  Result := Buf;
+end;
+
+procedure PressionarTecla(VK: Word);
+var
+  Entrada: TInput;
+begin
+  ZeroMemory(@Entrada, SizeOf(Entrada));
+  Entrada.Itype := INPUT_KEYBOARD;
+  Entrada.ki.wVk := VK;
+  Entrada.ki.wScan := MapVirtualKey(VK, 0);
+
+  SendInput(1, Entrada, SizeOf(TInput));      // tecla para baixo
+  Sleep(80);                                   // o jogo precisa "ver" a tecla pressionada
+  Entrada.ki.dwFlags := KEYEVENTF_KEYUP;
+  SendInput(1, Entrada, SizeOf(TInput));      // tecla para cima
+end;
+
+procedure EnviarSequencia(const Seq: string);
+var
+  i, Fim, N: Integer;
+  Tok: string;
+  VK: SmallInt;
+begin
+  i := 1;
+  while i <= Length(Seq) do
+  begin
+    if Seq[i] = '{' then
+    begin
+      Fim := PosEx('}', Seq, i);
+      if Fim = 0 then
+        Break;
+      Tok := UpperCase(Copy(Seq, i + 1, Fim - i - 1));
+      i := Fim + 1;
+
+      if StartsText('WAIT=', Tok) then
+        Sleep(StrToIntDef(Copy(Tok, 6, 10), 500))
+      else if Tok = 'ENTER' then PressionarTecla(VK_RETURN)
+      else if Tok = 'ESC' then PressionarTecla(VK_ESCAPE)
+      else if Tok = 'SPACE' then PressionarTecla(VK_SPACE)
+      else if Tok = 'TAB' then PressionarTecla(VK_TAB)
+      else if Tok = 'UP' then PressionarTecla(VK_UP)
+      else if Tok = 'DOWN' then PressionarTecla(VK_DOWN)
+      else if Tok = 'LEFT' then PressionarTecla(VK_LEFT)
+      else if Tok = 'RIGHT' then PressionarTecla(VK_RIGHT)
+      else if (Tok <> '') and (Tok[1] = 'F') then
+      begin
+        N := StrToIntDef(Copy(Tok, 2, 2), 0);
+        if (N >= 1) and (N <= 12) then
+          PressionarTecla(VK_F1 + N - 1);
+      end;
+    end
+    else
+    begin
+      VK := VkKeyScan(LowerCase(Seq[i])[1]);
+      if VK <> -1 then
+        PressionarTecla(VK and $FF);
+      Inc(i);
+    end;
+    Sleep(150);
+  end;
+end;
+
+procedure EnviarTeclasAoDOSBox(AtrasoMs: Integer; const Sequencia: string);
+begin
+  TThread.CreateAnonymousThread(
+    procedure
+    var
+      T0: Cardinal;
+    begin
+      // espera até 20 s a janela do DOSBox ficar em primeiro plano
+      T0 := GetTickCount;
+      while (GetTickCount - T0 < 20000) and
+            (Pos('DOSBOX', UpperCase(TituloJanelaAtiva)) = 0) do
+        Sleep(200);
+
+      if Pos('DOSBOX', UpperCase(TituloJanelaAtiva)) = 0 then
+        Exit;
+      Sleep(AtrasoMs);
+      // só digita se o DOSBox ainda estiver ativo (evita digitar em outro programa)
+      if Pos('DOSBOX', UpperCase(TituloJanelaAtiva)) > 0 then
+        EnviarSequencia(Sequencia);
+    end).Start;
+end;
+
+{ ---------------------------------------------------------------- pastas }
 
 function PastaDoExe: string;
 begin
@@ -101,6 +207,8 @@ begin
   end;
 end;
 
+{ ---------------------------------------------------------------- desenho }
+
 function CalcularRetangulo(const Area: TRect; LarguraImg, AlturaImg: Integer;
   Modo: TModoImagem): TRect;
 var
@@ -132,11 +240,37 @@ end;
 
 procedure DesenharImagem(ACanvas: TCanvas; const Area: TRect; Img: TGraphic;
   Modo: TModoImagem);
+var
+  X, Y: Integer;
 begin
   if (Img = nil) or Img.Empty then
     Exit;
+
+  if Img is TWICImage then
+    TWICImage(Img).InterpolationMode := wipmHighQualityCubic;
+
+  if Modo = miLadrilhar then
+  begin
+    if (Img.Width <= 0) or (Img.Height <= 0) then
+      Exit;
+    Y := Area.Top;
+    while Y < Area.Bottom do
+    begin
+      X := Area.Left;
+      while X < Area.Right do
+      begin
+        ACanvas.Draw(X, Y, Img);
+        Inc(X, Img.Width);
+      end;
+      Inc(Y, Img.Height);
+    end;
+    Exit;
+  end;
+
   ACanvas.StretchDraw(CalcularRetangulo(Area, Img.Width, Img.Height, Modo), Img);
 end;
+
+{ ---------------------------------------------------------------- arquivos e som }
 
 function ListarArquivos(const Pasta, Mascara: string): TStringDynArray;
 begin
@@ -194,6 +328,8 @@ begin
   if FileExists(Arquivo) then
     PlaySound(PChar(Arquivo), 0, SND_FILENAME or SND_SYNC or SND_NODEFAULT);
 end;
+
+{ ---------------------------------------------------------------- processos }
 
 procedure AbrirComPadrao(Janela: HWND; const Alvo: string);
 begin

@@ -49,17 +49,21 @@ type
     FAutoexec: TStringList;
     FArgumentos: string;
     FMostrar: Integer;
+    FTeclas: string;        // sequência digitada no DOSBox depois de aberto
+    FTeclasAtraso: Integer; // espera (ms) antes de digitar
     function Expandir(const Linha: string; const Ctx: TContexto): string;
     procedure GerarConf(const Ctx: TContexto);
   public
     constructor Create(const AConfBase, AConfNome: string);
     destructor Destroy; override;
-    { Cada um devolve Self para permitir encadear: Create(...).Ajuste(...).Linha(...) }
+    // Cada um devolve Self para permitir encadear: Create(...).Ajuste(...).Linha(...)
     function Ajuste(const Chave, Valor: string): TMotorDosBox;
     function Linha(const Texto: string): TMotorDosBox;
     function Linhas(const Textos: array of string): TMotorDosBox;
-    { Argumentos extras da linha de comando (depois de -conf) e modo da janela. }
+    // Argumentos extras da linha de comando (depois de -conf) e modo da janela.
     function Argumentos(const Valor: string; AMostrar: Integer): TMotorDosBox;
+    // Digita teclas no DOSBox depois de AtrasoMs (ex.: Teclas(4000, '3'))
+    function Teclas(AtrasoMs: Integer; const Sequencia: string): TMotorDosBox;
     procedure Executar(const Ctx: TContexto); override;
     procedure Limpar(const APastaJogos: string); override;
   end;
@@ -167,6 +171,13 @@ begin
   Result := Self;
 end;
 
+function TMotorDosBox.Teclas(AtrasoMs: Integer; const Sequencia: string): TMotorDosBox;
+begin
+  FTeclasAtraso := AtrasoMs;
+  FTeclas := Sequencia;
+  Result := Self;
+end;
+
 function TMotorDosBox.Expandir(const Linha: string; const Ctx: TContexto): string;
 begin
   Result := StringReplace(Linha, '{APP}', Ctx.PastaJogos, [rfReplaceAll]);
@@ -224,6 +235,8 @@ begin
   GerarConf(Ctx);
   IniciarProcesso(Ctx.Janela, Ctx.PastaJogos + 'BIN\DOSBox.exe',
     '-conf ' + FConfNome + FArgumentos, Ctx.PastaJogos, FMostrar);
+  if FTeclas <> '' then
+    EnviarTeclasAoDOSBox(FTeclasAtraso, FTeclas);
 end;
 
 procedure TMotorDosBox.Limpar(const APastaJogos: string);
