@@ -396,9 +396,12 @@ begin
   {TWINSEN'S ODYSSEY}
   J := Cat.Novo('ody', 'Twinsen''s Odyssey', 'ico_ody');
   J.Fundo := 'ody_bg';
+  J.ModoFundo := miEsticar;
   J.CorFundo := clBlack;
   J.Voz := 'BIN\to_voice.wav';
   T := J.NovoTitulo('ody', 'INICIAR');
+  T.Capa := 'ody_logo';
+  T.CapaEscala := 0.3;
   T.Motor := DosBoxAudio22k(TMotorDosBox.Create(CONF_PADRAO, 'twinsen_dosbox.conf'))
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL\TWINSEN"',
