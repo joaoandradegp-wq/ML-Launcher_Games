@@ -2,8 +2,8 @@ object frmPrincipal: TfrmPrincipal
   Left = 0
   Top = 0
   Caption = 'ML Launcher'
-  ClientHeight = 459
-  ClientWidth = 1020
+  ClientHeight = 399
+  ClientWidth = 1000
   Color = clBtnFace
   Constraints.MinHeight = 560
   Constraints.MinWidth = 860
@@ -23,11 +23,11 @@ object frmPrincipal: TfrmPrincipal
     Left = 0
     Top = 0
     Width = 280
-    Height = 440
+    Height = 380
     Align = alLeft
     BevelOuter = bvNone
     TabOrder = 0
-    ExplicitHeight = 542
+    ExplicitHeight = 440
     object edtBusca: TEdit
       AlignWithMargins = True
       Left = 3
@@ -43,7 +43,7 @@ object frmPrincipal: TfrmPrincipal
       Left = 0
       Top = 29
       Width = 280
-      Height = 411
+      Height = 351
       Align = alClient
       Columns = <
         item
@@ -62,14 +62,14 @@ object frmPrincipal: TfrmPrincipal
       TabOrder = 1
       ViewStyle = vsReport
       OnSelectItem = lvJogosSelectItem
-      ExplicitHeight = 513
+      ExplicitHeight = 411
     end
   end
   object pnlPalco: TPanel
     Left = 280
     Top = 0
-    Width = 740
-    Height = 440
+    Width = 720
+    Height = 380
     Align = alClient
     BevelOuter = bvNone
     DoubleBuffered = True
@@ -77,13 +77,13 @@ object frmPrincipal: TfrmPrincipal
     ParentDoubleBuffered = False
     TabOrder = 1
     OnResize = pnlPalcoResize
-    ExplicitWidth = 760
-    ExplicitHeight = 542
+    ExplicitWidth = 740
+    ExplicitHeight = 440
     object pbPalco: TPaintBox
       Left = 0
       Top = 0
-      Width = 740
-      Height = 440
+      Width = 720
+      Height = 380
       Align = alClient
       OnDblClick = pbPalcoDblClick
       OnMouseDown = pbPalcoMouseDown
@@ -145,8 +145,8 @@ object frmPrincipal: TfrmPrincipal
   end
   object StatusBar1: TStatusBar
     Left = 0
-    Top = 440
-    Width = 1020
+    Top = 380
+    Width = 1000
     Height = 19
     Panels = <
       item
@@ -155,8 +155,8 @@ object frmPrincipal: TfrmPrincipal
       item
         Width = 50
       end>
-    ExplicitTop = 542
-    ExplicitWidth = 1040
+    ExplicitTop = 440
+    ExplicitWidth = 1020
   end
   object MainMenu1: TMainMenu
     Left = 13

@@ -7,6 +7,8 @@ uses
   Winapi.Windows, Winapi.Messages,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls,
   Vcl.ComCtrls, Vcl.Menus,
+  {BOTÃO STEAM - 01/11}
+  System.Math,
   Jogos, Funcoes;
 
 type
@@ -14,6 +16,26 @@ type
   TCartao = record
     Titulo: TTitulo;   // título exibido agora (pode ser o alternativo, após duplo clique)
     Area: TRect;       // posição na tela (vazio se o título não tem capa)
+  end;
+
+  {BOTÃO STEAM - 02/11}
+  { Botão verde estilo Steam (gradiente + ícone de play). }
+  TBotaoSteam = class(TCustomControl)
+  private
+    FHover: Boolean;
+    FDown: Boolean;
+    procedure CMMouseEnter(var Message: TMessage); message CM_MOUSEENTER;
+    procedure CMMouseLeave(var Message: TMessage); message CM_MOUSELEAVE;
+    procedure CMEnabledChanged(var Message: TMessage); message CM_ENABLEDCHANGED;
+    procedure CMTextChanged(var Message: TMessage); message CM_TEXTCHANGED;
+  protected
+    procedure Paint; override;
+    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+  public
+    constructor Create(AOwner: TComponent); override;
+    property Caption;
+    property OnClick;
   end;
 
   TfrmPrincipal = class(TForm)
@@ -32,7 +54,6 @@ type
     lblDica: TLabel;
     lblOpcao: TLabel;
     cbOpcao: TComboBox;
-    btnJogar: TButton;
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -60,6 +81,10 @@ type
     FFundo: TGraphic;
     FOcupado: Boolean;
     FAvisouImagens: Boolean;
+    {BOTÃO STEAM - 03/11}
+    btnJogar: TBotaoSteam;
+    {TÍTULO DO JOGO - 01/04}
+    FTituloBase: string;   // texto original da janela ("ML Launcher")
     function S(Valor: Integer): Integer;
     procedure AjustarIcones;
     procedure PreencherLista(const Filtro: string);
@@ -106,6 +131,143 @@ begin
     Result := clWindowText;
 end;
 
+{BOTÃO STEAM - 04/11}
+{ ---------------------------------------------------------------- botão Steam }
+
+constructor TBotaoSteam.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  ControlStyle := ControlStyle + [csOpaque];
+  DoubleBuffered := True;
+  Cursor := crHandPoint;
+  Width := 240;
+  Height := 40;
+  Font.Name := 'Segoe UI';
+end;
+
+procedure TBotaoSteam.CMMouseEnter(var Message: TMessage);
+begin
+  inherited;
+  FHover := True;
+  Invalidate;
+end;
+
+procedure TBotaoSteam.CMMouseLeave(var Message: TMessage);
+begin
+  inherited;
+  FHover := False;
+  FDown := False;
+  Invalidate;
+end;
+
+procedure TBotaoSteam.CMEnabledChanged(var Message: TMessage);
+begin
+  inherited;
+  Invalidate;
+end;
+
+procedure TBotaoSteam.CMTextChanged(var Message: TMessage);
+begin
+  inherited;
+  Invalidate;
+end;
+
+procedure TBotaoSteam.MouseDown(Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+begin
+  inherited;
+  if Button = mbLeft then
+  begin
+    FDown := True;
+    Invalidate;
+  end;
+end;
+
+procedure TBotaoSteam.MouseUp(Button: TMouseButton; Shift: TShiftState;
+  X, Y: Integer);
+begin
+  inherited;
+  FDown := False;
+  Invalidate;
+end;
+
+procedure TBotaoSteam.Paint;
+var
+  Esq, Dir, CorTexto: TColor;
+  X, W, H, IconH, IconW, Gap, TextW, TextH, L, T: Integer;
+
+  function Mistura(A, B: TColor; Pos, Total: Integer): TColor;
+  begin
+    Result := TColor(RGB(
+      GetRValue(A) + (GetRValue(B) - GetRValue(A)) * Pos div Total,
+      GetGValue(A) + (GetGValue(B) - GetGValue(A)) * Pos div Total,
+      GetBValue(A) + (GetBValue(B) - GetBValue(A)) * Pos div Total));
+  end;
+
+begin
+  W := Width;
+  H := Height;
+
+  // cores do gradiente (esquerda -> direita), como o botão JOGAR da Steam
+  if not Enabled then
+  begin
+    Esq := TColor(RGB(82, 90, 100));
+    Dir := TColor(RGB(66, 72, 80));
+    CorTexto := TColor(RGB(150, 158, 168));
+  end
+  else
+  begin
+    CorTexto := clWhite;
+    if FDown then
+    begin
+      Esq := TColor(RGB(52, 160, 38));
+      Dir := TColor(RGB(16, 140, 70));
+    end
+    else if FHover then
+    begin
+      Esq := TColor(RGB(104, 224, 60));
+      Dir := TColor(RGB(36, 200, 108));
+    end
+    else
+    begin
+      Esq := TColor(RGB(84, 204, 48));
+      Dir := TColor(RGB(24, 178, 90));
+    end;
+  end;
+
+  for X := 0 to W - 1 do
+  begin
+    Canvas.Brush.Color := Mistura(Esq, Dir, X, Max(W - 1, 1));
+    Canvas.FillRect(Rect(X, 0, X + 1, H));
+  end;
+
+  IconH := Round(H * 0.34);
+  IconW := Round(IconH * 0.9);
+  Gap := Round(H * 0.3);
+
+  // diminui a fonte até o ícone + texto caberem no botão
+  // altura da fonte em pixels proporcional à altura do botão (que já vem escalada pelo DPI)
+  Canvas.Font.Assign(Font);
+  Canvas.Font.Color := CorTexto;
+  Canvas.Font.Height := -Round(H * 0.38);
+  while (Canvas.Font.Height < -9) and
+        (IconW + Gap + Canvas.TextWidth(Caption) > W - 16) do
+    Canvas.Font.Height := Canvas.Font.Height + 1;
+  TextW := Canvas.TextWidth(Caption);
+  TextH := Canvas.TextHeight(Caption);
+
+  L := (W - (IconW + Gap + TextW)) div 2;
+  T := (H - IconH) div 2;
+
+  Canvas.Brush.Style := bsSolid;
+  Canvas.Brush.Color := CorTexto;
+  Canvas.Pen.Color := CorTexto;
+  Canvas.Polygon([Point(L, T), Point(L, T + IconH), Point(L + IconW, T + IconH div 2)]);
+
+  Canvas.Brush.Style := bsClear;
+  Canvas.TextOut(L + IconW + Gap, (H - TextH) div 2, Caption);
+end;
+
 { ---------------------------------------------------------------- high DPI }
 
 { Converte um valor de design (96 DPI) para o DPI do monitor atual. }
@@ -139,6 +301,19 @@ end;
 procedure TfrmPrincipal.FormCreate(Sender: TObject);
 begin
   FSlot := -1;
+
+  {TÍTULO DO JOGO - 02/04}
+  FTituloBase := Caption;
+
+  {BOTÃO STEAM - 05/11}
+  // remove o TButton antigo, caso ele ainda exista no Principal.dfm
+  if FindComponent('btnJogar') <> nil then
+    FindComponent('btnJogar').Free;
+  btnJogar := TBotaoSteam.Create(Self);
+  btnJogar.Parent := pnlPalco;
+  btnJogar.Caption := 'JOGAR';
+  btnJogar.OnClick := btnJogarClick;
+
   AjustarIcones;
 
   FCatalogo := TCatalogo.Create;
@@ -234,6 +409,8 @@ begin
   lblDica.Visible := AJogo.Dica <> '';
 
   StatusBar1.Panels[0].Text := AJogo.Nome;
+  {TÍTULO DO JOGO - 03/04}
+  Caption := FTituloBase + ' - ' + AJogo.Nome;
   MontarMenuExtras;
 
   FTitulo := nil;
@@ -262,10 +439,8 @@ begin
   else
     FFundo := nil;
 
-  if ATitulo <> nil then
-    btnJogar.Caption := ATitulo.Legenda
-  else
-    btnJogar.Caption := 'INICIAR';
+  {BOTÃO STEAM - 06/11}
+  btnJogar.Caption := 'JOGAR';
   btnJogar.Enabled := (ATitulo <> nil) and (ATitulo.Motor <> nil) and not FOcupado;
 
   CarregarOpcoesDoTitulo('');
@@ -341,9 +516,12 @@ const
   // valores de design em 96 DPI; sempre convertidos com S() ao usar
   MARGEM = 24;
   GAP = 28;
-  BTN_W = 240;
+  {BOTÃO STEAM - 07/11}
+  BTN_W = 142;      // mesma proporção (163x46) do botão JOGAR da Steam
   BTN_H = 40;
   BASE = 24;
+  {BOTÃO STEAM - 08/11}
+  BTN_MARGEM = 32;  // distância do botão até a borda esquerda do palco
 var
   W, H, i, N, TopoArea, BaseArea, BaseCentro, MaxH, MaxW, X, Y, LinhaOpcao, TotalW: Integer;
   G: TGraphic;
@@ -356,7 +534,8 @@ begin
   H := pnlPalco.ClientHeight;
   Fator := CurrentPPI / 96;
 
-  btnJogar.SetBounds((W - S(BTN_W)) div 2, H - S(BASE) - S(BTN_H), S(BTN_W), S(BTN_H));
+  {BOTÃO STEAM - 09/11}
+  btnJogar.SetBounds(S(BTN_MARGEM), H - S(BASE) - S(BTN_H), S(BTN_W), S(BTN_H));
   BaseArea := btnJogar.Top - S(8);
   BaseCentro := BaseArea;   // <- acrescente: área usada só para centralizar
 
@@ -525,15 +704,16 @@ begin
   cbOpcao.Enabled := not Valor;
   if Valor then
   begin
-    btnJogar.Caption := 'Iniciando...';
+    {BOTÃO STEAM - 10/11}
+    btnJogar.Caption := 'ABRINDO...';
     btnJogar.Enabled := False;
     Cursor := crHourGlass;
   end
   else
   begin
     Cursor := crDefault;
-    if FTitulo <> nil then
-      btnJogar.Caption := FTitulo.Legenda;
+    {TÍTULO DO JOGO - 04/04}
+    btnJogar.Caption := 'JOGAR';
     btnJogar.Enabled := (FTitulo <> nil) and (FTitulo.Motor <> nil);
   end;
 end;
@@ -646,5 +826,11 @@ procedure TfrmPrincipal.mnuSobreClick(Sender: TObject);
 begin
   AbrirComPadrao(Handle, URL_SITE);
 end;
+
+{BOTÃO STEAM - 11/11}
+{ o Principal.dfm ainda contém o TButton antigo; como nenhum campo do form usa
+  mais esse tipo, o linker o descarta e o carregamento do form falha. }
+initialization
+  System.Classes.RegisterClass(TButton);
 
 end.
