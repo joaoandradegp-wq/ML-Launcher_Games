@@ -179,8 +179,26 @@ begin
 end;
 
 function TMotorDosBox.Expandir(const Linha: string; const Ctx: TContexto): string;
+var
+  P: Integer;
+  Parte1, Parte2: string;
 begin
+  {ESCOLHA DUPLA - 01/03}
+  P := Pos('|', Ctx.Escolha);
+  if P > 0 then
+  begin
+    Parte1 := Copy(Ctx.Escolha, 1, P - 1);
+    Parte2 := Copy(Ctx.Escolha, P + 1, MaxInt);
+  end
+  else
+  begin
+    Parte1 := Ctx.Escolha;
+    Parte2 := '';
+  end;
+
   Result := StringReplace(Linha, '{APP}', Ctx.PastaJogos, [rfReplaceAll]);
+  Result := StringReplace(Result, '{ESCOLHA1}', Parte1, [rfReplaceAll]);
+  Result := StringReplace(Result, '{ESCOLHA2}', Parte2, [rfReplaceAll]);
   Result := StringReplace(Result, '{ESCOLHA}', Ctx.Escolha, [rfReplaceAll]);
 end;
 

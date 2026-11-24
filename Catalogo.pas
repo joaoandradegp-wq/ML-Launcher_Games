@@ -182,8 +182,9 @@ begin
   T := J.NovoTitulo('aitd3', 'ALONE IN THE DARK 3');
   T.Capa := 'aitd_3';
   T.OpcaoRotulo := 'Áudio:';
-  T.Opcoes := [TEscolha.Criar('Português (Brasil)', 'ISO\ALONE3\AITD3.cue'),
-               TEscolha.Criar('English'           , 'ISO\ALONE3_ENG\AITD3.cue')];
+  {ESCOLHA DUPLA - 02/03}
+  T.Opcoes := [TEscolha.Criar('Português (Brasil)', 'INSTALL\INFOGRAM\INDARK3|ISO\ALONE3\AITD3.cue'),
+               TEscolha.Criar('English'           , 'INSTALL\I-MOTION\INDARK3|ISO\ALONE3_ENG\AITD3.cue')];
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd3_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -191,19 +192,17 @@ begin
     .Ajuste('core'          ,'dynamic')
     .Ajuste('cputype'       ,'486_slow')
     .Ajuste('cycles'        ,'26000')
-    .Ajuste('memsize','16')
-    .Ajuste('xms'    ,'true')
-    .Ajuste('ems'    ,'true')
-    .Ajuste('umb'    ,'true')
+    {ESCOLHA DUPLA - 03/03}
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}INSTALL\INFOGRAM\INDARK3"',
-             'imgmount d "{APP}{ESCOLHA}" -t cdrom',
-             'c:', 'cls', 'AITD3.exe', 'pause.']);
+             'mount c "{APP}{ESCOLHA1}"',
+             'imgmount d "{APP}{ESCOLHA2}" -t cdrom',
+             'c:', 'cls', 'AITD3.exe', 'Exit.']);
   //------------------------------------------------------------
 
   {ATMOSFEAR}
   J := Cat.Novo('atmos', 'Atmosfear', 'ico_atmos');
-  J.CorFundo := clBlack;
+  J.Fundo := 'atmos_bg';
+  J.ModoFundo := miLadrilhar;
   J.AdicionarExtra('Manual (PDF)', 'ISO\ATMOSFEAR\CARDS\00.pdf');
   J.TelaImagem := 'atmos_cards';
   J.TelaSomErro := 'ISO\ATMOSFEAR\INSTALL\AT_0472C.wav';
