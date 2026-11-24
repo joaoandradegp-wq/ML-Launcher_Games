@@ -78,8 +78,14 @@ T.Capa := Logo;
 T.EsperaAntes := EsperaAntes;
 T.Motor := TMotorScummVM.Create(Pasta, IdScummVM);
 
-   if (Id = 'ft') or (Id = 'dig') then
-   T.CapaEscala := 1.3;
+   if (Id = 'ft') then
+   T.CapaEscala := 1.2;
+
+   if (Id = 'dig')  then
+   T.CapaEscala := 0.3;
+
+   if (Id = 'loom')  then
+   T.CapaEscala := 0.8;
 
 end;
 
@@ -131,7 +137,6 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('aitd1', 'ALONE IN THE DARK');
   T.Capa := 'aitd_1';
-  T.EsperaAntes := 1000;
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd1_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -140,13 +145,12 @@ begin
     .Ajuste('cputype'       ,'pentium_slow')
     .Ajuste('cycles'        ,'12000')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}INSTALL\INFOGRAM\INFOGRAM\INDARK"',
+             'mount c "{APP}INSTALL\INFOGRAM\INDARK"',
              'imgmount d "{APP}ISO\ALONE1\ALONECD.cue" -t cdrom',
              'c:', 'cls', 'INDARK.exe', 'Exit.']);
   //------------------------------------------------------------
   T := J.NovoTitulo('aitd2', 'ALONE IN THE DARK 2');
   T.Capa := 'aitd_2';
-  T.EsperaAntes := 1000;
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd2_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -162,7 +166,6 @@ begin
   Jack := J.NovoTitulo('jack', 'JACK IN THE DARK');
   Jack.Capa := 'aitd_jack';
   Jack.Oculto := True;
-  Jack.EsperaAntes := 1000;
   Jack.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd2b_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -178,10 +181,9 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('aitd3', 'ALONE IN THE DARK 3');
   T.Capa := 'aitd_3';
-  T.EsperaAntes := 1000;
   T.OpcaoRotulo := 'Áudio:';
   T.Opcoes := [TEscolha.Criar('Português (Brasil)', 'ISO\ALONE3\AITD3.cue'),
-               TEscolha.Criar('English', 'ISO\ALONE3_ENG\AITD3.cue')];
+               TEscolha.Criar('English'           , 'ISO\ALONE3_ENG\AITD3.cue')];
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd3_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -189,10 +191,14 @@ begin
     .Ajuste('core'          ,'dynamic')
     .Ajuste('cputype'       ,'486_slow')
     .Ajuste('cycles'        ,'26000')
+    .Ajuste('memsize','16')
+    .Ajuste('xms'    ,'true')
+    .Ajuste('ems'    ,'true')
+    .Ajuste('umb'    ,'true')
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL\INFOGRAM\INDARK3"',
              'imgmount d "{APP}{ESCOLHA}" -t cdrom',
-             'c:', 'cls', 'AITD3.exe', 'Exit.']);
+             'c:', 'cls', 'AITD3.exe', 'pause.']);
   //------------------------------------------------------------
 
   {ATMOSFEAR}
@@ -242,7 +248,6 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('blood', 'ONE UNIT: WHOLE BLOOD');
   T.Fundo := 'blood_1';
-  T.EsperaDepois := 6000;
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'blood_dosbox.conf')
     .Ajuste('fullscreen', 'true')
     .Ajuste('fullresolution', 'desktop')
@@ -256,7 +261,6 @@ begin
   Cryptic := J.NovoTitulo('cryptic', 'CRYPTIC PASSAGE');
   Cryptic.Fundo := 'blood_cryptic';
   Cryptic.Oculto := True;
-  Cryptic.EsperaDepois := 6000;
   Cryptic.Motor := TMotorDosBox.Create(CONF_PADRAO, 'cryptic_dosbox.conf')
     .Ajuste('fullscreen', 'true')
     .Ajuste('fullresolution', 'desktop')
@@ -284,7 +288,7 @@ begin
 
   {THE DIG}
   JogoScummVMSimples(Cat, 'dig', 'The Dig', 'dig_logo', 'BIN\lucas_voice.wav',
-    'POINT\DIG', 'dig', 1000);
+    'POINT\DIG', 'dig', 0);
   //------------------------------------------------------------
 
   {MANIAC MANSION / DOTT}
@@ -295,20 +299,18 @@ begin
   T.Capa := 'dott_maniac';
   T.CapaEscala := 1.3;
   T.Voz := 'BIN\mmd_voice.wav';
-  T.EsperaAntes := 1000;
   T.Motor := TMotorExe.Create('POINT\MMD\Maniac.exe', 'LUCAS\MMD');
   //------------------------------------------------------------
   T := J.NovoTitulo('tentacle', 'DAY OF THE TENTACLE');
   T.Capa := 'dott_tentacle';
   T.CapaEscala := 1.3;
   T.Voz := 'BIN\tentacle_voice.wav';
-  T.EsperaAntes := 5000;
   T.Motor := TMotorScummVM.Create('POINT\DOTT\tentacle', 'tentacle');
   //------------------------------------------------------------
 
   {FULL THROTTLE}
   JogoScummVMSimples(Cat, 'ft', 'Full Throttle', 'ft_logo', 'BIN\ft_voice.wav',
-    'POINT\FT\ft', 'ft', 5000);
+    'POINT\FT\ft', 'ft', 0);
   //------------------------------------------------------------
 
   {TIMEGATE}
@@ -380,12 +382,12 @@ begin
 
   {GABRIEL KNIGHT}
   JogoScummVMSimples(Cat, 'knight', 'Gabriel Knight: Sins of the Fathers', 'gk_logo',
-    'BIN\gk_voice.wav', 'POINT\GK', 'gk1-cd-win', 2000);
+    'BIN\gk_voice.wav', 'POINT\GK', 'gk1-cd-win', 0);
   //------------------------------------------------------------
 
   {LOOM}
   JogoScummVMSimples(Cat, 'loom', 'Loom', 'loom_logo', 'BIN\loom_voice.wav',
-    'POINT\LOOM', 'loom', 3000);
+    'POINT\LOOM', 'loom', 0);
   //------------------------------------------------------------
 
   {MONKEY ISLAND}
@@ -396,13 +398,11 @@ begin
   T := J.NovoTitulo('monkey1', 'MONKEY ISLAND');
   T.Capa := 'monkey_1';
   T.CapaEscala := 1.5;
-  T.EsperaAntes := 3000;
   T.Motor := TMotorScummVM.Create('POINT\MONKEY', 'monkey');
   //------------------------------------------------------------
   T := J.NovoTitulo('monkey2', 'MONKEY ISLAND 2');
   T.Capa := 'monkey_2';
   T.CapaEscala := 1.5;
-  T.EsperaAntes := 3000;
   T.Motor := TMotorScummVM.Create('POINT\MONKEY2', 'monkey2');
   //------------------------------------------------------------
 
@@ -424,7 +424,7 @@ begin
 
   {SAM & MAX}
   JogoScummVMSimples(Cat, 'samnmax', 'Sam & Max Hit the Road', 'samnmax_logo',
-    'BIN\samnmax_voice.wav', 'POINT\SAMNMAX', 'samnmax', 4000);
+    'BIN\samnmax_voice.wav', 'POINT\SAMNMAX', 'samnmax', 0);
   //------------------------------------------------------------
 
   {PHANTASMAGORIA}
