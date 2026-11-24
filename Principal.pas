@@ -403,6 +403,10 @@ begin
 
   pnlPalco.Color := AJogo.CorFundo;
   Cor := CorDoTexto(AJogo.CorFundo);
+
+    if AJogo.Id = 'aitd' then
+    Cor := clWhite;
+
   lblDica.Font.Color := Cor;
   lblOpcao.Font.Color := Cor;
   lblDica.Caption := AJogo.Dica;

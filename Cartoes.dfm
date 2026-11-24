@@ -6,6 +6,12 @@ object frmCartoes: TfrmCartoes
   ClientHeight = 480
   ClientWidth = 640
   Color = clBlack
+  DoubleBuffered = True
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -12
+  Font.Name = 'Segoe UI'
+  Font.Style = []
   KeyPreview = True
   Position = poOwnerFormCenter
   OnKeyPress = FormKeyPress

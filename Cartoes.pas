@@ -24,6 +24,7 @@ type
     FJogo: TJogo;
     FImagem: TGraphic;
     FHover: Integer;
+    FCache: TBitmap;     // imagem já desenhada, para não redesenhar a cada movimento do mouse
     function LarguraBase: Integer;
     function AlturaBase: Integer;
     function RectNaTela(const H: THotspot): TRect;
@@ -31,6 +32,7 @@ type
     procedure TocarSom(const Relativo: string);
     procedure AbrirHotspot(Indice: Integer);
   public
+    destructor Destroy; override;
     class procedure Mostrar(AOwner: TComponent; AJogo: TJogo);
   end;
 
@@ -40,6 +42,12 @@ uses
   Funcoes, Imagens;
 
 {$R *.dfm}
+
+destructor TfrmCartoes.Destroy;
+begin
+  FCache.Free;
+  inherited;
+end;
 
 class procedure TfrmCartoes.Mostrar(AOwner: TComponent; AJogo: TJogo);
 var
@@ -139,9 +147,20 @@ var
   R: TRect;
 begin
   Cv := pbTela.Canvas;
-  Cv.Brush.Color := clBlack;
-  Cv.FillRect(pbTela.ClientRect);
-  DesenharImagem(Cv, pbTela.ClientRect, FImagem, miEsticar);
+
+  // a imagem é desenhada UMA vez num bitmap; depois só copiamos esse bitmap
+  if (FCache = nil) or (FCache.Width <> pbTela.Width) or
+     (FCache.Height <> pbTela.Height) then
+  begin
+    if FCache = nil then
+      FCache := TBitmap.Create;
+    FCache.SetSize(pbTela.Width, pbTela.Height);
+    FCache.Canvas.Brush.Color := clBlack;
+    FCache.Canvas.FillRect(Rect(0, 0, FCache.Width, FCache.Height));
+    DesenharImagem(FCache.Canvas, Rect(0, 0, FCache.Width, FCache.Height),
+      FImagem, miEsticar);
+  end;
+  Cv.Draw(0, 0, FCache);
 
   // moldura branca no cartão sob o mouse
   if (FHover >= 0) and (FHover < FJogo.Hotspots.Count) then
