@@ -3,7 +3,7 @@ object frmPrincipal: TfrmPrincipal
   Top = 0
   Caption = 'ML Launcher'
   ClientHeight = 399
-  ClientWidth = 1000
+  ClientWidth = 960
   Color = clBtnFace
   Constraints.MinHeight = 560
   Constraints.MinWidth = 860
@@ -66,7 +66,7 @@ object frmPrincipal: TfrmPrincipal
   object pnlPalco: TPanel
     Left = 280
     Top = 0
-    Width = 720
+    Width = 680
     Height = 380
     Align = alClient
     BevelOuter = bvNone
@@ -75,10 +75,11 @@ object frmPrincipal: TfrmPrincipal
     ParentDoubleBuffered = False
     TabOrder = 1
     OnResize = pnlPalcoResize
+    ExplicitWidth = 700
     object pbPalco: TPaintBox
       Left = 0
       Top = 0
-      Width = 720
+      Width = 680
       Height = 380
       Align = alClient
       OnDblClick = pbPalcoDblClick
@@ -142,7 +143,7 @@ object frmPrincipal: TfrmPrincipal
   object StatusBar1: TStatusBar
     Left = 0
     Top = 380
-    Width = 1000
+    Width = 960
     Height = 19
     Panels = <
       item
@@ -151,6 +152,7 @@ object frmPrincipal: TfrmPrincipal
       item
         Width = 50
       end>
+    ExplicitWidth = 980
   end
   object MainMenu1: TMainMenu
     Left = 13

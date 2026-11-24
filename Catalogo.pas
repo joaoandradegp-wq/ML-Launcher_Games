@@ -247,8 +247,11 @@ begin
     .Ajuste('fullscreen', 'true')
     .Ajuste('fullresolution', 'desktop')
     .Argumentos(' -noconsole -c "exit"', SW_SHOW)
-    .Linhas(['@ECHO OFF', 'mount c "{APP}INSTALL\BLOOD"', 'c:',
-             'imgmount D {APP}INSTALL\BLOOD\game.ins -t iso', 'cls', 'BLOOD.exe', 'Exit.']);
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}INSTALL\BLOOD"',
+             'c:',
+             'imgmount D {APP}INSTALL\BLOOD\game.ins -t iso',
+             'cls', 'BLOOD.exe', 'Exit.']);
   //------------------------------------------------------------
   Cryptic := J.NovoTitulo('cryptic', 'CRYPTIC PASSAGE');
   Cryptic.Fundo := 'blood_cryptic';
@@ -258,8 +261,11 @@ begin
     .Ajuste('fullscreen', 'true')
     .Ajuste('fullresolution', 'desktop')
     .Argumentos(' -noconsole -c "exit"', SW_SHOW)
-    .Linhas(['@ECHO OFF', 'mount c "{APP}INSTALL\BLOOD"', 'c:',
-             'imgmount D {APP}INSTALL\BLOOD\game.ins -t iso', 'cls', 'CRYPTIC.exe', 'Exit.']);
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}INSTALL\BLOOD"',
+             'c:',
+             'imgmount D {APP}INSTALL\BLOOD\game.ins -t iso',
+             'cls', 'CRYPTIC.exe', 'Exit.']);
   J.Titulos[0].Alternativo := Cryptic;
   Cryptic.Alternativo := J.Titulos[0];
   //------------------------------------------------------------
@@ -333,23 +339,23 @@ begin
   J := Cat.Novo('hell', 'Hell Cab', 'ico_hell');
   J.Fundo := 'hell_bg';
   J.CorFundo := TColor(RGB(255, 190, 0));
-  //J.Voz := 'BIN\hell_voice.wav';
+  J.Voz := 'BIN\hell_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('hell', 'JOGAR');  {BOTÃO JOGAR - 05/16}
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'hell_dosbox.conf')
-    .Ajuste('fullscreen', 'false')
-    .Ajuste('fullresolution', 'original')
-   // .Ajuste('output', 'ddraw')
-    .Ajuste('memsize', '32')
-    .Ajuste('aspect', 'false')
-    .Ajuste('scaler', 'normal2x')
-    .Ajuste('core', 'auto')
-    .Ajuste('cputype', 'auto')
-    .Ajuste('cycles', 'max')
-    .Ajuste('cycleup', '1000')
-    .Ajuste('cycledown', '1000')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','original')
+    .Ajuste('output'        ,'ddraw')
+    .Ajuste('memsize'       ,'32')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('scaler'        ,'normal2x')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'max')
+    .Ajuste('cycleup'       ,'1000')
+    .Ajuste('cycledown'     ,'1000')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}INSTALL\WIN\HELLCAB\HELLCAB" -freesize 5000',
+             'mount c "{APP}INSTALL\WIN\HELLCAB" -freesize 5000',
              'imgmount d "{APP}ISO\HELLCAB\HELLCAB.iso" -t iso',
              'c:'])
     .Linhas(LINHAS_WIN95)
