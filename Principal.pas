@@ -85,6 +85,13 @@ type
     btnJogar: TBotaoSteam;
     {TÍTULO DO JOGO - 01/04}
     FTituloBase: string;   // texto original da janela ("ML Launcher")
+    {ESC DUPLO - 06/09}
+    FTimerEsc: TTimer;
+    FProcessoEsc: string;        // processo a encerrar (vazio = nenhum jogo marcado em execução)
+    FEscPressionada: Boolean;
+    FEscUltimo: UInt64;
+    procedure TimerEscTimer(Sender: TObject);
+    procedure FecharJogoAtual;
     function S(Valor: Integer): Integer;
     procedure AjustarIcones;
     procedure PreencherLista(const Filtro: string);
@@ -108,6 +115,8 @@ var
 implementation
 
 uses
+  {ESC DUPLO - 05/09}
+  Winapi.ShellAPI,
   Imagens, Catalogo, Sobre, Cartoes;
 
 {$R *.dfm}
@@ -324,6 +333,11 @@ begin
   PreencherLista('');
   if lvJogos.Items.Count > 0 then
     lvJogos.Items[0].Selected := True;
+
+  {ESC DUPLO - 07/09}
+  FTimerEsc := TTimer.Create(Self);
+  FTimerEsc.Interval := 30;
+  FTimerEsc.OnTimer := TimerEscTimer;
 end;
 
 procedure TfrmPrincipal.FormDestroy(Sender: TObject);
@@ -758,6 +772,8 @@ begin
           begin
             try
               Titulo.Motor.Executar(Ctx);
+              {ESC DUPLO - 08/09}
+              FProcessoEsc := Titulo.FecharComEsc;
             except
               on E: Exception do
                 Application.MessageBox(PChar(E.Message), PChar(Application.Title),
@@ -776,6 +792,46 @@ begin
             end);
       end;
     end).Start;
+end;
+
+{ ---------------------------------------------------------------- ESC duplo }
+
+{ESC DUPLO - 09/09}
+const
+  INTERVALO_ESC_DUPLO = 500; // ms máximos entre os dois toques
+
+procedure TfrmPrincipal.TimerEscTimer(Sender: TObject);
+var
+  Pressionada: Boolean;
+  Agora: UInt64;
+begin
+  if FProcessoEsc = '' then
+    Exit;
+
+  Pressionada := (GetAsyncKeyState(VK_ESCAPE) and $8000) <> 0;
+  if Pressionada and not FEscPressionada then   // só conta a descida da tecla
+  begin
+    Agora := GetTickCount64;
+    if (FEscUltimo <> 0) and (Agora - FEscUltimo <= INTERVALO_ESC_DUPLO) then
+    begin
+      FEscUltimo := 0;
+      FecharJogoAtual;
+    end
+    else
+      FEscUltimo := Agora;
+  end;
+  FEscPressionada := Pressionada;
+end;
+
+procedure TfrmPrincipal.FecharJogoAtual;
+var
+  Processo: string;
+begin
+  Processo := FProcessoEsc;
+  FProcessoEsc := '';
+  if Processo <> '' then
+    ShellExecute(0, 'open', 'taskkill', PChar('/F /T /IM "' + Processo + '"'),
+      nil, SW_HIDE);
 end;
 
 { ---------------------------------------------------------------- menus }

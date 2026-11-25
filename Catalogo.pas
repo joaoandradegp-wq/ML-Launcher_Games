@@ -215,6 +215,8 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('atmos', 'JOGAR');  {BOTÃO JOGAR - 02/16}
   T.Capa := 'atmos_logo';
+  {ESC DUPLO - 02/09}
+  T.FecharComEsc := 'DOSBox.exe';
   //------------------------------------------------------------
   T.VozFn := function(Pasta: string): string
     begin
@@ -281,6 +283,8 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('crunch', 'JOGAR');  {BOTÃO JOGAR - 03/16}
   T.OpcaoRotulo := 'Carregar:';
+  {ESC DUPLO - 04/09}
+  T.FecharComEsc := 'PIXRUN.exe';
   T.CarregarOpcoes := ListarSavegamesCrunch;
   T.Motor := TMotorPixRun.Create('ISO\ISO\PIXCEL\PIXRUN.exe', 'Crunch', 'ISO\ISO');
   //------------------------------------------------------------
@@ -343,6 +347,8 @@ begin
   J.Voz := 'BIN\hell_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('hell', 'JOGAR');  {BOTÃO JOGAR - 05/16}
+  {ESC DUPLO - 03/09}
+  T.FecharComEsc := 'DOSBox.exe';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'hell_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','original')

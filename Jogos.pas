@@ -57,6 +57,8 @@ type
     OpcaoRotulo: string;          // texto ao lado do combo de opções (ex.: 'Idioma do áudio:')
     Opcoes: TArray<TEscolha>;     // opções fixas
     CarregarOpcoes: TFunc<string, TArray<TEscolha>>; // opções dinâmicas (recebe PastaJogos)
+    {ESC DUPLO - 01/09}
+    FecharComEsc: string;         // nome do processo a encerrar com ESC 2x rápido (vazio = desligado)
     constructor Create(AJogo: TJogo; const AId, ALegenda: string);
     destructor Destroy; override;
     function ArquivoVoz(const APastaJogos: string): string;
