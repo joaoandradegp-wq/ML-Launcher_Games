@@ -457,8 +457,8 @@ begin
     .Ajuste('pcrate', '22050')
     .Ajuste('tandyrate', '22050')
     .Ajuste('keyboardlayout', 'none')
-    .Argumentos('', SW_NORMAL)
-    .Linhas(['mount c "{APP}INSTALL\SIERRA\Phantasmagoria\"', 'cls', 'c:', 'sierra resource.cfg']);
+    .Argumentos(' -noconsole -c "exit"', SW_SHOW)
+    .Linhas(['mount c "{APP}INSTALL\SIERRA\Phantasmagoria\"', 'c:', 'sierra resource.cfg', 'cls']);
   //------------------------------------------------------------
 
   {TIME COMMANDO}
@@ -661,10 +661,11 @@ begin
     .Ajuste('core'          ,'dynamic')
     .Ajuste('cputype'       ,'auto')
     .Ajuste('cycles'        ,'max')
+    {CONSTRUCTOR CAMINHO - 01/01}
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}INSTALL\ACCLAIM\CN"',
-             'imgmount d "{APP}ISO\CONSTRUCTOR\CONSTRUCTOR.img" -t cdrom',
-             'c:', 'cls', 'GAME.EXE', 'Exit.']);
+             'mount c "{APP}INSTALL"',
+             'imgmount d "{APP}ISO\CONSTRUCTOR\CONSTRUCTOR.img" -t iso',
+             'c:', 'cd ACCLAIM\CN', 'cls', 'GAME.EXE', 'Exit.']);
   //------------------------------------------------------------
 
 end;
