@@ -637,6 +637,30 @@ begin
              'c:', 'cls', 'war2.exe', 'Exit.']);
   //------------------------------------------------------------
 
+  {CONSTRUCTOR}
+  J := Cat.Novo('constructor', 'Constructor', 'ico_constructor');
+  J.Fundo := 'constructor_bg';
+  J.ModoFundo := miEsticar;
+  J.CorFundo := clBlack;
+  J.Voz := 'INSTALL\ACCLAIM\CN\MUSIC\TEST.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('constructor', 'JOGAR');  {BOTÃO JOGAR - 17/17}
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'constructor_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('output'        ,'overlay')
+    .Ajuste('memsize'       ,'32')
+    .Ajuste('aspect'        ,'true')
+    .Ajuste('scaler'        ,'normal2x')
+    .Ajuste('core'          ,'dynamic')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'max')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}INSTALL\ACCLAIM\CN"',
+             'imgmount d "{APP}ISO\CONSTRUCTOR\CONSTRUCTOR.img" -t cdrom',
+             'c:', 'cls', 'GAME.EXE', 'Exit.']);
+  //------------------------------------------------------------
+
 end;
 
 end.
