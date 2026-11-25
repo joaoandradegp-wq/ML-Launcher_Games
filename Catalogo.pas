@@ -282,7 +282,7 @@ begin
   T := J.NovoTitulo('crunch', 'JOGAR');  {BOTÃO JOGAR - 03/16}
   T.OpcaoRotulo := 'Carregar:';
   T.CarregarOpcoes := ListarSavegamesCrunch;
-  T.Motor := TMotorPixRun.Create('ISO\CLASS6\PIXCEL\PIXRUN.exe', 'Crunch', 'ISO');
+  T.Motor := TMotorPixRun.Create('ISO\ISO\PIXCEL\PIXRUN.exe', 'Crunch', 'ISO\ISO');
   //------------------------------------------------------------
 
   {THE DIG}

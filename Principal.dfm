@@ -2,7 +2,7 @@ object frmPrincipal: TfrmPrincipal
   Left = 0
   Top = 0
   Caption = 'ML Launcher'
-  ClientHeight = 399
+  ClientHeight = 501
   ClientWidth = 960
   Color = clBtnFace
   Constraints.MinHeight = 560
@@ -23,10 +23,11 @@ object frmPrincipal: TfrmPrincipal
     Left = 0
     Top = 0
     Width = 280
-    Height = 380
+    Height = 482
     Align = alLeft
     BevelOuter = bvNone
     TabOrder = 0
+    ExplicitHeight = 380
     object edtBusca: TEdit
       AlignWithMargins = True
       Left = 3
@@ -42,7 +43,7 @@ object frmPrincipal: TfrmPrincipal
       Left = 0
       Top = 29
       Width = 280
-      Height = 351
+      Height = 453
       Align = alClient
       Columns = <
         item
@@ -61,13 +62,14 @@ object frmPrincipal: TfrmPrincipal
       TabOrder = 1
       ViewStyle = vsReport
       OnSelectItem = lvJogosSelectItem
+      ExplicitHeight = 351
     end
   end
   object pnlPalco: TPanel
     Left = 280
     Top = 0
     Width = 680
-    Height = 380
+    Height = 482
     Align = alClient
     BevelOuter = bvNone
     DoubleBuffered = True
@@ -75,12 +77,12 @@ object frmPrincipal: TfrmPrincipal
     ParentDoubleBuffered = False
     TabOrder = 1
     OnResize = pnlPalcoResize
-    ExplicitWidth = 700
+    ExplicitHeight = 380
     object pbPalco: TPaintBox
       Left = 0
       Top = 0
       Width = 680
-      Height = 380
+      Height = 482
       Align = alClient
       OnDblClick = pbPalcoDblClick
       OnMouseDown = pbPalcoMouseDown
@@ -142,7 +144,7 @@ object frmPrincipal: TfrmPrincipal
   end
   object StatusBar1: TStatusBar
     Left = 0
-    Top = 380
+    Top = 482
     Width = 960
     Height = 19
     Panels = <
@@ -152,7 +154,7 @@ object frmPrincipal: TfrmPrincipal
       item
         Width = 50
       end>
-    ExplicitWidth = 980
+    ExplicitTop = 380
   end
   object MainMenu1: TMainMenu
     Left = 13
