@@ -332,10 +332,12 @@ begin
   begin
   Erro := ConectarPastaRede(Raiz, 'deimos', 'deimos@launcher');
     if Erro <> NO_ERROR then
-      ShowMessage('Falha ao conectar em ' + Raiz + sLineBreak +
-        'Erro ' + IntToStr(Erro) + ': ' + SysErrorMessage(Erro))
+      StatusBar1.Panels[0].Text := ('Modo de Gravação Remota: OFFLINE ('+Raiz + sLineBreak + 'Erro ' + IntToStr(Erro)+')')
     else
+    begin
     FRaizRede := Raiz;
+    StatusBar1.Panels[1].Text := 'Modo de Gravação Remota: ONLINE ('+Raiz+')';
+    end;
   end;
 
   FSlot := -1;
@@ -358,8 +360,9 @@ begin
   FCatalogo := TCatalogo.Create;
   RegistrarJogos(FCatalogo);
 
-  StatusBar1.Panels[1].Text := '© ' + IntToStr(CurrentYear) +
+  StatusBar1.Panels[0].Text := '© ' + IntToStr(CurrentYear) +
     ', JMBA Softwares. Todos os direitos reservados.';
+
   PreencherLista('');
   if lvJogos.Items.Count > 0 then
     lvJogos.Items[0].Selected := True;
@@ -413,6 +416,8 @@ begin
         if J = FJogo then
           Item.Selected := True;
       end;
+    {LISTA ALFABÉTICA - 01/01}
+    lvJogos.AlphaSort;
   finally
     lvJogos.Items.EndUpdate;
   end;
@@ -459,7 +464,6 @@ begin
   lblDica.Caption := AJogo.Dica;
   lblDica.Visible := AJogo.Dica <> '';
 
-  StatusBar1.Panels[0].Text := AJogo.Nome;
   {TÍTULO DO JOGO - 03/04}
   Caption := FTituloBase + ' - ' + AJogo.Nome;
   MontarMenuExtras;
