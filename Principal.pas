@@ -388,7 +388,7 @@ begin
   if dmImagens.Colecao.Images.Count = 0 then
     MessageBox(Handle,
       'Nenhuma imagem foi encontrada.'#13#10#13#10 +
-      'Coloque a pasta "Imagens" ao lado do executável (ou na pasta do projeto) ' +
+      'Coloque as imagens na pasta "BIN\LOGO" (dentro da pasta dos jogos) ' + {PASTA LOGO - 02/02}
       'ou adicione as imagens ao ImageCollection do Imagens.dfm.',
       PChar(Application.Title), MB_ICONWARNING);
 end;

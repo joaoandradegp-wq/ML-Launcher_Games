@@ -5,7 +5,7 @@
 
   Fontes das imagens, na ordem:
     1) itens que já estão dentro do ImageCollection (embutidos no Imagens.dfm pelo IDE);
-    2) arquivos da pasta Imagens\ (nome do arquivo sem extensão = nome da imagem).
+    2) arquivos da pasta BIN\LOGO\ (nome do arquivo sem extensão = nome da imagem).
        Itens com o mesmo nome que já existem no ImageCollection não são duplicados. }
 
 interface
@@ -74,7 +74,9 @@ var
   Pasta, Arq, Ext, Nome: string;
   Item: TImageCollectionItem;
 begin
-  Pasta := LocalizarPasta('Imagens');
+  Pasta := PastaJogos + 'BIN\LOGO\'; {PASTA LOGO - 01/02}
+  if not DirectoryExists(Pasta) then {PASTA LOGO - 01/02}
+    Pasta := LocalizarPasta('BIN\LOGO'); {PASTA LOGO - 01/02}
   if Pasta = '' then
     Exit;
 

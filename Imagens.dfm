@@ -1,11 +1,12 @@
 object dmImagens: TdmImagens
   OnCreate = DataModuleCreate
-  Height = 150
-  Width = 215
+  Height = 450
+  Width = 645
+  PixelsPerInch = 288
   object Colecao: TImageCollection
     Images = <>
-    Left = 32
-    Top = 24
+    Left = 96
+    Top = 72
   end
   object IconesJogos: TVirtualImageList
     AutoFill = True
@@ -13,7 +14,7 @@ object dmImagens: TdmImagens
     ImageCollection = Colecao
     Width = 24
     Height = 24
-    Left = 112
-    Top = 24
+    Left = 336
+    Top = 72
   end
 end

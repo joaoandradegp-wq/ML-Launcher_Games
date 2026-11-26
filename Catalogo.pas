@@ -7,13 +7,13 @@
 
     J := Cat.Novo('meujogo', 'Nome na lista', 'ico_meujogo');
     J.Fundo := 'bg_lucas';  J.ModoFundo := miCentralizar;
-    J.Voz := 'BIN\meujogo_voice.wav';
+    J.Voz := 'BIN\WAV\meujogo_voice.wav';
     T := J.NovoTitulo('meujogo', 'JOGAR');
     T.Capa := 'meujogo_logo';
     T.Motor := TMotorScummVM.Create('LUCAS\MEUJOGO', 'idscummvm');
 
   As imagens (ico_meujogo, meujogo_logo...) são os NOMES de itens do ImageCollection.
-  Basta colocar meujogo_logo.png na pasta Imagens\ (ou adicionar no ImageCollection do
+  Basta colocar meujogo_logo.png na pasta BIN\LOGO\ (ou adicionar no ImageCollection do
   Imagens.dfm) que ela é encontrada pelo nome do arquivo, sem extensão.
   ============================================================================ }
 
@@ -131,7 +131,7 @@ begin
 
   {ALONE IN THE DARK}
   J := Cat.Novo('aitd', 'Alone in the Dark', 'ico_aitd');
-  J.Voz := 'BIN\alone_voice.wav';
+  J.Voz := 'BIN\WAV\alone_voice.wav'; {PASTA WAV - 01/22}
   J.Fundo := 'alone_bg';
   J.ModoFundo := miEsticar;
   //------------------------------------------------------------
@@ -244,7 +244,7 @@ begin
   {BLOOD}
   J := Cat.Novo('blood', 'Blood', 'ico_blood');
   J.CorFundo := clBlack;
-  J.Voz := 'BIN\blood_voice.wav';
+  J.Voz := 'BIN\WAV\blood_voice.wav'; {PASTA WAV - 02/22}
   J.Dica := 'Dê dois cliques na imagem para alternar entre Blood e Cryptic Passage.';
   //------------------------------------------------------------
   T := J.NovoTitulo('blood', 'ONE UNIT: WHOLE BLOOD');
@@ -279,7 +279,7 @@ begin
   J := Cat.Novo('crunch', 'Creature Crunch', 'ico_crunch');
   J.Fundo := 'crunch_bg';
   J.CorFundo := TColor(RGB(73, 35, 95));
-  J.Voz := 'BIN\crunch_voice.wav';
+  J.Voz := 'BIN\WAV\crunch_voice.wav'; {PASTA WAV - 03/22}
   //------------------------------------------------------------
   T := J.NovoTitulo('crunch', 'JOGAR');  {BOTÃO JOGAR - 03/16}
   T.OpcaoRotulo := 'Carregar:';
@@ -290,7 +290,7 @@ begin
   //------------------------------------------------------------
 
   {THE DIG}
-  JogoScummVMSimples(Cat, 'dig', 'The Dig', 'dig_logo', 'BIN\lucas_voice.wav',
+  JogoScummVMSimples(Cat, 'dig', 'The Dig', 'dig_logo', 'BIN\WAV\lucas_voice.wav', {PASTA WAV - 04/22}
     'POINT\DIG', 'dig', 0);
   //------------------------------------------------------------
 
@@ -301,18 +301,18 @@ begin
   T := J.NovoTitulo('maniac', 'MANIAC MANSION');
   T.Capa := 'dott_maniac';
   T.CapaEscala := 1.3;
-  T.Voz := 'BIN\mmd_voice.wav';
+  T.Voz := 'BIN\WAV\mmd_voice.wav'; {PASTA WAV - 05/22}
   T.Motor := TMotorExe.Create('POINT\MMD\Maniac.exe', 'LUCAS\MMD');
   //------------------------------------------------------------
   T := J.NovoTitulo('tentacle', 'DAY OF THE TENTACLE');
   T.Capa := 'dott_tentacle';
   T.CapaEscala := 1.3;
-  T.Voz := 'BIN\tentacle_voice.wav';
+  T.Voz := 'BIN\WAV\tentacle_voice.wav'; {PASTA WAV - 06/22}
   T.Motor := TMotorScummVM.Create('POINT\DOTT\tentacle', 'tentacle');
   //------------------------------------------------------------
 
   {FULL THROTTLE}
-  JogoScummVMSimples(Cat, 'ft', 'Full Throttle', 'ft_logo', 'BIN\ft_voice.wav',
+  JogoScummVMSimples(Cat, 'ft', 'Full Throttle', 'ft_logo', 'BIN\WAV\ft_voice.wav', {PASTA WAV - 07/22}
     'POINT\FT\ft', 'ft', 0);
   //------------------------------------------------------------
 
@@ -321,7 +321,7 @@ begin
   J.Fundo := 'gate_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(49, 8, 10));
-  J.Voz := 'BIN\timegate_voice.wav';
+  J.Voz := 'BIN\WAV\timegate_voice.wav'; {PASTA WAV - 08/22}
   //------------------------------------------------------------
   T := J.NovoTitulo('gate', 'JOGAR');  {BOTÃO JOGAR - 04/16}
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'timegate_dosbox.conf')
@@ -344,7 +344,7 @@ begin
   J := Cat.Novo('hell', 'Hell Cab', 'ico_hell');
   J.Fundo := 'hell_bg';
   J.CorFundo := TColor(RGB(255, 190, 0));
-  J.Voz := 'BIN\hell_voice.wav';
+  J.Voz := 'BIN\WAV\hell_voice.wav'; {PASTA WAV - 09/22}
   //------------------------------------------------------------
   T := J.NovoTitulo('hell', 'JOGAR');  {BOTÃO JOGAR - 05/16}
   {ESC DUPLO - 03/09}
@@ -372,7 +372,7 @@ begin
   {INDIANA JONES}
   J := Cat.Novo('indy', 'Indiana Jones', 'ico_indy');
   FundoLucas(J);
-  J.Voz := 'BIN\indiana_voice.wav';
+  J.Voz := 'BIN\WAV\indiana_voice.wav'; {PASTA WAV - 10/22}
   //------------------------------------------------------------
   T := J.NovoTitulo('indy3', 'LAST CRUSADE');
   T.Capa := 'indy_1';
@@ -387,18 +387,18 @@ begin
 
   {GABRIEL KNIGHT}
   JogoScummVMSimples(Cat, 'knight', 'Gabriel Knight: Sins of the Fathers', 'gk_logo',
-    'BIN\gk_voice.wav', 'POINT\GK', 'gk1-cd-win', 0);
+    'BIN\WAV\gk_voice.wav', 'POINT\GK', 'gk1-cd-win', 0); {PASTA WAV - 11/22}
   //------------------------------------------------------------
 
   {LOOM}
-  JogoScummVMSimples(Cat, 'loom', 'Loom', 'loom_logo', 'BIN\loom_voice.wav',
+  JogoScummVMSimples(Cat, 'loom', 'Loom', 'loom_logo', 'BIN\WAV\loom_voice.wav', {PASTA WAV - 12/22}
     'POINT\LOOM', 'loom', 0);
   //------------------------------------------------------------
 
   {MONKEY ISLAND}
   J := Cat.Novo('monkey', 'Monkey Island', 'ico_monkey');
   FundoLucas(J);
-  J.Voz := 'BIN\monkey_voice.wav';
+  J.Voz := 'BIN\WAV\monkey_voice.wav'; {PASTA WAV - 13/22}
   //------------------------------------------------------------
   T := J.NovoTitulo('monkey1', 'MONKEY ISLAND');
   T.Capa := 'monkey_1';
@@ -416,7 +416,7 @@ begin
   J.Fundo := 'ody_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := clBlack;
-  J.Voz := 'BIN\to_voice.wav';
+  J.Voz := 'BIN\WAV\to_voice.wav'; {PASTA WAV - 14/22}
   T := J.NovoTitulo('ody', 'JOGAR');  {BOTÃO JOGAR - 06/16}
   T.Capa := 'ody_logo';
   T.CapaEscala := 0.3;
@@ -429,7 +429,7 @@ begin
 
   {SAM & MAX}
   JogoScummVMSimples(Cat, 'samnmax', 'Sam & Max Hit the Road', 'samnmax_logo',
-    'BIN\samnmax_voice.wav', 'POINT\SAMNMAX', 'samnmax', 0);
+    'BIN\WAV\samnmax_voice.wav', 'POINT\SAMNMAX', 'samnmax', 0); {PASTA WAV - 15/22}
   //------------------------------------------------------------
 
   {PHANTASMAGORIA}
@@ -437,7 +437,7 @@ begin
   J.Fundo := 'sierra_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\sierra_voice.wav';
+  J.Voz := 'BIN\WAV\sierra_voice.wav'; {PASTA WAV - 16/22}
   T := J.NovoTitulo('sierra', 'JOGAR');  {BOTÃO JOGAR - 07/16}
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'sierra_dosbox.conf')
     .Ajuste('fullscreen', 'true')
@@ -466,7 +466,7 @@ begin
   J.Fundo := 'time_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\time_voice.wav';
+  J.Voz := 'BIN\WAV\time_voice.wav'; {PASTA WAV - 17/22}
   T := J.NovoTitulo('time', 'JOGAR');  {BOTÃO JOGAR - 08/16}
   T.Capa := 'time_logo';
   T.Motor := DosBoxAudio22k(TMotorDosBox.Create(CONF_PADRAO, 'timecomm_dosbox.conf'))
@@ -501,7 +501,7 @@ begin
   J.Fundo := 'carmen_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\carmen_voice.wav';
+  J.Voz := 'BIN\WAV\carmen_voice.wav'; {PASTA WAV - 18/22}
   //------------------------------------------------------------
   T := J.NovoTitulo('carmen', 'JOGAR');  {BOTÃO JOGAR - 10/16}
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'carmen_dosbox.conf')
@@ -545,7 +545,7 @@ begin
   J := Cat.Novo('home', 'Home Alone', 'ico_home');
   J.Fundo := 'home_bg';
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\home_voice.wav';
+  J.Voz := 'BIN\WAV\home_voice.wav'; {PASTA WAV - 19/22}
   //------------------------------------------------------------
   T := J.NovoTitulo('home', 'JOGAR');  {BOTÃO JOGAR - 12/16}
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'home_dosbox.conf')
@@ -567,7 +567,7 @@ begin
   J.Fundo := 'necro_bg';
   J.ModoFundo := miLadrilhar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\necro_voice.wav';
+  J.Voz := 'BIN\WAV\necro_voice.wav'; {PASTA WAV - 20/22}
   //------------------------------------------------------------
   T := J.NovoTitulo('necro', 'JOGAR');  {BOTÃO JOGAR - 13/16}
   T.Capa := 'necro_logo';
@@ -578,7 +578,7 @@ begin
   J := Cat.Novo('srod', 'Street Rod', 'ico_srod');
   J.Fundo := 'srod_bg';
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\srod_voice.wav';
+  J.Voz := 'BIN\WAV\srod_voice.wav'; {PASTA WAV - 21/22}
   //------------------------------------------------------------
   T := J.NovoTitulo('srod', 'JOGAR');  {BOTÃO JOGAR - 14/16}
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'srod_dosbox.conf')
@@ -601,7 +601,7 @@ begin
   J.Fundo := 'prince_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\prince_voice.wav';
+  J.Voz := 'BIN\WAV\prince_voice.wav'; {PASTA WAV - 22/22}
   //------------------------------------------------------------
   T := J.NovoTitulo('prince', 'JOGAR');  {BOTÃO JOGAR - 15/16}
   {ESC DUPLO}
@@ -677,7 +677,7 @@ begin
   J.Fundo := 'california_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  //J.Voz := 'BIN\prince_voice.wav';
+  //J.Voz := 'BIN\WAV\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('california', 'JOGAR');
   T.Capa := 'california_logo';
@@ -702,7 +702,7 @@ begin
   J.Fundo := 'indy_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  //J.Voz := 'BIN\prince_voice.wav';
+  //J.Voz := 'BIN\WAV\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('indy', 'JOGAR');
   {ESC DUPLO}
@@ -726,7 +726,7 @@ begin
   J.Fundo := 'tunnels_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  //J.Voz := 'BIN\prince_voice.wav';
+  //J.Voz := 'BIN\WAV\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('tunnels', 'JOGAR');
   {ESC DUPLO}
@@ -750,7 +750,7 @@ begin
   J.Fundo := 'bball_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  //J.Voz := 'BIN\prince_voice.wav';
+  //J.Voz := 'BIN\WAV\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('bball', 'JOGAR');
   {ESC DUPLO}
