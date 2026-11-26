@@ -1,6 +1,7 @@
 ﻿program MLLauncher;
 
 uses
+  Winapi.Windows, {INSTANCIA UNICA - 01/03}
   Vcl.Forms,
   Funcoes in 'Funcoes.pas',
   Jogos in 'Jogos.pas',
@@ -13,7 +14,21 @@ uses
 
 {$R *.res}
 
+{INSTANCIA UNICA - 02/03}
+var
+  MutexUnico: THandle;
+
 begin
+
+  {INSTANCIA UNICA - 03/03}
+  MutexUnico := CreateMutex(nil, True, 'MLLauncher_InstanciaUnica');
+  if GetLastError = ERROR_ALREADY_EXISTS then
+  begin
+    MessageBox(0, 'O ML Launcher já está aberto.', 'ML Launcher',
+      MB_ICONINFORMATION or MB_OK);
+    Exit;
+  end;
+
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
   Application.Title := 'ML Launcher';

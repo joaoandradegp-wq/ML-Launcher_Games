@@ -72,6 +72,7 @@ type
     procedure cbOpcaoDropDown(Sender: TObject);
     procedure btnJogarClick(Sender: TObject);
   private
+    FRaizRede: string; {DESCONECTAR REDE}
     FCatalogo: TCatalogo;
     FJogo: TJogo;
     FTitulo: TTitulo;
@@ -122,12 +123,23 @@ uses
 {$R *.dfm}
 
 var
-  { variável de unit (e não campo do form) para as threads poderem consultá-la
-    com segurança mesmo depois que o form for destruído }
   GEncerrando: Boolean = False;
 
 const
   COR_SELECAO = $000078FF; // laranja (BGR)
+
+{CONEXAO REDE - 01/04}
+function ConectarPastaRede(const Caminho, Usuario, Senha: string): DWORD;
+var
+  NR: TNetResource;
+begin
+  FillChar(NR, SizeOf(NR), 0);
+  NR.dwType := RESOURCETYPE_DISK;
+  NR.lpRemoteName := PChar(Caminho);
+  Result := WNetAddConnection2(NR, PChar(Senha), PChar(Usuario), 0);
+  if Result = ERROR_ALREADY_ASSIGNED then
+    Result := NO_ERROR;
+end;
 
 function CorDoTexto(Fundo: TColor): TColor;
 var
@@ -308,7 +320,24 @@ end;
 { ---------------------------------------------------------------- ciclo de vida }
 
 procedure TfrmPrincipal.FormCreate(Sender: TObject);
+var
+{CONEXAO REDE}
+Raiz: string;
+Erro: DWORD;
 begin
+
+  {CONEXAO REDE}
+  Raiz := '\\server.yakalo-trout.ts.net\deimos\';
+  if Raiz <> '' then
+  begin
+  Erro := ConectarPastaRede(Raiz, 'deimos', 'deimos@launcher');
+    if Erro <> NO_ERROR then
+      ShowMessage('Falha ao conectar em ' + Raiz + sLineBreak +
+        'Erro ' + IntToStr(Erro) + ': ' + SysErrorMessage(Erro))
+    else
+    FRaizRede := Raiz;
+  end;
+
   FSlot := -1;
 
   {TÍTULO DO JOGO - 02/04}
@@ -317,7 +346,8 @@ begin
   {BOTÃO STEAM - 05/11}
   // remove o TButton antigo, caso ele ainda exista no Principal.dfm
   if FindComponent('btnJogar') <> nil then
-    FindComponent('btnJogar').Free;
+  FindComponent('btnJogar').Free;
+
   btnJogar := TBotaoSteam.Create(Self);
   btnJogar.Parent := pnlPalco;
   btnJogar.Caption := 'JOGAR';
@@ -345,6 +375,9 @@ begin
   GEncerrando := True;
   FCatalogo.LimparTemporarios(PastaJogos);
   FCatalogo.Free;
+    {DESCONECTAR REDE}
+    if FRaizRede <> '' then
+    WNetCancelConnection2(PChar(FRaizRede), 0, False);
 end;
 
 procedure TfrmPrincipal.FormShow(Sender: TObject);

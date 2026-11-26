@@ -525,6 +525,8 @@ begin
   J.CorFundo := TColor(RGB(0, 0, 0));
   //------------------------------------------------------------
   T := J.NovoTitulo('elifoot', 'JOGAR');  {BOTÃO JOGAR - 11/16}
+  {ESC DUPLO}
+  T.FecharComEsc := 'DOSBox.exe';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'elifoot_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -602,6 +604,8 @@ begin
   J.Voz := 'BIN\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('prince', 'JOGAR');  {BOTÃO JOGAR - 15/16}
+  {ESC DUPLO}
+  T.FecharComEsc := 'DOSBox.exe';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'prince_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -666,6 +670,103 @@ begin
              'mount c "{APP}INSTALL"',
              'imgmount d "{APP}ISO\CONSTRUCTOR\CONSTRUCTOR.img" -t iso',
              'c:', 'cd ACCLAIM\CN', 'cls', 'GAME.EXE', 'Exit.']);
+  //------------------------------------------------------------
+
+  {CALIFORNIA GAMES 2}
+  J := Cat.Novo('california', 'Califórnia Games II', 'ico_california');
+  J.Fundo := 'california_bg';
+  J.ModoFundo := miEsticar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
+  //J.Voz := 'BIN\prince_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('california', 'JOGAR');
+  T.Capa := 'california_logo';
+  {ESC DUPLO}
+  //T.FecharComEsc := 'DOSBox.exe';
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'california_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'auto')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}DOS\CG2"',
+             'c:', 'cls', 'CGII.EXE', 'Exit.']);
+  //------------------------------------------------------------
+
+  {INDY}
+  J := Cat.Novo('indy', 'Indianapolis 500', 'ico_indydos');
+  J.Fundo := 'indy_bg';
+  J.ModoFundo := miEsticar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
+  //J.Voz := 'BIN\prince_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('indy', 'JOGAR');
+  {ESC DUPLO}
+  //T.FecharComEsc := 'DOSBox.exe';
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'indy_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'auto')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}DOS\INDY"',
+             'c:', 'cls', 'INDY.EXE', 'Exit.']);
+  //------------------------------------------------------------
+
+  {TUNNELS}
+  J := Cat.Novo('tunnels', 'Tunnels of Armageddon', 'ico_tunnels');
+  J.Fundo := 'tunnels_bg';
+  J.ModoFundo := miEsticar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
+  //J.Voz := 'BIN\prince_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('tunnels', 'JOGAR');
+  {ESC DUPLO}
+  //T.FecharComEsc := 'DOSBox.exe';
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'tunnels_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'auto')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}DOS\TUNNELS"',
+             'c:', 'cls', 'TUNNELS.EXE', 'Exit.']);
+  //------------------------------------------------------------
+
+  {BBALL}
+  J := Cat.Novo('bball', 'Lakers vs Celtics', 'ico_bball');
+  J.Fundo := 'bball_bg';
+  J.ModoFundo := miEsticar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
+  //J.Voz := 'BIN\prince_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('bball', 'JOGAR');
+  {ESC DUPLO}
+  //T.FecharComEsc := 'DOSBox.exe';
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'bball_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'auto')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}DOS\BBALL"',
+             'c:', 'cls', 'BBALL.EXE', 'Exit.']);
   //------------------------------------------------------------
 
 end;
