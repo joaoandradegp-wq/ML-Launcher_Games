@@ -1,22 +1,5 @@
 ﻿unit Catalogo;
 
-{ ============================================================================
-  CATÁLOGO DE JOGOS  -  ESTE É O ARQUIVO QUE VOCÊ EDITA PARA ADICIONAR UM JOGO.
-
-  Receita rápida (jogo ScummVM, o caso mais comum):
-
-    J := Cat.Novo('meujogo', 'Nome na lista', 'ico_meujogo');
-    J.Fundo := 'bg_lucas';  J.ModoFundo := miCentralizar;
-    J.Voz := 'BIN\WAV\meujogo_voice.wav';
-    T := J.NovoTitulo('meujogo', 'JOGAR');
-    T.Capa := 'meujogo_logo';
-    T.Motor := TMotorScummVM.Create('LUCAS\MEUJOGO', 'idscummvm');
-
-  As imagens (ico_meujogo, meujogo_logo...) são os NOMES de itens do ImageCollection.
-  Basta colocar meujogo_logo.png na pasta BIN\LOGO\ (ou adicionar no ImageCollection do
-  Imagens.dfm) que ela é encontrada pelo nome do arquivo, sem extensão.
-  ============================================================================ }
-
 interface
 
 uses
@@ -54,7 +37,6 @@ J.ModoFundo := miLadrilhar;
 J.CorFundo := clBtnFace;
 end;
 
-{ Título ScummVM com um logo único (DIG, Full Throttle, Loom...). }
 procedure JogoScummVMSimples(Cat: TCatalogo; const Id, Nome, Logo, Voz, Pasta,
   IdScummVM: string; EsperaAntes: Integer);
 var
@@ -73,7 +55,7 @@ J := Cat.Novo(Id, Nome, 'ico_' + Id);
 
 J.Voz := Voz;
 
-T := J.NovoTitulo(Id, 'JOGAR');  {BOTÃO JOGAR - 01/16}
+T := J.NovoTitulo(Id, 'JOGAR');
 T.Capa := Logo;
 T.EsperaAntes := EsperaAntes;
 T.Motor := TMotorScummVM.Create(Pasta, IdScummVM);
@@ -89,7 +71,6 @@ T.Motor := TMotorScummVM.Create(Pasta, IdScummVM);
 
 end;
 
-{ Ajustes de áudio/CPU usados por Twinsen e Time Commando. }
 function DosBoxAudio22k(Motor: TMotorDosBox): TMotorDosBox;
 begin
   Result := Motor
@@ -131,7 +112,7 @@ begin
 
   {ALONE IN THE DARK}
   J := Cat.Novo('aitd', 'Alone in the Dark', 'ico_aitd');
-  J.Voz := 'BIN\WAV\alone_voice.wav'; {PASTA WAV - 01/22}
+  J.Voz := 'BIN\WAV\alone_voice.wav';
   J.Fundo := 'alone_bg';
   J.ModoFundo := miEsticar;
   //------------------------------------------------------------
@@ -182,7 +163,6 @@ begin
   T := J.NovoTitulo('aitd3', 'ALONE IN THE DARK 3');
   T.Capa := 'aitd_3';
   T.OpcaoRotulo := 'Áudio:';
-  {ESCOLHA DUPLA - 02/03}
   T.Opcoes := [TEscolha.Criar('Português (Brasil)', 'INSTALL\INFOGRAM\INDARK3|ISO\ALONE3\AITD3.cue'),
                TEscolha.Criar('English'           , 'INSTALL\I-MOTION\INDARK3|ISO\ALONE3_ENG\AITD3.cue')];
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd3_dosbox.conf')
@@ -192,7 +172,6 @@ begin
     .Ajuste('core'          ,'dynamic')
     .Ajuste('cputype'       ,'486_slow')
     .Ajuste('cycles'        ,'26000')
-    {ESCOLHA DUPLA - 03/03}
     .Linhas(['@ECHO OFF',
              'mount c "{APP}{ESCOLHA1}"',
              'imgmount d "{APP}{ESCOLHA2}" -t cdrom',
@@ -213,9 +192,8 @@ begin
   J.AdicionarHotspot(224, 248, 417, 473, 'ISO\ATMOSFEAR\CARDS\05.pdf', 'ISO\ATMOSFEAR\INSTALL\HELEN.wav');
   J.AdicionarHotspot(440, 248, 633, 473, 'ISO\ATMOSFEAR\CARDS\06.pdf', 'ISO\ATMOSFEAR\INSTALL\HOWL.wav');
   //------------------------------------------------------------
-  T := J.NovoTitulo('atmos', 'JOGAR');  {BOTÃO JOGAR - 02/16}
+  T := J.NovoTitulo('atmos', 'JOGAR');
   T.Capa := 'atmos_logo';
-  {ESC DUPLO - 02/09}
   T.FecharComEsc := 'DOSBox.exe';
   //------------------------------------------------------------
   T.VozFn := function(Pasta: string): string
@@ -244,7 +222,7 @@ begin
   {BLOOD}
   J := Cat.Novo('blood', 'Blood', 'ico_blood');
   J.CorFundo := clBlack;
-  J.Voz := 'BIN\WAV\blood_voice.wav'; {PASTA WAV - 02/22}
+  J.Voz := 'BIN\WAV\blood_voice.wav';
   J.Dica := 'Dê dois cliques na imagem para alternar entre Blood e Cryptic Passage.';
   //------------------------------------------------------------
   T := J.NovoTitulo('blood', 'ONE UNIT: WHOLE BLOOD');
@@ -279,18 +257,17 @@ begin
   J := Cat.Novo('crunch', 'Creature Crunch', 'ico_crunch');
   J.Fundo := 'crunch_bg';
   J.CorFundo := TColor(RGB(73, 35, 95));
-  J.Voz := 'BIN\WAV\crunch_voice.wav'; {PASTA WAV - 03/22}
+  J.Voz := 'BIN\WAV\crunch_voice.wav';
   //------------------------------------------------------------
-  T := J.NovoTitulo('crunch', 'JOGAR');  {BOTÃO JOGAR - 03/16}
+  T := J.NovoTitulo('crunch', 'JOGAR');
   T.OpcaoRotulo := 'Carregar:';
-  {ESC DUPLO - 04/09}
   T.FecharComEsc := 'PIXRUN.exe';
   T.CarregarOpcoes := ListarSavegamesCrunch;
   T.Motor := TMotorPixRun.Create('ISO\ISO\PIXCEL\PIXRUN.exe', 'Crunch', 'ISO\ISO');
   //------------------------------------------------------------
 
   {THE DIG}
-  JogoScummVMSimples(Cat, 'dig', 'The Dig', 'dig_logo', 'BIN\WAV\lucas_voice.wav', {PASTA WAV - 04/22}
+  JogoScummVMSimples(Cat, 'dig', 'The Dig', 'dig_logo', 'BIN\WAV\lucas_voice.wav',
     'POINT\DIG', 'dig', 0);
   //------------------------------------------------------------
 
@@ -301,18 +278,18 @@ begin
   T := J.NovoTitulo('maniac', 'MANIAC MANSION');
   T.Capa := 'dott_maniac';
   T.CapaEscala := 1.3;
-  T.Voz := 'BIN\WAV\mmd_voice.wav'; {PASTA WAV - 05/22}
+  T.Voz := 'BIN\WAV\mmd_voice.wav';
   T.Motor := TMotorExe.Create('POINT\MMD\Maniac.exe', 'LUCAS\MMD');
   //------------------------------------------------------------
   T := J.NovoTitulo('tentacle', 'DAY OF THE TENTACLE');
   T.Capa := 'dott_tentacle';
   T.CapaEscala := 1.3;
-  T.Voz := 'BIN\WAV\tentacle_voice.wav'; {PASTA WAV - 06/22}
+  T.Voz := 'BIN\WAV\tentacle_voice.wav';
   T.Motor := TMotorScummVM.Create('POINT\DOTT\tentacle', 'tentacle');
   //------------------------------------------------------------
 
   {FULL THROTTLE}
-  JogoScummVMSimples(Cat, 'ft', 'Full Throttle', 'ft_logo', 'BIN\WAV\ft_voice.wav', {PASTA WAV - 07/22}
+  JogoScummVMSimples(Cat, 'ft', 'Full Throttle', 'ft_logo', 'BIN\WAV\ft_voice.wav',
     'POINT\FT\ft', 'ft', 0);
   //------------------------------------------------------------
 
@@ -321,9 +298,9 @@ begin
   J.Fundo := 'gate_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(49, 8, 10));
-  J.Voz := 'BIN\WAV\timegate_voice.wav'; {PASTA WAV - 08/22}
+  J.Voz := 'BIN\WAV\timegate_voice.wav';
   //------------------------------------------------------------
-  T := J.NovoTitulo('gate', 'JOGAR');  {BOTÃO JOGAR - 04/16}
+  T := J.NovoTitulo('gate', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'timegate_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -344,10 +321,9 @@ begin
   J := Cat.Novo('hell', 'Hell Cab', 'ico_hell');
   J.Fundo := 'hell_bg';
   J.CorFundo := TColor(RGB(255, 190, 0));
-  J.Voz := 'BIN\WAV\hell_voice.wav'; {PASTA WAV - 09/22}
+  J.Voz := 'BIN\WAV\hell_voice.wav';
   //------------------------------------------------------------
-  T := J.NovoTitulo('hell', 'JOGAR');  {BOTÃO JOGAR - 05/16}
-  {ESC DUPLO - 03/09}
+  T := J.NovoTitulo('hell', 'JOGAR');
   T.FecharComEsc := 'DOSBox.exe';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'hell_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
@@ -372,7 +348,7 @@ begin
   {INDIANA JONES}
   J := Cat.Novo('indy', 'Indiana Jones', 'ico_indy');
   FundoLucas(J);
-  J.Voz := 'BIN\WAV\indiana_voice.wav'; {PASTA WAV - 10/22}
+  J.Voz := 'BIN\WAV\indiana_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('indy3', 'LAST CRUSADE');
   T.Capa := 'indy_1';
@@ -387,18 +363,18 @@ begin
 
   {GABRIEL KNIGHT}
   JogoScummVMSimples(Cat, 'knight', 'Gabriel Knight: Sins of the Fathers', 'gk_logo',
-    'BIN\WAV\gk_voice.wav', 'POINT\GK', 'gk1-cd-win', 0); {PASTA WAV - 11/22}
+    'BIN\WAV\gk_voice.wav', 'POINT\GK', 'gk1-cd-win', 0);
   //------------------------------------------------------------
 
   {LOOM}
-  JogoScummVMSimples(Cat, 'loom', 'Loom', 'loom_logo', 'BIN\WAV\loom_voice.wav', {PASTA WAV - 12/22}
+  JogoScummVMSimples(Cat, 'loom', 'Loom', 'loom_logo', 'BIN\WAV\loom_voice.wav',
     'POINT\LOOM', 'loom', 0);
   //------------------------------------------------------------
 
   {MONKEY ISLAND}
   J := Cat.Novo('monkey', 'Monkey Island', 'ico_monkey');
   FundoLucas(J);
-  J.Voz := 'BIN\WAV\monkey_voice.wav'; {PASTA WAV - 13/22}
+  J.Voz := 'BIN\WAV\monkey_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('monkey1', 'MONKEY ISLAND');
   T.Capa := 'monkey_1';
@@ -416,8 +392,8 @@ begin
   J.Fundo := 'ody_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := clBlack;
-  J.Voz := 'BIN\WAV\to_voice.wav'; {PASTA WAV - 14/22}
-  T := J.NovoTitulo('ody', 'JOGAR');  {BOTÃO JOGAR - 06/16}
+  J.Voz := 'BIN\WAV\to_voice.wav';
+  T := J.NovoTitulo('ody', 'JOGAR');
   T.Capa := 'ody_logo';
   T.CapaEscala := 0.3;
   T.Motor := DosBoxAudio22k(TMotorDosBox.Create(CONF_PADRAO, 'twinsen_dosbox.conf'))
@@ -429,7 +405,7 @@ begin
 
   {SAM & MAX}
   JogoScummVMSimples(Cat, 'samnmax', 'Sam & Max Hit the Road', 'samnmax_logo',
-    'BIN\WAV\samnmax_voice.wav', 'POINT\SAMNMAX', 'samnmax', 0); {PASTA WAV - 15/22}
+    'BIN\WAV\samnmax_voice.wav', 'POINT\SAMNMAX', 'samnmax', 0);
   //------------------------------------------------------------
 
   {PHANTASMAGORIA}
@@ -437,8 +413,8 @@ begin
   J.Fundo := 'sierra_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\WAV\sierra_voice.wav'; {PASTA WAV - 16/22}
-  T := J.NovoTitulo('sierra', 'JOGAR');  {BOTÃO JOGAR - 07/16}
+  J.Voz := 'BIN\WAV\sierra_voice.wav';
+  T := J.NovoTitulo('sierra', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'sierra_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','original')
@@ -466,8 +442,8 @@ begin
   J.Fundo := 'time_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\WAV\time_voice.wav'; {PASTA WAV - 17/22}
-  T := J.NovoTitulo('time', 'JOGAR');  {BOTÃO JOGAR - 08/16}
+  J.Voz := 'BIN\WAV\time_voice.wav';
+  T := J.NovoTitulo('time', 'JOGAR');
   T.Capa := 'time_logo';
   T.Motor := DosBoxAudio22k(TMotorDosBox.Create(CONF_PADRAO, 'timecomm_dosbox.conf'))
     .Linhas(['@ECHO OFF',
@@ -481,7 +457,7 @@ begin
   J.Fundo := 'sban_bg';
   J.CorFundo := TColor(clWhite);
   //------------------------------------------------------------
-  T := J.NovoTitulo('sban', 'JOGAR');  {BOTÃO JOGAR - 09/16}
+  T := J.NovoTitulo('sban', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'sokoban_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -501,9 +477,9 @@ begin
   J.Fundo := 'carmen_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\WAV\carmen_voice.wav'; {PASTA WAV - 18/22}
+  J.Voz := 'BIN\WAV\carmen_voice.wav';
   //------------------------------------------------------------
-  T := J.NovoTitulo('carmen', 'JOGAR');  {BOTÃO JOGAR - 10/16}
+  T := J.NovoTitulo('carmen', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'carmen_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -524,8 +500,7 @@ begin
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
   //------------------------------------------------------------
-  T := J.NovoTitulo('elifoot', 'JOGAR');  {BOTÃO JOGAR - 11/16}
-  {ESC DUPLO}
+  T := J.NovoTitulo('elifoot', 'JOGAR');
   T.FecharComEsc := 'DOSBox.exe';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'elifoot_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
@@ -545,9 +520,9 @@ begin
   J := Cat.Novo('home', 'Home Alone', 'ico_home');
   J.Fundo := 'home_bg';
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\WAV\home_voice.wav'; {PASTA WAV - 19/22}
+  J.Voz := 'BIN\WAV\home_voice.wav';
   //------------------------------------------------------------
-  T := J.NovoTitulo('home', 'JOGAR');  {BOTÃO JOGAR - 12/16}
+  T := J.NovoTitulo('home', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'home_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -567,9 +542,9 @@ begin
   J.Fundo := 'necro_bg';
   J.ModoFundo := miLadrilhar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\WAV\necro_voice.wav'; {PASTA WAV - 20/22}
+  J.Voz := 'BIN\WAV\necro_voice.wav';
   //------------------------------------------------------------
-  T := J.NovoTitulo('necro', 'JOGAR');  {BOTÃO JOGAR - 13/16}
+  T := J.NovoTitulo('necro', 'JOGAR');
   T.Capa := 'necro_logo';
   T.Motor := TMotorExe.Create('INSTALL\NECRO\NECRO95.exe', 'NECRO');
   //------------------------------------------------------------
@@ -578,9 +553,9 @@ begin
   J := Cat.Novo('srod', 'Street Rod', 'ico_srod');
   J.Fundo := 'srod_bg';
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\WAV\srod_voice.wav'; {PASTA WAV - 21/22}
+  J.Voz := 'BIN\WAV\srod_voice.wav';
   //------------------------------------------------------------
-  T := J.NovoTitulo('srod', 'JOGAR');  {BOTÃO JOGAR - 14/16}
+  T := J.NovoTitulo('srod', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'srod_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -601,10 +576,9 @@ begin
   J.Fundo := 'prince_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  J.Voz := 'BIN\WAV\prince_voice.wav'; {PASTA WAV - 22/22}
+  J.Voz := 'BIN\WAV\prince_voice.wav';
   //------------------------------------------------------------
-  T := J.NovoTitulo('prince', 'JOGAR');  {BOTÃO JOGAR - 15/16}
-  {ESC DUPLO}
+  T := J.NovoTitulo('prince', 'JOGAR');
   T.FecharComEsc := 'DOSBox.exe';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'prince_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
@@ -627,7 +601,7 @@ begin
   J.CorFundo := TColor(RGB(49, 8, 10));
   J.Dica := 'No jogo, selecione apenas as campanhas de Beyond the Dark Portal.';
   //------------------------------------------------------------
-  T := J.NovoTitulo('war2', 'JOGAR');  {BOTÃO JOGAR - 16/16}
+  T := J.NovoTitulo('war2', 'JOGAR');
   T.Capa := 'war2_logo';
   T.CapaEscala := 0.7;
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'war2_dosbox.conf')
@@ -654,7 +628,7 @@ begin
   J.CorFundo := clBlack;
   J.Voz := 'INSTALL\ACCLAIM\CN\MUSIC\TEST.wav';
   //------------------------------------------------------------
-  T := J.NovoTitulo('constructor', 'JOGAR');  {BOTÃO JOGAR - 17/17}
+  T := J.NovoTitulo('constructor', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'constructor_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
