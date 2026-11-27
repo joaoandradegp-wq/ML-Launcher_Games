@@ -250,8 +250,8 @@ begin
   T := J.NovoTitulo('blood', 'ONE UNIT: WHOLE BLOOD');
   T.Fundo := 'blood_1';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'blood_dosbox.conf')
-    .Ajuste('fullscreen', 'true')
-    .Ajuste('fullresolution', 'desktop')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
     .Argumentos(' -noconsole -c "exit"', SW_SHOW)
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL\BLOOD"',
@@ -263,8 +263,8 @@ begin
   Cryptic.Fundo := 'blood_cryptic';
   Cryptic.Oculto := True;
   Cryptic.Motor := TMotorDosBox.Create(CONF_PADRAO, 'cryptic_dosbox.conf')
-    .Ajuste('fullscreen', 'true')
-    .Ajuste('fullresolution', 'desktop')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
     .Argumentos(' -noconsole -c "exit"', SW_SHOW)
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL\BLOOD"',
@@ -325,15 +325,15 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('gate', 'JOGAR');  {BOTÃO JOGAR - 04/16}
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'timegate_dosbox.conf')
-    .Ajuste('fullscreen', 'true')
-    .Ajuste('fullresolution', 'desktop')
-    .Ajuste('memsize', '16')
-    .Ajuste('aspect', 'false')
-    .Ajuste('core', 'auto')
-    .Ajuste('cycles', 'auto')
-    .Ajuste('cycleup', '1000')
-    .Ajuste('cycledown', '500')
-    .Ajuste('gus', 'true')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cycles'        ,'auto')
+    .Ajuste('cycleup'       ,'1000')
+    .Ajuste('cycledown'     ,'500')
+    .Ajuste('gus'           ,'true')
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL\INFOGRAM\TIMEGATE"',
              'imgmount d "{APP}ISO\TIMEGATE\TIMEGATE.ISO" -t iso',
@@ -440,23 +440,23 @@ begin
   J.Voz := 'BIN\WAV\sierra_voice.wav'; {PASTA WAV - 16/22}
   T := J.NovoTitulo('sierra', 'JOGAR');  {BOTÃO JOGAR - 07/16}
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'sierra_dosbox.conf')
-    .Ajuste('fullscreen', 'true')
-    .Ajuste('fullresolution', 'original')
-    .Ajuste('output', 'overlay')
-    .Ajuste('machine', 'svga_s3')
-    .Ajuste('memsize', '8')
-    .Ajuste('aspect', 'false')
-    .Ajuste('scaler', 'normal2x')
-    .Ajuste('core', 'auto')
-    .Ajuste('cycles', 'max')
-    .Ajuste('rate', '22050')
-    .Ajuste('blocksize', '2048')
-    .Ajuste('prebuffer', '10')
-    .Ajuste('sbtype', 'sb1')
-    .Ajuste('oplrate', '22050')
-    .Ajuste('pcrate', '22050')
-    .Ajuste('tandyrate', '22050')
-    .Ajuste('keyboardlayout', 'none')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','original')
+    .Ajuste('output'        ,'overlay')
+    .Ajuste('machine'       ,'svga_s3')
+    .Ajuste('memsize'       ,'8')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('scaler'        ,'normal2x')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cycles'        ,'max')
+    .Ajuste('rate'          ,'22050')
+    .Ajuste('blocksize'     ,'2048')
+    .Ajuste('prebuffer'     ,'10')
+    .Ajuste('sbtype'        ,'sb1')
+    .Ajuste('oplrate'       ,'22050')
+    .Ajuste('pcrate'        ,'22050')
+    .Ajuste('tandyrate'     ,'22050')
+    .Ajuste('keyboardlayout','none')
     .Argumentos(' -noconsole -c "exit"', SW_SHOW)
     .Linhas(['mount c "{APP}INSTALL\SIERRA\Phantasmagoria\"', 'c:', 'sierra resource.cfg', 'cls']);
   //------------------------------------------------------------
@@ -665,7 +665,6 @@ begin
     .Ajuste('core'          ,'dynamic')
     .Ajuste('cputype'       ,'auto')
     .Ajuste('cycles'        ,'max')
-    {CONSTRUCTOR CAMINHO - 01/01}
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL"',
              'imgmount d "{APP}ISO\CONSTRUCTOR\CONSTRUCTOR.img" -t iso',
@@ -681,8 +680,6 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('california', 'JOGAR');
   T.Capa := 'california_logo';
-  {ESC DUPLO}
-  //T.FecharComEsc := 'DOSBox.exe';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'california_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -714,8 +711,6 @@ begin
   //J.Voz := 'BIN\WAV\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('indy', 'JOGAR');
-  {ESC DUPLO}
-  //T.FecharComEsc := 'DOSBox.exe';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'indy_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -747,8 +742,6 @@ begin
   //J.Voz := 'BIN\WAV\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('tunnels', 'JOGAR');
-  {ESC DUPLO}
-  //T.FecharComEsc := 'DOSBox.exe';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'tunnels_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
@@ -780,8 +773,6 @@ begin
   //J.Voz := 'BIN\WAV\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('bball', 'JOGAR');
-  {ESC DUPLO}
-  //T.FecharComEsc := 'DOSBox.exe';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'bball_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
