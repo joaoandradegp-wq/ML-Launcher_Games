@@ -36,6 +36,8 @@ type
 
 var
   dmImagens: TdmImagens;
+  {SPLASH - 01/04}
+  GProgressoImagens: TProc<Integer, Integer> = nil;   // (atual, total), usado pela splash
 
 implementation
 
@@ -73,6 +75,9 @@ procedure TdmImagens.CarregarPastaExterna;
 var
   Pasta, Arq, Ext, Nome: string;
   Item: TImageCollectionItem;
+  {SPLASH - 02/04}
+  Lista: TArray<string>;
+  Atual: Integer;
 begin
   Pasta := PastaJogos + 'BIN\LOGO\'; {PASTA LOGO - 01/02}
   if not DirectoryExists(Pasta) then {PASTA LOGO - 01/02}
@@ -81,8 +86,16 @@ begin
     Exit;
 
   ReconstruirIndice;
-  for Arq in ListarArquivos(Pasta, '*.*') do
+  {SPLASH - 02/04}
+  Lista := ListarArquivos(Pasta, '*.*');
+  Atual := 0;
+  for Arq in Lista do
   begin
+    {SPLASH - 02/04}
+    Inc(Atual);
+    if Assigned(GProgressoImagens) then
+      GProgressoImagens(Atual, Length(Lista));
+
     Ext := LowerCase(ExtractFileExt(Arq));
     if (Ext <> '.png') and (Ext <> '.jpg') and (Ext <> '.jpeg') and (Ext <> '.bmp') then
       Continue;

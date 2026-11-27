@@ -120,6 +120,7 @@
             <Form>frmCartoes</Form>
             <FormType>dfm</FormType>
         </DCCReference>
+        <DCCReference Include="Splash.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>
