@@ -331,37 +331,37 @@ begin
 
   Bmp := ImageCollection_Status.GetBitmap(Idx, S(16), S(16));
   try
+    Bmp.AlphaFormat := afDefined;
     IMG_STATUS.Picture.Assign(Bmp);
   finally
     Bmp.Free;
   end;
 
   if Conectado then
-    Panel_Status.Hint := 'Deimos: conectado'
+    Panel_Status.Hint := 'Modo Gravação'
   else
-    Panel_Status.Hint := 'Deimos: sem conexão';
+    Panel_Status.Hint := 'Somente Leitura';
 end;
 
 { Encaixa o Panel_Status no último painel da StatusBar, alinhado à direita. }
+{STATUS REDE - 03/09}
+{ Encaixa o Panel_Status dentro do painel [0] da StatusBar (bolinha no canto esquerdo). }
 procedure TfrmPrincipal.PosicionarStatusRede;
 var
   R: TRect;
   Lado: Integer;
 begin
-  if StatusBar1.Panels.Count < 3 then
+  if StatusBar1.Panels.Count < 2 then
     Exit;
 
-  // larguras: copyright (pelo tamanho do texto) | modo de gravação (o que sobra) | bolinha (fixa)
-  StatusBar1.Canvas.Font.Assign(StatusBar1.Font);
-  StatusBar1.Panels[0].Width :=
-    StatusBar1.Canvas.TextWidth(StatusBar1.Panels[0].Text) + S(24);
-  StatusBar1.Panels[2].Width := S(40);
+  // larguras: bolinha (fixa) | copyright (o que sobra)
+  StatusBar1.Panels[0].Width := S(24);
   StatusBar1.Panels[1].Width := Max(StatusBar1.ClientWidth -
-    StatusBar1.Panels[0].Width - StatusBar1.Panels[2].Width, S(100));
+  StatusBar1.Panels[0].Width, S(100));
 
-  StatusBar1.Perform(SB_GETRECT, 2, LPARAM(@R));
+  StatusBar1.Perform(SB_GETRECT, 0, LPARAM(@R));
   Lado := S(16);
-  Panel_Status.SetBounds(R.Right - Lado - S(18),
+  Panel_Status.SetBounds(R.Left + (R.Width - Lado) div 2,
     R.Top + (R.Height - Lado) div 2, Lado, Lado);
 end;
 
@@ -391,9 +391,9 @@ Raiz: string;
 Erro: DWORD;
 begin
 
-  {STATUS REDE - 05/09}
-  if StatusBar1.Panels.Count < 3 then
-    StatusBar1.Panels.Add;              // 3º painel: só para a bolinha
+    {STATUS REDE - 05/09}
+  if StatusBar1.Panels.Count < 2 then
+    StatusBar1.Panels.Add;              // 2º painel: texto do copyright
   StatusBar1.OnResize := StatusBar1Resize;
 
   Panel_Status.Parent := StatusBar1;
@@ -413,19 +413,15 @@ begin
   if Raiz <> '' then
   begin
   Erro := ConectarPastaRede(Raiz, 'deimos', 'deimos@launcher');
+
     if Erro <> NO_ERROR then
-    begin
-      {STATUS REDE - 06/09}
-      AtualizarStatusRede(False);
-      StatusBar1.Panels[1].Text := 'Modo de Gravação Remota: OFFLINE - erro ' + IntToStr(Erro) + ' (' + Raiz + ')';
-    end
+    AtualizarStatusRede(False)
     else
     begin
-      FRaizRede := Raiz;
-      {STATUS REDE - 07/09}
-      AtualizarStatusRede(True);
-      StatusBar1.Panels[1].Text := 'Modo de Gravação Remota: ONLINE ('+Raiz+')';
+    FRaizRede := Raiz;
+    AtualizarStatusRede(True);
     end;
+
   end;
 
   FSlot := -1;
@@ -448,8 +444,8 @@ begin
   FCatalogo := TCatalogo.Create;
   RegistrarJogos(FCatalogo);
 
-  StatusBar1.Panels[0].Text := '© ' + IntToStr(CurrentYear) +
-    ', JMBA Softwares. Todos os direitos reservados.';
+  StatusBar1.Panels[1].Text := '© ' + IntToStr(CurrentYear) + ', JMBA Softwares. Todos os direitos reservados.';
+
   {STATUS REDE - 08/09}
   PosicionarStatusRede;                 // recalcula as larguras com o texto final
 
@@ -475,11 +471,15 @@ end;
 
 procedure TfrmPrincipal.FormShow(Sender: TObject);
 begin
+
   if FAvisouImagens then
-    Exit;
+   Exit;
   FAvisouImagens := True;
+
   {STATUS REDE - 09/09}
-  PosicionarStatusRede;  // garante o encaixe depois que a janela já tem tamanho final
+  AtualizarStatusRede(FRaizRede <> '');
+  PosicionarStatusRede;
+
   if dmImagens.Colecao.Images.Count = 0 then
     MessageBox(Handle,
       'Nenhuma imagem foi encontrada.'#13#10#13#10 +

@@ -1,19 +1,15 @@
 object frmPrincipal: TfrmPrincipal
   Left = 0
   Top = 0
-  Margins.Left = 9
-  Margins.Top = 9
-  Margins.Right = 9
-  Margins.Bottom = 9
   Caption = 'ML Launcher'
-  ClientHeight = 1519
-  ClientWidth = 2880
+  ClientHeight = 540
+  ClientWidth = 970
   Color = clBtnFace
-  Constraints.MinHeight = 1680
-  Constraints.MinWidth = 2580
+  Constraints.MinHeight = 560
+  Constraints.MinWidth = 860
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
-  Font.Height = -36
+  Font.Height = -12
   Font.Name = 'Segoe UI'
   Font.Style = []
   Menu = MainMenu1
@@ -22,44 +18,32 @@ object frmPrincipal: TfrmPrincipal
   OnCreate = FormCreate
   OnDestroy = FormDestroy
   OnShow = FormShow
-  PixelsPerInch = 288
-  TextHeight = 48
+  TextHeight = 15
   object pnlLista: TPanel
     Left = 0
     Top = 0
-    Width = 840
-    Height = 1462
-    Margins.Left = 9
-    Margins.Top = 9
-    Margins.Right = 9
-    Margins.Bottom = 9
+    Width = 285
+    Height = 521
     Align = alLeft
     BevelOuter = bvNone
     TabOrder = 0
     object edtBusca: TEdit
       AlignWithMargins = True
-      Left = 9
-      Top = 9
-      Width = 822
-      Height = 56
-      Margins.Left = 9
-      Margins.Top = 9
-      Margins.Right = 9
-      Margins.Bottom = 9
+      Left = 3
+      Top = 3
+      Width = 279
+      Height = 23
       Align = alTop
       TabOrder = 0
       TextHint = 'Buscar jogo...'
       OnChange = edtBuscaChange
+      ExplicitWidth = 274
     end
     object lvJogos: TListView
       Left = 0
-      Top = 74
-      Width = 840
-      Height = 1388
-      Margins.Left = 9
-      Margins.Top = 9
-      Margins.Right = 9
-      Margins.Bottom = 9
+      Top = 29
+      Width = 285
+      Height = 492
       Align = alClient
       Columns = <
         item
@@ -67,7 +51,7 @@ object frmPrincipal: TfrmPrincipal
         end>
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
-      Font.Height = -45
+      Font.Height = -15
       Font.Name = 'Segoe UI'
       Font.Style = []
       HideSelection = False
@@ -81,14 +65,10 @@ object frmPrincipal: TfrmPrincipal
     end
   end
   object pnlPalco: TPanel
-    Left = 840
+    Left = 285
     Top = 0
-    Width = 2040
-    Height = 1462
-    Margins.Left = 9
-    Margins.Top = 9
-    Margins.Right = 9
-    Margins.Bottom = 9
+    Width = 685
+    Height = 521
     Align = alClient
     BevelOuter = bvNone
     DoubleBuffered = True
@@ -96,48 +76,38 @@ object frmPrincipal: TfrmPrincipal
     ParentDoubleBuffered = False
     TabOrder = 1
     OnResize = pnlPalcoResize
+    ExplicitLeft = 280
+    ExplicitWidth = 690
     object pbPalco: TPaintBox
       Left = 0
       Top = 0
-      Width = 2040
-      Height = 1462
-      Margins.Left = 9
-      Margins.Top = 9
-      Margins.Right = 9
-      Margins.Bottom = 9
+      Width = 685
+      Height = 521
       Align = alClient
       OnDblClick = pbPalcoDblClick
       OnMouseDown = pbPalcoMouseDown
       OnMouseMove = pbPalcoMouseMove
       OnPaint = pbPalcoPaint
-      ExplicitHeight = 1446
+      ExplicitWidth = 695
     end
     object lblDica: TLabel
-      Left = 72
-      Top = 24
-      Width = 2136
-      Height = 45
-      Margins.Left = 9
-      Margins.Top = 9
-      Margins.Right = 9
-      Margins.Bottom = 9
+      Left = 24
+      Top = 8
+      Width = 712
+      Height = 15
       Alignment = taCenter
       AutoSize = False
       Transparent = True
       Visible = False
     end
     object lblOpcao: TLabel
-      Left = 720
-      Top = 1320
-      Width = 10
-      Height = 48
-      Margins.Left = 9
-      Margins.Top = 9
-      Margins.Right = 9
-      Margins.Bottom = 9
+      Left = 240
+      Top = 440
+      Width = 3
+      Height = 15
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
-      Font.Height = -36
+      Font.Height = -12
       Font.Name = 'Segoe UI'
       Font.Style = [fsBold]
       ParentFont = False
@@ -145,33 +115,25 @@ object frmPrincipal: TfrmPrincipal
       Visible = False
     end
     object cbOpcao: TComboBox
-      Left = 990
-      Top = 1308
-      Width = 660
-      Height = 56
-      Margins.Left = 9
-      Margins.Top = 9
-      Margins.Right = 9
-      Margins.Bottom = 9
+      Left = 330
+      Top = 436
+      Width = 220
+      Height = 23
       Style = csDropDownList
       TabOrder = 0
       Visible = False
       OnDropDown = cbOpcaoDropDown
     end
     object btnJogar: TButton
-      Left = 780
-      Top = 1434
-      Width = 720
-      Height = 120
-      Margins.Left = 9
-      Margins.Top = 9
-      Margins.Right = 9
-      Margins.Bottom = 9
+      Left = 260
+      Top = 478
+      Width = 240
+      Height = 40
       Caption = 'INICIAR'
       Enabled = False
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
-      Font.Height = -48
+      Font.Height = -16
       Font.Name = 'Segoe UI'
       Font.Style = [fsBold]
       ParentFont = False
@@ -179,49 +141,37 @@ object frmPrincipal: TfrmPrincipal
       OnClick = btnJogarClick
     end
     object Panel_Status: TPanel
-      Left = 3
-      Top = 1332
-      Width = 54
-      Height = 51
-      Margins.Left = 9
-      Margins.Top = 9
-      Margins.Right = 9
-      Margins.Bottom = 9
+      Left = 1
+      Top = 444
+      Width = 18
+      Height = 17
       BevelOuter = bvNone
       Locked = True
       TabOrder = 2
       object IMG_STATUS: TImage
         Left = 0
         Top = 0
-        Width = 54
-        Height = 51
-        Margins.Left = 9
-        Margins.Top = 9
-        Margins.Right = 9
-        Margins.Bottom = 9
+        Width = 18
+        Height = 17
         Align = alClient
         AutoSize = True
         Center = True
-        Proportional = True
       end
     end
   end
   object StatusBar1: TStatusBar
     Left = 0
-    Top = 1462
-    Width = 2880
-    Height = 57
-    Margins.Left = 9
-    Margins.Top = 9
-    Margins.Right = 9
-    Margins.Bottom = 9
+    Top = 521
+    Width = 970
+    Height = 19
     Panels = <
       item
-        Width = 960
+        Width = 20
       end
       item
-        Width = 150
+        Width = 50
       end>
+    ExplicitWidth = 960
   end
   object MainMenu1: TMainMenu
     Left = 13

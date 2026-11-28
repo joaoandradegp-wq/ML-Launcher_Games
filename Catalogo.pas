@@ -230,6 +230,9 @@ begin
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'blood_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'32')
+    .Ajuste('core'          ,'normal')
+    .Ajuste('cycles'        ,'fixed 30000')
     .Argumentos(' -noconsole -c "exit"', SW_SHOW)
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL\BLOOD"',
@@ -469,7 +472,8 @@ begin
     .Ajuste('prebuffer'     ,'80')
     .Linhas(['@ECHO OFF',
              'mount c "{APP}DOS\SBAN"',
-             'c:', 'cls', 'SOKOBAN.COM', 'Exit.']);
+             'c:', 'cls', 'SOKOBAN.COM', 'Exit.'])
+    .Teclas(3000, '{ENTER}{WAIT=700}c{WAIT=100}{ENTER}{WAIT=100}k{WAIT=100}{ENTER}');
   //------------------------------------------------------------
 
   {CARMEN SANDIEGO}
@@ -534,7 +538,8 @@ begin
     .Ajuste('prebuffer'     ,'80')
     .Linhas(['@ECHO OFF',
              'mount c "{APP}DOS\HOME"',
-             'c:', 'cls', 'PLAY.exe', 'Exit.']);
+             'c:', 'cls', 'PLAY.exe', 'Exit.'])
+    .Teclas(3000, '{SPACE}{WAIT=500}{ENTER}');
   //------------------------------------------------------------
 
   {NECRODOME}
@@ -674,7 +679,8 @@ begin
     .Ajuste('sbtype'        ,'sb2')
     .Linhas(['@ECHO OFF',
              'mount c "{APP}DOS\CG2"',
-             'c:', 'cls', 'CGII.EXE', 'Exit.']);
+             'c:', 'cls', 'CGII.EXE', 'Exit.'])
+    .Teclas(3000, '4');
   //------------------------------------------------------------
 
   {INDY}
@@ -713,7 +719,6 @@ begin
   J.Fundo := 'tunnels_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  //J.Voz := 'BIN\WAV\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('tunnels', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'tunnels_dosbox.conf')
@@ -736,7 +741,8 @@ begin
     .Ajuste('sbtype'        ,'sb2')
     .Linhas(['@ECHO OFF',
              'mount c "{APP}DOS\TUNNELS"',
-             'c:', 'cls', 'TUNNELS.EXE', 'Exit.']);
+             'c:', 'cls', 'TUNNELS.EXE', 'Exit.'])
+    .Teclas(3000, '1{WAIT=500}2');
   //------------------------------------------------------------
 
   {BBALL}
@@ -744,7 +750,6 @@ begin
   J.Fundo := 'bball_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  //J.Voz := 'BIN\WAV\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('bball', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'bball_dosbox.conf')
@@ -767,7 +772,8 @@ begin
     .Ajuste('sbtype'        ,'sb2')
     .Linhas(['@ECHO OFF',
              'mount c "{APP}DOS\BBALL"',
-             'c:', 'cls', 'BBALL.EXE', 'Exit.']);
+             'c:', 'cls', 'BBALL.EXE', 'Exit.'])
+    .Teclas(5000, '{SPACE}{WAIT=500}{ENTER}');
   //------------------------------------------------------------
 
 end;
