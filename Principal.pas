@@ -9,7 +9,7 @@ uses
   Vcl.ComCtrls, Vcl.Menus,
   {BOTÃO STEAM - 01/11}
   System.Math,
-  Jogos, Funcoes;
+  Jogos, Funcoes, Vcl.BaseImageCollection, Vcl.ImageCollection;
 
 type
   { Um "card" no palco: a capa de um título clicável. }
@@ -54,6 +54,9 @@ type
     lblDica: TLabel;
     lblOpcao: TLabel;
     cbOpcao: TComboBox;
+    ImageCollection_Status: TImageCollection;
+    Panel_Status: TPanel;
+    IMG_STATUS: TImage;
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure FormShow(Sender: TObject);
@@ -95,6 +98,10 @@ type
     procedure FecharJogoAtual;
     function S(Valor: Integer): Integer;
     procedure AjustarIcones;
+    {STATUS REDE - 01/09}
+    procedure AtualizarStatusRede(Conectado: Boolean);
+    procedure PosicionarStatusRede;
+    procedure StatusBar1Resize(Sender: TObject);
     procedure PreencherLista(const Filtro: string);
     procedure AbrirJogo(AJogo: TJogo);
     procedure SelecionarSlot(Indice: Integer);
@@ -118,6 +125,8 @@ implementation
 uses
   {ESC DUPLO - 05/09}
   Winapi.ShellAPI,
+  {STATUS REDE - 02/09}
+  Winapi.CommCtrl,
   Imagens, Catalogo, Sobre, Cartoes;
 
 {$R *.dfm}
@@ -308,11 +317,67 @@ begin
   lvJogos.SmallImages := dmImagens.IconesJogos;
 end;
 
+{STATUS REDE - 03/09}
+{ Bolinha na barra de status: 01 (índice 0) = vermelha, 02 (índice 1) = verde. }
+procedure TfrmPrincipal.AtualizarStatusRede(Conectado: Boolean);
+var
+  Idx: Integer;
+  Bmp: TBitmap;
+begin
+  if Conectado then
+    Idx := 1   // bolinha 02 = sucesso
+  else
+    Idx := 0;  // bolinha 01 = erro
+
+  Bmp := ImageCollection_Status.GetBitmap(Idx, S(16), S(16));
+  try
+    IMG_STATUS.Picture.Assign(Bmp);
+  finally
+    Bmp.Free;
+  end;
+
+  if Conectado then
+    Panel_Status.Hint := 'Deimos: conectado'
+  else
+    Panel_Status.Hint := 'Deimos: sem conexão';
+end;
+
+{ Encaixa o Panel_Status no último painel da StatusBar, alinhado à direita. }
+procedure TfrmPrincipal.PosicionarStatusRede;
+var
+  R: TRect;
+  Lado: Integer;
+begin
+  if StatusBar1.Panels.Count < 3 then
+    Exit;
+
+  // larguras: copyright (pelo tamanho do texto) | modo de gravação (o que sobra) | bolinha (fixa)
+  StatusBar1.Canvas.Font.Assign(StatusBar1.Font);
+  StatusBar1.Panels[0].Width :=
+    StatusBar1.Canvas.TextWidth(StatusBar1.Panels[0].Text) + S(24);
+  StatusBar1.Panels[2].Width := S(40);
+  StatusBar1.Panels[1].Width := Max(StatusBar1.ClientWidth -
+    StatusBar1.Panels[0].Width - StatusBar1.Panels[2].Width, S(100));
+
+  StatusBar1.Perform(SB_GETRECT, 2, LPARAM(@R));
+  Lado := S(16);
+  Panel_Status.SetBounds(R.Right - Lado - S(18),
+    R.Top + (R.Height - Lado) div 2, Lado, Lado);
+end;
+
+procedure TfrmPrincipal.StatusBar1Resize(Sender: TObject);
+begin
+  PosicionarStatusRede;
+end;
+
 procedure TfrmPrincipal.FormAfterMonitorDpiChanged(Sender: TObject;
   OldDPI, NewDPI: Integer);
 begin
   // janela movida entre monitores com escalas diferentes
   AjustarIcones;
+  {STATUS REDE - 04/09}
+  AtualizarStatusRede(FRaizRede <> '');  // refaz a bolinha no novo DPI
+  PosicionarStatusRede;
   Reposicionar;
   pbPalco.Invalidate;
 end;
@@ -326,17 +391,40 @@ Raiz: string;
 Erro: DWORD;
 begin
 
+  {STATUS REDE - 05/09}
+  if StatusBar1.Panels.Count < 3 then
+    StatusBar1.Panels.Add;              // 3º painel: só para a bolinha
+  StatusBar1.OnResize := StatusBar1Resize;
+
+  Panel_Status.Parent := StatusBar1;
+  Panel_Status.BevelOuter := bvNone;
+  Panel_Status.ParentBackground := True;
+  Panel_Status.ShowHint := True;
+  IMG_STATUS.Align := alClient;
+  IMG_STATUS.Stretch := True;
+  IMG_STATUS.Proportional := True;
+  IMG_STATUS.Center := True;
+  IMG_STATUS.Transparent := True;
+  AtualizarStatusRede(False);           // começa vermelho
+  PosicionarStatusRede;
+
   {CONEXAO REDE}
   Raiz := '\\server.yakalo-trout.ts.net\deimos\';
   if Raiz <> '' then
   begin
   Erro := ConectarPastaRede(Raiz, 'deimos', 'deimos@launcher');
     if Erro <> NO_ERROR then
-      StatusBar1.Panels[0].Text := ('Modo de Gravação Remota: OFFLINE ('+Raiz + sLineBreak + 'Erro ' + IntToStr(Erro)+')')
+    begin
+      {STATUS REDE - 06/09}
+      AtualizarStatusRede(False);
+      StatusBar1.Panels[1].Text := 'Modo de Gravação Remota: OFFLINE - erro ' + IntToStr(Erro) + ' (' + Raiz + ')';
+    end
     else
     begin
-    FRaizRede := Raiz;
-    StatusBar1.Panels[1].Text := 'Modo de Gravação Remota: ONLINE ('+Raiz+')';
+      FRaizRede := Raiz;
+      {STATUS REDE - 07/09}
+      AtualizarStatusRede(True);
+      StatusBar1.Panels[1].Text := 'Modo de Gravação Remota: ONLINE ('+Raiz+')';
     end;
   end;
 
@@ -362,6 +450,8 @@ begin
 
   StatusBar1.Panels[0].Text := '© ' + IntToStr(CurrentYear) +
     ', JMBA Softwares. Todos os direitos reservados.';
+  {STATUS REDE - 08/09}
+  PosicionarStatusRede;                 // recalcula as larguras com o texto final
 
   PreencherLista('');
   if lvJogos.Items.Count > 0 then
@@ -388,6 +478,8 @@ begin
   if FAvisouImagens then
     Exit;
   FAvisouImagens := True;
+  {STATUS REDE - 09/09}
+  PosicionarStatusRede;  // garante o encaixe depois que a janela já tem tamanho final
   if dmImagens.Colecao.Images.Count = 0 then
     MessageBox(Handle,
       'Nenhuma imagem foi encontrada.'#13#10#13#10 +
