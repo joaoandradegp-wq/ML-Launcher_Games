@@ -13,14 +13,32 @@ uses
   Jogos, Funcoes;
 
 type
-  { ScummVM: BIN\scummvm.exe -f -n -c"<pasta>\scumm.ini" -p"<pasta>" <id-do-jogo> }
+  {INI SCUMMVM - 01/05}
+  { ScummVM: gera um .ini novo a partir do modelo geral (BIN\scumm.ini) e executa
+    BIN\scummvm.exe -f -n -c"<ini gerado>" -p"<pasta>" <id-do-jogo>
+      Ajuste     -> chave da seção [scummvm] (geral)
+      AjusteJogo -> chave da seção do jogo ([<id>])
+      PastaSave  -> pasta dos saves (padrão: a própria pasta do jogo) }
   TMotorScummVM = class(TMotor)
   private
     FPasta: string;     // relativa à PastaJogos, sem '\' no final (ex.: 'LUCAS\DIG')
     FJogoId: string;    // id do ScummVM (ex.: 'dig')
+    FIniBase: string;   // modelo, relativo à PastaJogos (ex.: 'BIN\scumm.ini')
+    FIniNome: string;   // ini gerado, relativo à PastaJogos
+    FAjustes: TStringList;     // chave=valor da seção [scummvm]
+    FAjustesJogo: TStringList; // chave=valor da seção do jogo
+    FPastaSave: string;        // relativa à PastaJogos ('' = pasta do jogo)
+    procedure GerarIni(const Ctx: TContexto);
   public
-    constructor Create(const APasta, AJogoId: string);
+    constructor Create(const APasta, AJogoId: string;
+      const AIniBase: string = 'BIN\scumm.ini');
+    destructor Destroy; override;
+    // Cada um devolve Self para permitir encadear: Create(...).Ajuste(...).AjusteJogo(...)
+    function Ajuste(const Chave, Valor: string): TMotorScummVM;
+    function AjusteJogo(const Chave, Valor: string): TMotorScummVM;
+    function PastaSave(const APasta: string): TMotorScummVM;
     procedure Executar(const Ctx: TContexto); override;
+    procedure Limpar(const APastaJogos: string); override;
   end;
 
   { Executa um .exe diretamente. }
@@ -79,24 +97,142 @@ type
 
 implementation
 
+{INI SCUMMVM - 02/05}
+procedure DefinirChave(Lista: TStringList; const Chave, Valor: string);
+var
+  i: Integer;
+begin
+  for i := 0 to Lista.Count - 1 do
+    if StartsText(Chave + '=', Lista[i]) then
+    begin
+      Lista[i] := Chave + '=' + Valor;
+      Exit;
+    end;
+  Lista.Add(Chave + '=' + Valor);
+end;
+
 { TMotorScummVM }
 
-constructor TMotorScummVM.Create(const APasta, AJogoId: string);
+{INI SCUMMVM - 03/05}
+constructor TMotorScummVM.Create(const APasta, AJogoId: string;
+  const AIniBase: string);
 begin
   inherited Create;
   FPasta := APasta;
   FJogoId := AJogoId;
+  FIniBase := AIniBase;
+  FIniNome := 'scumm_' + AJogoId + '.ini';
+  FAjustes := TStringList.Create;
+  FAjustesJogo := TStringList.Create;
 end;
 
+destructor TMotorScummVM.Destroy;
+begin
+  FAjustesJogo.Free;
+  FAjustes.Free;
+  inherited;
+end;
+
+function TMotorScummVM.Ajuste(const Chave, Valor: string): TMotorScummVM;
+begin
+  FAjustes.Add(Chave + '=' + Valor);
+  Result := Self;
+end;
+
+function TMotorScummVM.AjusteJogo(const Chave, Valor: string): TMotorScummVM;
+begin
+  FAjustesJogo.Add(Chave + '=' + Valor);
+  Result := Self;
+end;
+
+function TMotorScummVM.PastaSave(const APasta: string): TMotorScummVM;
+begin
+  FPastaSave := APasta;
+  Result := Self;
+end;
+
+{INI SCUMMVM - 04/05}
+procedure TMotorScummVM.GerarIni(const Ctx: TContexto);
+var
+  Base, Ini, Jogo: TStringList;
+  Enc: TUTF8Encoding;
+  i: Integer;
+  Linha, PastaJogo, PastaSalvar: string;
+  Dentro: Boolean;
+begin
+  if not FileExists(Ctx.PastaJogos + FIniBase) then
+    raise Exception.CreateFmt('Arquivo de configuração base do ScummVM não encontrado:'#13#10'%s',
+      [Ctx.PastaJogos + FIniBase]);
+
+  PastaJogo := Ctx.PastaJogos + FPasta;
+  if FPastaSave = '' then
+    PastaSalvar := PastaJogo
+  else
+    PastaSalvar := Ctx.PastaJogos + FPastaSave;
+
+  Base := TStringList.Create;
+  Ini := TStringList.Create;
+  Jogo := TStringList.Create;
+  try
+    Base.LoadFromFile(Ctx.PastaJogos + FIniBase);
+
+    // 1) copia só a seção [scummvm] do modelo
+    Ini.Add('[scummvm]');
+    Dentro := False;
+    for i := 0 to Base.Count - 1 do
+    begin
+      Linha := Trim(Base[i]);
+      if StartsStr('[', Linha) then
+        Dentro := SameText(Linha, '[scummvm]')
+      else if Dentro and (Linha <> '') then
+        Ini.Add(Linha);
+    end;
+
+    // 2) ajustes gerais
+    for i := 0 to FAjustes.Count - 1 do
+      DefinirChave(Ini, FAjustes.Names[i], FAjustes.ValueFromIndex[i]);
+
+    // 3) seção do jogo (lista separada para não sobrescrever chaves da geral)
+    Jogo.Add('gameid=' + FJogoId);
+    Jogo.Add('path=' + PastaJogo);
+    Jogo.Add('savepath=' + PastaSalvar);
+    for i := 0 to FAjustesJogo.Count - 1 do
+      DefinirChave(Jogo, FAjustesJogo.Names[i], FAjustesJogo.ValueFromIndex[i]);
+
+    Ini.Add('');
+    Ini.Add('[' + FJogoId + ']');
+    Ini.AddStrings(Jogo);
+
+    // UTF-8 sem BOM (o BOM quebraria a primeira linha do .ini)
+    Enc := TUTF8Encoding.Create(False);
+    try
+      Ini.SaveToFile(Ctx.PastaJogos + FIniNome, Enc);
+    finally
+      Enc.Free;
+    end;
+  finally
+    Jogo.Free;
+    Ini.Free;
+    Base.Free;
+  end;
+end;
+
+{INI SCUMMVM - 05/05}
 procedure TMotorScummVM.Executar(const Ctx: TContexto);
 var
   Pasta: string;
 begin
+  GerarIni(Ctx);
   Pasta := Ctx.PastaJogos + FPasta;
   IniciarProcesso(Ctx.Janela,
     '"' + Ctx.PastaJogos + 'BIN\scummvm.exe"',
-    '-f -n -c"' + Pasta + '\scumm.ini" -p"' + Pasta + '" ' + FJogoId,
+    '-f -n -c"' + Ctx.PastaJogos + FIniNome + '" -p"' + Pasta + '" ' + FJogoId,
     Ctx.PastaJogos, SW_HIDE);
+end;
+
+procedure TMotorScummVM.Limpar(const APastaJogos: string);
+begin
+  System.SysUtils.DeleteFile(APastaJogos + FIniNome);
 end;
 
 { TMotorExe }

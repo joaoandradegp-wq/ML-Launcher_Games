@@ -273,8 +273,28 @@ begin
   //------------------------------------------------------------
 
   {THE DIG}
-  JogoScummVMSimples(Cat, 'dig', 'The Dig', 'dig_logo', 'BIN\WAV\lucas_voice.wav',
-    'POINT\DIG', 'dig', 0);
+  JogoScummVMSimples(Cat, 'dig', 'The Dig', 'dig_logo',
+    'BIN\WAV\lucas_voice.wav'  ,'POINT\DIG'    , 'dig'       , 0);
+  //------------------------------------------------------------
+
+  {FULL THROTTLE}
+  JogoScummVMSimples(Cat, 'ft', 'Full Throttle', 'ft_logo',
+    'BIN\WAV\ft_voice.wav'     ,'POINT\FT'     , 'ft'        , 0);
+  //------------------------------------------------------------
+
+  {GABRIEL KNIGHT}
+  JogoScummVMSimples(Cat, 'knight', 'Gabriel Knight: Sins of the Fathers', 'gk_logo',
+    'BIN\WAV\gk_voice.wav'     ,'POINT\GK'     , 'gk1-cd-win', 0);
+  //------------------------------------------------------------
+
+  {LOOM}
+  JogoScummVMSimples(Cat, 'loom', 'Loom', 'loom_logo',
+    'BIN\WAV\loom_voice.wav'   ,'POINT\LOOM'   , 'loom'      , 0);
+  //------------------------------------------------------------
+
+  {SAM & MAX}
+  JogoScummVMSimples(Cat, 'samnmax', 'Sam & Max Hit the Road', 'samnmax_logo',
+    'BIN\WAV\samnmax_voice.wav','POINT\SAMNMAX', 'samnmax'   , 0);
   //------------------------------------------------------------
 
   {MANIAC MANSION / DOTT}
@@ -294,9 +314,36 @@ begin
   T.Motor := TMotorScummVM.Create('POINT\DOTT\tentacle', 'tentacle');
   //------------------------------------------------------------
 
-  {FULL THROTTLE}
-  JogoScummVMSimples(Cat, 'ft', 'Full Throttle', 'ft_logo', 'BIN\WAV\ft_voice.wav',
-    'POINT\FT\ft', 'ft', 0);
+  {INDIANA JONES}
+  J := Cat.Novo('indy', 'Indiana Jones', 'ico_indy');
+  FundoLucas(J);
+  J.Voz := 'BIN\WAV\indiana_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('indy3', 'LAST CRUSADE');
+  T.Capa := 'indy_1';
+  T.CapaEscala := 1.5;
+  T.Motor := TMotorScummVM.Create('POINT\CRUSADE', 'indy3');
+  //------------------------------------------------------------
+  T := J.NovoTitulo('atlantis', 'FATE OF ATLANTIS');
+  T.Capa := 'indy_2';
+  T.CapaEscala := 1.5;
+  T.Motor := TMotorScummVM.Create('POINT\ATLANTIS', 'atlantis');
+  //------------------------------------------------------------
+
+  {MONKEY ISLAND}
+  J := Cat.Novo('monkey', 'Monkey Island', 'ico_monkey');
+  FundoLucas(J);
+  J.Voz := 'BIN\WAV\monkey_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('monkey1', 'MONKEY ISLAND');
+  T.Capa := 'monkey_1';
+  T.CapaEscala := 1.5;
+  T.Motor := TMotorScummVM.Create('POINT\MONKEY', 'monkey');
+  //------------------------------------------------------------
+  T := J.NovoTitulo('monkey2', 'MONKEY ISLAND 2');
+  T.Capa := 'monkey_2';
+  T.CapaEscala := 1.5;
+  T.Motor := TMotorScummVM.Create('POINT\MONKEY2', 'monkey2');
   //------------------------------------------------------------
 
   {TIMEGATE}
@@ -351,48 +398,6 @@ begin
     .Linhas(['win c:\runexit\runexit C:\HELLCAB\HELLCAB.EXE', 'Exit.']);
   //------------------------------------------------------------
 
-  {INDIANA JONES}
-  J := Cat.Novo('indy', 'Indiana Jones', 'ico_indy');
-  FundoLucas(J);
-  J.Voz := 'BIN\WAV\indiana_voice.wav';
-  //------------------------------------------------------------
-  T := J.NovoTitulo('indy3', 'LAST CRUSADE');
-  T.Capa := 'indy_1';
-  T.CapaEscala := 1.5;
-  T.Motor := TMotorScummVM.Create('POINT\CRUSADE', 'indy3');
-  //------------------------------------------------------------
-  T := J.NovoTitulo('atlantis', 'FATE OF ATLANTIS');
-  T.Capa := 'indy_2';
-  T.CapaEscala := 1.5;
-  T.Motor := TMotorScummVM.Create('POINT\ATLANTIS', 'atlantis');
-  //------------------------------------------------------------
-
-  {GABRIEL KNIGHT}
-  JogoScummVMSimples(Cat, 'knight', 'Gabriel Knight: Sins of the Fathers', 'gk_logo',
-    'BIN\WAV\gk_voice.wav', 'POINT\GK', 'gk1-cd-win', 0);
-  //------------------------------------------------------------
-
-  {LOOM}
-  JogoScummVMSimples(Cat, 'loom', 'Loom', 'loom_logo', 'BIN\WAV\loom_voice.wav',
-    'POINT\LOOM', 'loom', 0);
-  //------------------------------------------------------------
-
-  {MONKEY ISLAND}
-  J := Cat.Novo('monkey', 'Monkey Island', 'ico_monkey');
-  FundoLucas(J);
-  J.Voz := 'BIN\WAV\monkey_voice.wav';
-  //------------------------------------------------------------
-  T := J.NovoTitulo('monkey1', 'MONKEY ISLAND');
-  T.Capa := 'monkey_1';
-  T.CapaEscala := 1.5;
-  T.Motor := TMotorScummVM.Create('POINT\MONKEY', 'monkey');
-  //------------------------------------------------------------
-  T := J.NovoTitulo('monkey2', 'MONKEY ISLAND 2');
-  T.Capa := 'monkey_2';
-  T.CapaEscala := 1.5;
-  T.Motor := TMotorScummVM.Create('POINT\MONKEY2', 'monkey2');
-  //------------------------------------------------------------
-
   {TWINSEN'S ODYSSEY}
   J := Cat.Novo('ody', 'Twinsen''s Odyssey', 'ico_ody');
   J.Fundo := 'ody_bg';
@@ -407,11 +412,6 @@ begin
              'mount c "{APP}INSTALL\TWINSEN"',
              'imgmount d "{APP}ISO\TWINSEN\TWINSEN.CUE" -t iso',
              'c:', 'cls', 'TWINSEN.exe', 'Exit.']);
-  //------------------------------------------------------------
-
-  {SAM & MAX}
-  JogoScummVMSimples(Cat, 'samnmax', 'Sam & Max Hit the Road', 'samnmax_logo',
-    'BIN\WAV\samnmax_voice.wav', 'POINT\SAMNMAX', 'samnmax', 0);
   //------------------------------------------------------------
 
   {PHANTASMAGORIA}
@@ -691,7 +691,6 @@ begin
   J.Fundo := 'indy_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  //J.Voz := 'BIN\WAV\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('indy', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'indy_dosbox.conf')
@@ -817,7 +816,6 @@ begin
   J.Voz := 'BIN\WAV\ace_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('ace', 'JOGAR');
-  T.FecharComEsc := 'DOSBox.exe';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'ace_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','original')
@@ -835,6 +833,34 @@ begin
              'c:'])
     .Linhas(LINHAS_WIN95)
     .Linhas(['win c:\runexit\runexit C:\7THLEVEL\ACE\ACE.EXE', 'Exit.']);
+  //------------------------------------------------------------
+
+  {ARCADE AMERICA}
+  J := Cat.Novo('arcade', 'Arcade America', 'ico_arcade');
+  J.Fundo := 'arcade_bg';
+  J.ModoFundo := miEsticar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
+  J.Voz := 'BIN\WAV\arcade_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('arcade', 'JOGAR');
+  T.Capa := 'arcade_logo';
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'arcade_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','original')
+    .Ajuste('memsize'       ,'32')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('scaler'        ,'normal2x')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'max')
+    .Ajuste('cycleup'       ,'1000')
+    .Ajuste('cycledown'     ,'1000')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}INSTALL\WIN\ARCADE" -freesize 5000',
+             'imgmount d "{APP}ISO\ARCADE\Arcade_America.iso" -t iso',
+             'c:'])
+    .Linhas(LINHAS_WIN95)
+    .Linhas(['win c:\runexit\runexit C:\7THLEVEL\ARCADE\ARCADE.EXE', 'Exit.']);
   //------------------------------------------------------------
 
 end;
