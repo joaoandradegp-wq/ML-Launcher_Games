@@ -830,11 +830,11 @@ begin
     .Ajuste('cycleup'       ,'1000')
     .Ajuste('cycledown'     ,'1000')
     .Linhas(['@ECHO OFF',
-             'mount c "{APP}INSTALL\WIN\ACE\7THLEVEL\ACE" -freesize 5000',
+             'mount c "{APP}INSTALL\WIN\ACE" -freesize 5000',
              'imgmount d "{APP}ISO\ACE\Ace_Ventura.iso" -t iso',
              'c:'])
     .Linhas(LINHAS_WIN95)
-    .Linhas(['win c:\runexit\runexit C:\ACE\7THLEVEL\ACE\ACE.EXE', 'Exit.']);
+    .Linhas(['win c:\runexit\runexit C:\7THLEVEL\ACE\ACE.EXE', 'Exit.']);
   //------------------------------------------------------------
 
 end;
