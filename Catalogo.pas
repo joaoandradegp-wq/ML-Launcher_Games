@@ -246,6 +246,9 @@ begin
   Cryptic.Motor := TMotorDosBox.Create(CONF_PADRAO, 'cryptic_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'32')
+    .Ajuste('core'          ,'normal')
+    .Ajuste('cycles'        ,'fixed 30000')
     .Argumentos(' -noconsole -c "exit"', SW_SHOW)
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL\BLOOD"',
@@ -282,7 +285,7 @@ begin
   T.Capa := 'dott_maniac';
   T.CapaEscala := 1.3;
   T.Voz := 'BIN\WAV\mmd_voice.wav';
-  T.Motor := TMotorExe.Create('POINT\MMD\Maniac.exe', 'LUCAS\MMD');
+  T.Motor := TMotorExe.Create('POINT\MMD\Maniac.exe', 'POINT\MMD');
   //------------------------------------------------------------
   T := J.NovoTitulo('tentacle', 'DAY OF THE TENTACLE');
   T.Capa := 'dott_tentacle';
@@ -774,6 +777,64 @@ begin
              'mount c "{APP}DOS\BBALL"',
              'c:', 'cls', 'BBALL.EXE', 'Exit.'])
     .Teclas(5000, '{SPACE}{WAIT=500}{ENTER}');
+  //------------------------------------------------------------
+
+  {PETER PAN}
+  J := Cat.Novo('pan', 'Peter Pan - A Story Painting Adventure', 'ico_pan');
+  J.Fundo := 'pan_bg';
+  J.ModoFundo := miEsticar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
+  //------------------------------------------------------------
+  T := J.NovoTitulo('pan', 'JOGAR');
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'pan_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('output'        ,'overlay')
+    .Ajuste('scaler'        ,'none')
+    .Ajuste('priority'      ,'highest,normal')
+    .Ajuste('core'          ,'normal')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'fixed 3000')
+    .Ajuste('rate'          ,'48000')
+    .Ajuste('oplrate'       ,'48000')
+    .Ajuste('pcrate'        ,'48000')
+    .Ajuste('tandyrate'     ,'48000')
+    .Ajuste('blocksize'     ,'2048')
+    .Ajuste('prebuffer'     ,'40')
+    .Ajuste('sbtype'        ,'sb2')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}DOS\PAN"',
+             'c:', 'cls', 'PAN.EXE', 'Exit.']);
+  //------------------------------------------------------------
+
+  {ACE VENTURA}
+  J := Cat.Novo('ace', 'Ace Ventura: The CD-ROM Game', 'ico_ace');
+  J.Fundo := 'ace_bg';
+  J.ModoFundo := miEsticar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
+  J.Voz := 'BIN\WAV\ace_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('ace', 'JOGAR');
+  T.FecharComEsc := 'DOSBox.exe';
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'ace_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','original')
+    .Ajuste('memsize'       ,'32')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('scaler'        ,'normal2x')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'max')
+    .Ajuste('cycleup'       ,'1000')
+    .Ajuste('cycledown'     ,'1000')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}INSTALL\WIN\ACE\7THLEVEL\ACE" -freesize 5000',
+             'imgmount d "{APP}ISO\ACE\Ace_Ventura.iso" -t iso',
+             'c:'])
+    .Linhas(LINHAS_WIN95)
+    .Linhas(['win c:\runexit\runexit C:\ACE\7THLEVEL\ACE\ACE.EXE', 'Exit.']);
   //------------------------------------------------------------
 
 end;
