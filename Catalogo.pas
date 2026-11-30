@@ -844,6 +844,7 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('arcade', 'JOGAR');
   T.Capa := 'arcade_logo';
+  T.CapaEscala := 0.3;
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'arcade_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','original')
