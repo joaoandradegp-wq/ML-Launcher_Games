@@ -11,7 +11,9 @@ uses
   Sobre in 'Sobre.pas' {frmSobre},
   Principal in 'Principal.pas' {frmPrincipal},
   Cartoes in 'Cartoes.pas' {frmCartoes},
-  Splash in 'Splash.pas';
+  Splash in 'Splash.pas',
+  Acesso in 'Acesso.pas',
+  Login in 'Login.pas';
 
 {$R *.res}
 
@@ -44,7 +46,7 @@ begin
     GProgressoImagens := frmSplash.Progresso;
 
     Application.CreateForm(TdmImagens, dmImagens);
-    Application.CreateForm(TfrmPrincipal, frmPrincipal);
+  Application.CreateForm(TfrmPrincipal, frmPrincipal);
   finally
     {SPLASH - 04/04}
     GProgressoImagens := nil;

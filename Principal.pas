@@ -9,6 +9,10 @@ uses
   Vcl.ComCtrls, Vcl.Menus,
   {BOTÃO STEAM - 01/11}
   System.Math,
+  {LOGIN - 01/05}
+  Acesso,
+  {JOGOS BLOQUEADOS - 01/08}
+  Vcl.ImgList,
   Jogos, Funcoes, Vcl.BaseImageCollection, Vcl.ImageCollection;
 
 type
@@ -64,6 +68,8 @@ type
     procedure mnuSairClick(Sender: TObject);
     procedure mnuRegistroClick(Sender: TObject);
     procedure mnuSobreClick(Sender: TObject);
+    {DESLOGAR - 01/04}
+    procedure mnuDeslogarClick(Sender: TObject);
     procedure edtBuscaChange(Sender: TObject);
     procedure lvJogosSelectItem(Sender: TObject; Item: TListItem; Selected: Boolean);
     procedure pnlPalcoResize(Sender: TObject);
@@ -78,6 +84,8 @@ type
     FRaizRede: string; {DESCONECTAR REDE}
     {MODO LOCAL - 01/05}
     FLocal: Boolean;   // True = EXE rodando de disco local (sem conexão com a Deimos)
+    {LOGIN - 02/05}
+    FAcesso: TAcesso;  // usuário logado e jogos liberados
     FCatalogo: TCatalogo;
     FJogo: TJogo;
     FTitulo: TTitulo;
@@ -100,6 +108,10 @@ type
     procedure FecharJogoAtual;
     function S(Valor: Integer): Integer;
     procedure AjustarIcones;
+    {JOGOS BLOQUEADOS - 02/08}
+    function JogoLiberado(AJogo: TJogo): Boolean;
+    procedure lvJogosDrawItem(Sender: TCustomListView; Item: TListItem;
+      Rect: TRect; State: TOwnerDrawState);
     {STATUS REDE - 01/09}
     procedure AtualizarStatusRede(Conectado: Boolean);
     procedure PosicionarStatusRede;
@@ -129,6 +141,8 @@ uses
   Winapi.ShellAPI,
   {STATUS REDE - 02/09}
   Winapi.CommCtrl,
+  {LOGIN - 03/05}
+  Login,
   Imagens, Catalogo, Sobre, Cartoes;
 
 {$R *.dfm}
@@ -333,6 +347,62 @@ begin
   lvJogos.SmallImages := dmImagens.IconesJogos;
 end;
 
+{JOGOS BLOQUEADOS - 03/08}
+{ O jogo está liberado para o usuário logado? (aceita Id ou Nome do catálogo) }
+function TfrmPrincipal.JogoLiberado(AJogo: TJogo): Boolean;
+begin
+  Result := (AJogo <> nil) and (FAcesso <> nil) and
+    FAcesso.Liberado(AJogo.Id, AJogo.Nome);
+end;
+
+{JOGOS BLOQUEADOS - 04/08}
+{ Desenha cada item da lista; jogo bloqueado fica com ícone e texto em cinza (desabilitado). }
+procedure TfrmPrincipal.lvJogosDrawItem(Sender: TCustomListView; Item: TListItem;
+  Rect: TRect; State: TOwnerDrawState);
+var
+  Lista: TCustomImageList;
+  Liberado: Boolean;
+  R: TRect;
+  X, Y: Integer;
+begin
+  Liberado := (Item.Data <> nil) and JogoLiberado(TJogo(Item.Data));
+  Lista := lvJogos.SmallImages;
+
+  with lvJogos.Canvas do
+  begin
+    Font.Assign(lvJogos.Font);
+    if odSelected in State then
+      Brush.Color := TColor(RGB(205, 232, 255))
+    else
+      Brush.Color := lvJogos.Color;
+    FillRect(Rect);
+
+    if Liberado then
+      Font.Color := clWindowText
+    else
+      Font.Color := clGrayText;
+
+    X := Rect.Left + S(2);
+    if (Lista <> nil) and (Item.ImageIndex >= 0) then
+    begin
+      Y := Rect.Top + (Rect.Bottom - Rect.Top - Lista.Height) div 2;
+      Lista.Draw(lvJogos.Canvas, X, Y, Item.ImageIndex, Liberado);   // False = ícone desabilitado
+      Inc(X, Lista.Width + S(6));
+    end;
+
+    R := Rect;
+    R.Left := X;
+    R.Right := R.Right - S(4);
+    Brush.Style := bsClear;
+    Winapi.Windows.DrawText(Handle, PChar(Item.Caption), -1, R,
+      DT_SINGLELINE or DT_VCENTER or DT_END_ELLIPSIS or DT_NOPREFIX);
+    Brush.Style := bsSolid;
+
+    if odFocused in State then
+      Winapi.Windows.DrawFocusRect(Handle, Rect);
+  end;
+end;
+
 {STATUS REDE - 03/09}
 { Bolinha na barra de status: 01 (índice 0) = vermelha, 02 (índice 1) = verde, 03 (índice 2) = local. }
 procedure TfrmPrincipal.AtualizarStatusRede(Conectado: Boolean);
@@ -410,10 +480,18 @@ var
 {CONEXAO REDE}
 Raiz: string;
 Erro: DWORD;
+{DESLOGAR - 02/04}
+ItemMenu: TMenuItem;
 begin
 
   {MODO LOCAL - 04/05}
   FLocal := ExecutandoLocal;
+
+  {LOGIN - 04/05}
+  FAcesso := TAcesso.Create;
+  if FAcesso.TentarSalvo <> rlOk then      // sem login gravado (ou inválido): pede
+    if not TfrmLogin.Pedir(FAcesso) then
+      Halt(0);                             // cancelou o login: fecha o programa
 
     {STATUS REDE - 05/09}
   if StatusBar1.Panels.Count < 2 then
@@ -464,6 +542,23 @@ begin
   btnJogar.Caption := 'JOGAR';
   btnJogar.OnClick := btnJogarClick;
 
+  {JOGOS BLOQUEADOS - 05/08}
+  lvJogos.OwnerDraw := True;
+  lvJogos.OnDrawItem := lvJogosDrawItem;
+
+  {DESLOGAR - 03/04}
+  // "Registro" vira submenu: "Registro..." (comportamento antigo) e "Deslogar"
+  mnuRegistro.OnClick := nil;
+  mnuRegistro.Clear;
+  ItemMenu := TMenuItem.Create(Self);
+  ItemMenu.Caption := 'Registro...';
+  ItemMenu.OnClick := mnuRegistroClick;
+  mnuRegistro.Add(ItemMenu);
+  ItemMenu := TMenuItem.Create(Self);
+  ItemMenu.Caption := 'Deslogar';
+  ItemMenu.OnClick := mnuDeslogarClick;
+  mnuRegistro.Add(ItemMenu);
+
   AjustarIcones;
 
   FCatalogo := TCatalogo.Create;
@@ -489,6 +584,8 @@ begin
   GEncerrando := True;
   FCatalogo.LimparTemporarios(PastaJogos);
   FCatalogo.Free;
+  {LOGIN - 05/05}
+  FAcesso.Free;
     {DESCONECTAR REDE}
     if FRaizRede <> '' then
     WNetCancelConnection2(PChar(FRaizRede), 0, False);
@@ -613,7 +710,9 @@ begin
 
   {BOTÃO STEAM - 06/11}
   btnJogar.Caption := 'JOGAR';
-  btnJogar.Enabled := (ATitulo <> nil) and (ATitulo.Motor <> nil) and not FOcupado;
+  {JOGOS BLOQUEADOS - 06/08}
+  btnJogar.Enabled := (ATitulo <> nil) and (ATitulo.Motor <> nil) and not FOcupado and
+    JogoLiberado(FJogo);
 
   CarregarOpcoesDoTitulo('');
   Reposicionar;
@@ -886,7 +985,9 @@ begin
     Cursor := crDefault;
     {TÍTULO DO JOGO - 04/04}
     btnJogar.Caption := 'JOGAR';
-    btnJogar.Enabled := (FTitulo <> nil) and (FTitulo.Motor <> nil);
+    {JOGOS BLOQUEADOS - 07/08}
+    btnJogar.Enabled := (FTitulo <> nil) and (FTitulo.Motor <> nil) and
+      JogoLiberado(FJogo);
   end;
 end;
 
@@ -899,6 +1000,9 @@ var
 begin
   Titulo := FTitulo;
   if (Titulo = nil) or (Titulo.Motor = nil) or FOcupado then
+    Exit;
+  {JOGOS BLOQUEADOS - 08/08}
+  if not JogoLiberado(FJogo) then
     Exit;
 
   Ctx.PastaJogos := PastaJogos;
@@ -1050,6 +1154,29 @@ begin
   finally
     F.Free;
   end;
+end;
+
+{DESLOGAR - 04/04}
+procedure TfrmPrincipal.mnuDeslogarClick(Sender: TObject);
+begin
+  if FOcupado then
+    Exit;
+  if MessageBox(Handle, 'Deslogar e entrar com outro usuário?',
+    PChar(Application.Title), MB_ICONQUESTION or MB_YESNO) <> IDYES then
+    Exit;
+
+  FAcesso.Deslogar;                       // apaga o login.ini
+  if not TfrmLogin.Pedir(FAcesso) then
+  begin
+    Close;                                // cancelou: sem login não há acesso aos jogos
+    Exit;
+  end;
+
+  // novo usuário: atualiza a lista e o botão JOGAR
+  PreencherLista(Trim(edtBusca.Text));
+  lvJogos.Invalidate;
+  btnJogar.Enabled := (FTitulo <> nil) and (FTitulo.Motor <> nil) and
+    not FOcupado and JogoLiberado(FJogo);
 end;
 
 procedure TfrmPrincipal.mnuSobreClick(Sender: TObject);
