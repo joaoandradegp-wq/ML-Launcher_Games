@@ -76,6 +76,8 @@ type
     procedure btnJogarClick(Sender: TObject);
   private
     FRaizRede: string; {DESCONECTAR REDE}
+    {MODO LOCAL - 01/05}
+    FLocal: Boolean;   // True = EXE rodando de disco local (sem conexão com a Deimos)
     FCatalogo: TCatalogo;
     FJogo: TJogo;
     FTitulo: TTitulo;
@@ -148,6 +150,20 @@ begin
   Result := WNetAddConnection2(NR, PChar(Senha), PChar(Usuario), 0);
   if Result = ERROR_ALREADY_ASSIGNED then
     Result := NO_ERROR;
+end;
+
+{MODO LOCAL - 02/05}
+{ Local = EXE fora de caminho UNC e fora de unidade mapeada de rede. }
+function ExecutandoLocal: Boolean;
+var
+  Caminho: string;
+begin
+  Caminho := ExtractFilePath(ParamStr(0));
+
+  if Copy(Caminho, 1, 2) = '\\' then      // \\server\deimos\DOS\...
+    Exit(False);
+
+  Result := GetDriveType(PChar(ExtractFileDrive(Caminho) + '\')) <> DRIVE_REMOTE;
 end;
 
 function CorDoTexto(Fundo: TColor): TColor;
@@ -318,13 +334,16 @@ begin
 end;
 
 {STATUS REDE - 03/09}
-{ Bolinha na barra de status: 01 (índice 0) = vermelha, 02 (índice 1) = verde. }
+{ Bolinha na barra de status: 01 (índice 0) = vermelha, 02 (índice 1) = verde, 03 (índice 2) = local. }
 procedure TfrmPrincipal.AtualizarStatusRede(Conectado: Boolean);
 var
   Idx: Integer;
   Bmp: TBitmap;
 begin
-  if Conectado then
+  {MODO LOCAL - 03/05}
+  if FLocal and (ImageCollection_Status.Count > 2) then
+    Idx := 2   // bolinha 03 = execução local
+  else if Conectado then
     Idx := 1   // bolinha 02 = sucesso
   else
     Idx := 0;  // bolinha 01 = erro
@@ -337,7 +356,9 @@ begin
     Bmp.Free;
   end;
 
-  if Conectado then
+  if FLocal then
+    Panel_Status.Hint := 'Execução Local'
+  else if Conectado then
     Panel_Status.Hint := 'Modo Gravação'
   else
     Panel_Status.Hint := 'Somente Leitura';
@@ -391,6 +412,9 @@ Raiz: string;
 Erro: DWORD;
 begin
 
+  {MODO LOCAL - 04/05}
+  FLocal := ExecutandoLocal;
+
     {STATUS REDE - 05/09}
   if StatusBar1.Panels.Count < 2 then
     StatusBar1.Panels.Add;              // 2º painel: texto do copyright
@@ -405,12 +429,13 @@ begin
   IMG_STATUS.Proportional := True;
   IMG_STATUS.Center := True;
   IMG_STATUS.Transparent := True;
-  AtualizarStatusRede(False);           // começa vermelho
+  AtualizarStatusRede(False);           // começa vermelho (ou "03" se for local)
   PosicionarStatusRede;
 
   {CONEXAO REDE}
   Raiz := '\\server.yakalo-trout.ts.net\deimos\';
-  if Raiz <> '' then
+  {MODO LOCAL - 05/05}
+  if (Raiz <> '') and not FLocal then   // local: não conecta na Deimos
   begin
   Erro := ConectarPastaRede(Raiz, 'deimos', 'deimos@launcher');
 

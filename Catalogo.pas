@@ -115,6 +115,7 @@ begin
   J.Voz := 'BIN\WAV\alone_voice.wav';
   J.Fundo := 'alone_bg';
   J.ModoFundo := miEsticar;
+  J.Dica := 'Dê dois cliques em Alone in the Dark 2 para alternar entre este e Jack in the Dark.';
   //------------------------------------------------------------
   T := J.NovoTitulo('aitd1', 'ALONE IN THE DARK');
   T.Capa := 'aitd_1';
@@ -600,6 +601,29 @@ begin
     .Linhas(['@ECHO OFF',
              'mount c "{APP}DOS\PRINCE"',
              'c:', 'cls', 'persia.bat', 'Exit.']);
+  //------------------------------------------------------------
+
+  {PRINCE OF PERSIA 2}
+  J := Cat.Novo('prince2', 'Prince of Persia II', 'ico_prince2');
+  J.Fundo := 'prince2_bg';
+  J.ModoFundo := miEsticar;
+  J.CorFundo := TColor(RGB(0, 0, 0));
+  J.Voz := 'BIN\WAV\prince2_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('prince2', 'JOGAR');
+  T.FecharComEsc := 'DOSBox.exe';
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'prince2_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'auto')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}DOS\PRINCE2"',
+             'c:', 'cls', 'PRINCE.EXE', 'Exit.']);
   //------------------------------------------------------------
 
   {WARCRAFT II}
