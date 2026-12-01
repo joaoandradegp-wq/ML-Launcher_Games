@@ -38,6 +38,11 @@ function LocalizarPasta(const Nome: string): string;
 { Lê o MLLauncher.ini (se existir) e define PastaJogos. Chamar uma vez ao iniciar. }
 procedure InicializarPastas;
 
+{PASTA GRAVÁVEL - 01/02}
+{ Testa se é possível gravar na pasta (cria um arquivo temporário que se apaga sozinho).
+  Retorna False se a pasta não existir ou estiver somente leitura. }
+function PastaGravavel(const Pasta: string): Boolean;
+
 function CalcularRetangulo(const Area: TRect; LarguraImg, AlturaImg: Integer;
   Modo: TModoImagem): TRect;
 procedure DesenharImagem(ACanvas: TCanvas; const Area: TRect; Img: TGraphic;
@@ -205,6 +210,32 @@ begin
     if (Valor <> '') and DirectoryExists(Valor) then
       PastaJogos := IncludeTrailingPathDelimiter(Valor);
   end;
+end;
+
+{PASTA GRAVÁVEL - 02/02}
+{ Cria um arquivo temporário na pasta com FILE_FLAG_DELETE_ON_CLOSE: se a criação
+  funcionar, a pasta aceita gravação; o Windows apaga o arquivo ao fechar o handle. }
+function PastaGravavel(const Pasta: string): Boolean;
+const
+  ACESSO_DELETE = $00010000;   // direito DELETE (o Delphi não expõe com esse nome)
+var
+  Arq: string;
+  H: THandle;
+begin
+  Result := False;
+  if (Pasta = '') or not DirectoryExists(Pasta) then
+    Exit;
+
+  Arq := IncludeTrailingPathDelimiter(Pasta) +
+    '~gravacao_' + IntToHex(GetCurrentProcessId, 8) + '.tmp';
+
+  H := CreateFile(PChar(Arq), GENERIC_WRITE or ACESSO_DELETE, 0, nil, CREATE_ALWAYS,
+    FILE_ATTRIBUTE_TEMPORARY or FILE_FLAG_DELETE_ON_CLOSE, 0);
+  if H = INVALID_HANDLE_VALUE then
+    Exit;
+
+  CloseHandle(H);   // o arquivo é apagado aqui
+  Result := True;
 end;
 
 { ---------------------------------------------------------------- desenho }

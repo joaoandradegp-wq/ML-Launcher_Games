@@ -39,6 +39,8 @@ type
     function PastaSave(const APasta: string): TMotorScummVM;
     procedure Executar(const Ctx: TContexto); override;
     procedure Limpar(const APastaJogos: string); override;
+    {JOGO INSTALADO - 05/19}
+    function Disponivel(const Ctx: TContexto): Boolean; override;
   end;
 
   { Executa um .exe diretamente. }
@@ -52,6 +54,8 @@ type
     constructor Create(const AExe: string; const APastaTrabalho: string = '';
       const AParametros: string = ''; AMostrar: Integer = SW_SHOW);
     procedure Executar(const Ctx: TContexto); override;
+    {JOGO INSTALADO - 06/19}
+    function Disponivel(const Ctx: TContexto): Boolean; override;
   end;
 
   // DOSBox: gera um .conf novo a partir de um modelo, aplicando os "ajustes"
@@ -84,6 +88,8 @@ type
     function Teclas(AtrasoMs: Integer; const Sequencia: string): TMotorDosBox;
     procedure Executar(const Ctx: TContexto); override;
     procedure Limpar(const APastaJogos: string); override;
+    {JOGO INSTALADO - 07/19}
+    function Disponivel(const Ctx: TContexto): Boolean; override;
   end;
 
   { PIXRUN (Creature Crunch): PIXRUN.exe "<nome>" <pasta-dados> <drive> "<savegame>" 8 96 DEBUG }
@@ -93,6 +99,8 @@ type
   public
     constructor Create(const AExe, ANome, APastaDados: string);
     procedure Executar(const Ctx: TContexto); override;
+    {JOGO INSTALADO - 08/19}
+    function Disponivel(const Ctx: TContexto): Boolean; override;
   end;
 
 implementation
@@ -109,6 +117,28 @@ begin
       Exit;
     end;
   Lista.Add(Chave + '=' + Valor);
+end;
+
+{JOGO INSTALADO - 09/19}
+{ Extrai de uma linha "mount"/"imgmount" (já expandida) o caminho que começa na PastaJogos.
+  Devolve '' se a linha não aponta para a PastaJogos. }
+function CaminhoDaMontagem(const Linha, PastaJogos: string): string;
+var
+  P, Fim: Integer;
+  Resto: string;
+begin
+  Result := '';
+  P := Pos(PastaJogos, Linha);
+  if P = 0 then
+    Exit;
+  Resto := Copy(Linha, P, MaxInt);
+  if (P > 1) and (Linha[P - 1] = '"') then
+    Fim := Pos('"', Resto)        // caminho entre aspas
+  else
+    Fim := Pos(' -', Resto);      // sem aspas: vai até a próxima opção (-t iso, -freesize...)
+  if Fim = 0 then
+    Fim := Length(Resto) + 1;
+  Result := Trim(Copy(Resto, 1, Fim - 1));
 end;
 
 { TMotorScummVM }
@@ -235,6 +265,12 @@ begin
   System.SysUtils.DeleteFile(APastaJogos + FIniNome);
 end;
 
+{JOGO INSTALADO - 10/19}
+function TMotorScummVM.Disponivel(const Ctx: TContexto): Boolean;
+begin
+  Result := DirectoryExists(Ctx.PastaJogos + FPasta);
+end;
+
 { TMotorExe }
 
 constructor TMotorExe.Create(const AExe, APastaTrabalho, AParametros: string;
@@ -257,6 +293,12 @@ begin
     Trabalho := Ctx.PastaJogos;
   IniciarProcesso(Ctx.Janela, '"' + Ctx.PastaJogos + FExe + '"', FParametros,
     Trabalho, FMostrar);
+end;
+
+{JOGO INSTALADO - 11/19}
+function TMotorExe.Disponivel(const Ctx: TContexto): Boolean;
+begin
+  Result := FileExists(Ctx.PastaJogos + FExe);
 end;
 
 { TMotorDosBox }
@@ -398,6 +440,51 @@ begin
   System.SysUtils.DeleteFile(APastaJogos + FConfNome);
 end;
 
+{JOGO INSTALADO - 12/19}
+{ Lê o próprio [autoexec] do jogo: toda pasta/imagem montada (mount, imgmount) precisa existir
+  e o programa executado depois de "c:" (.exe, .com, .bat) precisa estar na unidade C. }
+function TMotorDosBox.Disponivel(const Ctx: TContexto): Boolean;
+var
+  i, P: Integer;
+  Linha, Caminho, Prog, PastaC: string;
+  ViuCd: Boolean;
+begin
+  Result := True;
+  PastaC := '';
+  ViuCd := False;
+  for i := 0 to FAutoexec.Count - 1 do
+  begin
+    Linha := Trim(Expandir(FAutoexec[i], Ctx));
+
+    if StartsText('mount ', Linha) or StartsText('imgmount ', Linha) then
+    begin
+      Caminho := CaminhoDaMontagem(Linha, Ctx.PastaJogos);
+      // sem caminho, ou igual à própria PastaJogos (opção do combo ainda vazia): não dá para checar
+      if (Caminho = '') or
+         SameText(IncludeTrailingPathDelimiter(Caminho), Ctx.PastaJogos) then
+        Continue;
+      if not (DirectoryExists(Caminho) or FileExists(Caminho)) then
+        Exit(False);
+      if StartsText('mount c ', Linha) then
+        PastaC := IncludeTrailingPathDelimiter(Caminho);
+    end
+    else if StartsText('cd ', Linha) then
+      ViuCd := True          // o programa pode estar numa subpasta: não confere o .exe
+    else if (PastaC <> '') and not ViuCd then
+    begin
+      P := Pos(' ', Linha);
+      if P > 0 then
+        Prog := Copy(Linha, 1, P - 1)
+      else
+        Prog := Linha;
+      if (EndsText('.exe', Prog) or EndsText('.com', Prog) or EndsText('.bat', Prog)) and
+         (Pos('\', Prog) = 0) and (Pos(':', Prog) = 0) then
+        if not FileExists(PastaC + Prog) then
+          Exit(False);
+    end;
+  end;
+end;
+
 { TMotorPixRun }
 
 constructor TMotorPixRun.Create(const AExe, ANome, APastaDados: string);
@@ -422,6 +509,12 @@ begin
     ExtractFileDrive(Ctx.PastaJogos) + ' "' + Save + '" 8 96 DEBUG';
 
   IniciarProcesso(Ctx.Janela, Ctx.PastaJogos + FExe, Params, Ctx.PastaJogos, SW_SHOW);
+end;
+
+{JOGO INSTALADO - 13/19}
+function TMotorPixRun.Disponivel(const Ctx: TContexto): Boolean;
+begin
+  Result := FileExists(Ctx.PastaJogos + FExe);
 end;
 
 end.

@@ -7,6 +7,8 @@ uses
   Winapi.Windows, Winapi.Messages,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls,
   Vcl.ComCtrls, Vcl.Menus,
+  {LISTA INSTALADOS - 01/07}
+  System.Generics.Collections,
   {BOTÃO STEAM - 01/11}
   System.Math,
   {LOGIN - 01/05}
@@ -84,6 +86,8 @@ type
     FRaizRede: string; {DESCONECTAR REDE}
     {MODO LOCAL - 01/05}
     FLocal: Boolean;   // True = EXE rodando de disco local (sem conexão com a Deimos)
+    FGravacaoTestada: Boolean;   // o teste de gravação roda uma vez só
+    FGravacaoOk: Boolean;
     {LOGIN - 02/05}
     FAcesso: TAcesso;  // usuário logado e jogos liberados
     FCatalogo: TCatalogo;
@@ -95,6 +99,8 @@ type
     FFundo: TGraphic;
     FOcupado: Boolean;
     FAvisouImagens: Boolean;
+    {LISTA INSTALADOS - 02/07}
+    FInstalados: TDictionary<TJogo, Boolean>;   // resultado da checagem de arquivos, por jogo
     {BOTÃO STEAM - 03/11}
     btnJogar: TBotaoSteam;
     {TÍTULO DO JOGO - 01/04}
@@ -110,6 +116,12 @@ type
     procedure AjustarIcones;
     {JOGOS BLOQUEADOS - 02/08}
     function JogoLiberado(AJogo: TJogo): Boolean;
+    {JOGO INSTALADO - 14/19}
+    procedure AtualizarBotaoJogar;
+    procedure cbOpcaoChange(Sender: TObject);
+    {LISTA INSTALADOS - 03/07}
+    procedure VerificarInstalados;
+    function JogoInstalado(AJogo: TJogo): Boolean;
     procedure lvJogosDrawItem(Sender: TCustomListView; Item: TListItem;
       Rect: TRect; State: TOwnerDrawState);
     {STATUS REDE - 01/09}
@@ -355,6 +367,68 @@ begin
     FAcesso.Liberado(AJogo.Id, AJogo.Nome);
 end;
 
+{JOGO INSTALADO - 15/19}
+{ Habilita o JOGAR só se o título tem motor, o usuário tem acesso e os arquivos estão na pasta. }
+procedure TfrmPrincipal.AtualizarBotaoJogar;
+var
+  TemMotor, Instalado: Boolean;
+begin
+  TemMotor := (FTitulo <> nil) and (FTitulo.Motor <> nil);
+  Instalado := TemMotor and FTitulo.Instalado(PastaJogos, EscolhaAtual);
+
+  btnJogar.Enabled := Instalado and not FOcupado and JogoLiberado(FJogo);
+
+  if TemMotor and not Instalado then
+    btnJogar.Caption := 'NÃO INSTALADO'
+  else if not FOcupado then
+    btnJogar.Caption := 'JOGAR';
+end;
+
+procedure TfrmPrincipal.cbOpcaoChange(Sender: TObject);
+begin
+  AtualizarBotaoJogar;   // a opção escolhida (ex.: idioma) pode usar outros arquivos
+end;
+
+{LISTA INSTALADOS - 04/07}
+{ Confere uma vez, ao iniciar, se os arquivos de cada jogo estão na pasta (o desenho da lista
+  roda toda hora e não pode consultar o disco/rede a cada vez). Jogo sem nenhum título
+  instalado fica desabilitado na lista, como os jogos bloqueados. }
+procedure TfrmPrincipal.VerificarInstalados;
+var
+  J: TJogo;
+  T: TTitulo;
+  TemMotor, Achou: Boolean;
+begin
+  if FInstalados = nil then
+    FInstalados := TDictionary<TJogo, Boolean>.Create
+  else
+    FInstalados.Clear;
+
+  for J in FCatalogo.Jogos do
+  begin
+    TemMotor := False;
+    Achou := False;
+    for T in J.Titulos do
+      if T.Motor <> nil then
+      begin
+        TemMotor := True;
+        if T.Instalado(PastaJogos, '') then
+        begin
+          Achou := True;
+          Break;
+        end;
+      end;
+    FInstalados.Add(J, Achou or not TemMotor);
+  end;
+end;
+
+function TfrmPrincipal.JogoInstalado(AJogo: TJogo): Boolean;
+begin
+  // sem informação (ainda não verificado): não marca como não instalado
+  if (AJogo = nil) or (FInstalados = nil) or not FInstalados.TryGetValue(AJogo, Result) then
+    Result := True;
+end;
+
 {JOGOS BLOQUEADOS - 04/08}
 { Desenha cada item da lista; jogo bloqueado fica com ícone e texto em cinza (desabilitado). }
 procedure TfrmPrincipal.lvJogosDrawItem(Sender: TCustomListView; Item: TListItem;
@@ -365,7 +439,9 @@ var
   R: TRect;
   X, Y: Integer;
 begin
-  Liberado := (Item.Data <> nil) and JogoLiberado(TJogo(Item.Data));
+  {LISTA INSTALADOS - 05/07}
+  Liberado := (Item.Data <> nil) and JogoLiberado(TJogo(Item.Data)) and
+    JogoInstalado(TJogo(Item.Data));
   Lista := lvJogos.SmallImages;
 
   with lvJogos.Canvas do
@@ -404,19 +480,51 @@ begin
 end;
 
 {STATUS REDE - 03/09}
-{ Bolinha na barra de status: 01 (índice 0) = vermelha, 02 (índice 1) = verde, 03 (índice 2) = local. }
+{ Bolinha na barra de status (ImageCollection_Status):
+  0 = vermelha (sem conexão com o servidor)   1 = verde (local, gravação liberada)
+  2 = amarela (somente leitura)               3 = azul (servidor, gravação liberada) }
 procedure TfrmPrincipal.AtualizarStatusRede(Conectado: Boolean);
 var
   Idx: Integer;
   Bmp: TBitmap;
+  Texto: string;
 begin
-  {MODO LOCAL - 03/05}
-  if FLocal and (ImageCollection_Status.Count > 2) then
-    Idx := 2   // bolinha 03 = execução local
-  else if Conectado then
-    Idx := 1   // bolinha 02 = sucesso
+  if not FLocal and not Conectado then
+  begin
+    Idx := 0;
+    Texto := 'Sem conexão com o servidor';
+  end
   else
-    Idx := 0;  // bolinha 01 = erro
+  begin
+    // só testa a gravação quando há onde gravar (local ou servidor conectado)
+    if not FGravacaoTestada then
+    begin
+      FGravacaoOk := PastaGravavel(PastaJogos);
+      FGravacaoTestada := True;
+    end;
+
+    if not FGravacaoOk then
+    begin
+      Idx := 2;
+      if FLocal then
+        Texto := 'Execução Local - Somente Leitura'
+      else
+        Texto := 'Servidor - Somente Leitura em Nuvem';
+    end
+    else if FLocal then
+    begin
+      Idx := 1;
+      Texto := 'Execução Local - Modo Gravação Local';
+    end
+    else
+    begin
+      Idx := 3;
+      Texto := 'Servidor - Modo Gravação em Nuvem';
+    end;
+  end;
+
+  if Idx >= ImageCollection_Status.Count then
+    Idx := 0;
 
   Bmp := ImageCollection_Status.GetBitmap(Idx, S(16), S(16));
   try
@@ -426,12 +534,7 @@ begin
     Bmp.Free;
   end;
 
-  if FLocal then
-    Panel_Status.Hint := 'Execução Local'
-  else if Conectado then
-    Panel_Status.Hint := 'Modo Gravação'
-  else
-    Panel_Status.Hint := 'Somente Leitura';
+  Panel_Status.Hint := Texto;
 end;
 
 { Encaixa o Panel_Status no último painel da StatusBar, alinhado à direita. }
@@ -491,11 +594,12 @@ begin
   FAcesso := TAcesso.Create;
   if FAcesso.TentarSalvo <> rlOk then      // sem login gravado (ou inválido): pede
     if not TfrmLogin.Pedir(FAcesso) then
-      Halt(0);                             // cancelou o login: fecha o programa
+    Halt(0);                             // cancelou o login: fecha o programa
 
     {STATUS REDE - 05/09}
   if StatusBar1.Panels.Count < 2 then
-    StatusBar1.Panels.Add;              // 2º painel: texto do copyright
+  StatusBar1.Panels.Add;              // 2º painel: texto do copyright
+
   StatusBar1.OnResize := StatusBar1Resize;
 
   Panel_Status.Parent := StatusBar1;
@@ -546,12 +650,15 @@ begin
   lvJogos.OwnerDraw := True;
   lvJogos.OnDrawItem := lvJogosDrawItem;
 
+  {JOGO INSTALADO - 16/19}
+  cbOpcao.OnChange := cbOpcaoChange;
+
   {DESLOGAR - 03/04}
   // "Registro" vira submenu: "Registro..." (comportamento antigo) e "Deslogar"
   mnuRegistro.OnClick := nil;
   mnuRegistro.Clear;
   ItemMenu := TMenuItem.Create(Self);
-  ItemMenu.Caption := 'Registro...';
+  ItemMenu.Caption := 'Usuário Registrado';
   ItemMenu.OnClick := mnuRegistroClick;
   mnuRegistro.Add(ItemMenu);
   ItemMenu := TMenuItem.Create(Self);
@@ -563,6 +670,8 @@ begin
 
   FCatalogo := TCatalogo.Create;
   RegistrarJogos(FCatalogo);
+  {LISTA INSTALADOS - 06/07}
+  VerificarInstalados;
 
   StatusBar1.Panels[1].Text := '© ' + IntToStr(CurrentYear) + ', JMBA Softwares. Todos os direitos reservados.';
 
@@ -584,6 +693,8 @@ begin
   GEncerrando := True;
   FCatalogo.LimparTemporarios(PastaJogos);
   FCatalogo.Free;
+  {LISTA INSTALADOS - 07/07}
+  FInstalados.Free;
   {LOGIN - 05/05}
   FAcesso.Free;
     {DESCONECTAR REDE}
@@ -715,6 +826,8 @@ begin
     JogoLiberado(FJogo);
 
   CarregarOpcoesDoTitulo('');
+  {JOGO INSTALADO - 17/19}
+  AtualizarBotaoJogar;   // depois do combo carregado: a opção escolhida entra na checagem
   Reposicionar;
   pbPalco.Invalidate;
 end;
@@ -988,6 +1101,8 @@ begin
     {JOGOS BLOQUEADOS - 07/08}
     btnJogar.Enabled := (FTitulo <> nil) and (FTitulo.Motor <> nil) and
       JogoLiberado(FJogo);
+    {JOGO INSTALADO - 18/19}
+    AtualizarBotaoJogar;
   end;
 end;
 
@@ -1177,6 +1292,8 @@ begin
   lvJogos.Invalidate;
   btnJogar.Enabled := (FTitulo <> nil) and (FTitulo.Motor <> nil) and
     not FOcupado and JogoLiberado(FJogo);
+  {JOGO INSTALADO - 19/19}
+  AtualizarBotaoJogar;
 end;
 
 procedure TfrmPrincipal.mnuSobreClick(Sender: TObject);

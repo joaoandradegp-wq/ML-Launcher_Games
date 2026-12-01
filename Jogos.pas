@@ -32,6 +32,9 @@ type
     procedure Executar(const Ctx: TContexto); virtual; abstract;
     { Chamado ao fechar o launcher, para apagar arquivos temporários gerados. }
     procedure Limpar(const APastaJogos: string); virtual;
+    {JOGO INSTALADO - 01/19}
+    { Os arquivos do jogo estão na pasta? Se não, o botão JOGAR fica desabilitado. }
+    function Disponivel(const Ctx: TContexto): Boolean; virtual;
   end;
 
   TJogo = class;
@@ -64,6 +67,8 @@ type
     function ArquivoVoz(const APastaJogos: string): string;
     function ObterOpcoes(const APastaJogos: string): TArray<TEscolha>;
     function TemOpcoes: Boolean;
+    {JOGO INSTALADO - 02/19}
+    function Instalado(const APastaJogos, AEscolha: string): Boolean;
     property Motor: TMotor read FMotor write FMotor; // o título é dono do motor
   end;
 
@@ -128,6 +133,12 @@ begin
   // por padrão não há nada a limpar
 end;
 
+{JOGO INSTALADO - 03/19}
+function TMotor.Disponivel(const Ctx: TContexto): Boolean;
+begin
+  Result := True;   // por padrão assume que o jogo está presente
+end;
+
 { TTitulo }
 
 constructor TTitulo.Create(AJogo: TJogo; const AId, ALegenda: string);
@@ -170,6 +181,21 @@ end;
 function TTitulo.TemOpcoes: Boolean;
 begin
   Result := Assigned(CarregarOpcoes) or (Length(Opcoes) > 0);
+end;
+
+{JOGO INSTALADO - 04/19}
+{ True se o motor existe e os arquivos do jogo estão na PastaJogos. }
+function TTitulo.Instalado(const APastaJogos, AEscolha: string): Boolean;
+var
+  Ctx: TContexto;
+begin
+  Result := False;
+  if FMotor = nil then
+    Exit;
+  Ctx.PastaJogos := APastaJogos;
+  Ctx.Escolha := AEscolha;
+  Ctx.Janela := 0;
+  Result := FMotor.Disponivel(Ctx);
 end;
 
 { TJogo }
