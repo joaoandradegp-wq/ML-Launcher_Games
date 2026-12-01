@@ -238,7 +238,7 @@ begin
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL\BLOOD"',
              'c:',
-             'imgmount D {APP}INSTALL\BLOOD\game.ins -t iso',
+             'imgmount D {APP}INSTALL\BLOOD\BLOOD121.iso -t iso',
              'cls', 'BLOOD.exe', 'Exit.']);
   //------------------------------------------------------------
   Cryptic := J.NovoTitulo('cryptic', 'CRYPTIC PASSAGE');
