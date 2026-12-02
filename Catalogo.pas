@@ -631,6 +631,7 @@ begin
   J.Fundo := 'war2_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(49, 8, 10));
+  J.Voz := 'BIN\WAV\war2_voice.wav';
   J.Dica := 'No jogo, selecione apenas as campanhas de Beyond the Dark Portal.';
   //------------------------------------------------------------
   T := J.NovoTitulo('war2', 'JOGAR');
