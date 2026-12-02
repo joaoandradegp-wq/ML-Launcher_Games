@@ -238,7 +238,7 @@ begin
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL\BLOOD"',
              'c:',
-             'imgmount D {APP}INSTALL\BLOOD\game.ins -t iso',
+             'imgmount D {APP}INSTALL\BLOOD\BLOOD121.iso -t iso',
              'cls', 'BLOOD.exe', 'Exit.']);
   //------------------------------------------------------------
   Cryptic := J.NovoTitulo('cryptic', 'CRYPTIC PASSAGE');
@@ -254,7 +254,7 @@ begin
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL\BLOOD"',
              'c:',
-             'imgmount D {APP}INSTALL\BLOOD\game.ins -t iso',
+             'imgmount D {APP}INSTALL\BLOOD\BLOOD121.iso -t iso',
              'cls', 'CRYPTIC.exe', 'Exit.']);
   J.Titulos[0].Alternativo := Cryptic;
   Cryptic.Alternativo := J.Titulos[0];
@@ -683,7 +683,6 @@ begin
   J.Fundo := 'california_bg';
   J.ModoFundo := miEsticar;
   J.CorFundo := TColor(RGB(0, 0, 0));
-  //J.Voz := 'BIN\WAV\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('california', 'JOGAR');
   T.Capa := 'california_logo';

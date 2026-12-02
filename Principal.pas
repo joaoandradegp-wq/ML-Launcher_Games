@@ -24,12 +24,17 @@ type
     Area: TRect;       // posição na tela (vazio se o título não tem capa)
   end;
 
+  {BOTÃO INSTALAR - 01/05}
+  TTipoBotao = (tbJogar, tbInstalar);
+
   {BOTÃO STEAM - 02/11}
-  { Botão verde estilo Steam (gradiente + ícone de play). }
+  { Botão estilo Steam (gradiente): verde com ícone de play (JOGAR) ou azul com ícone de download (INSTALAR). }
   TBotaoSteam = class(TCustomControl)
   private
     FHover: Boolean;
     FDown: Boolean;
+    FTipo: TTipoBotao;
+    procedure SetTipo(Valor: TTipoBotao);
     procedure CMMouseEnter(var Message: TMessage); message CM_MOUSEENTER;
     procedure CMMouseLeave(var Message: TMessage); message CM_MOUSELEAVE;
     procedure CMEnabledChanged(var Message: TMessage); message CM_ENABLEDCHANGED;
@@ -42,6 +47,7 @@ type
     constructor Create(AOwner: TComponent); override;
     property Caption;
     property OnClick;
+    property Tipo: TTipoBotao read FTipo write SetTipo;
   end;
 
   TfrmPrincipal = class(TForm)
@@ -137,6 +143,8 @@ type
     procedure Reposicionar;
     procedure DefinirOcupado(Valor: Boolean);
     procedure MontarMenuExtras;
+    {MENU EXTRAS - 01/04}
+    procedure AtualizarMenuExtras;
     procedure ExtraClick(Sender: TObject);
     function CartaoEm(X, Y: Integer): Integer;
     function TotalDeCards: Integer;
@@ -263,10 +271,21 @@ begin
   Invalidate;
 end;
 
+{BOTÃO INSTALAR - 02/05}
+procedure TBotaoSteam.SetTipo(Valor: TTipoBotao);
+begin
+  if FTipo <> Valor then
+  begin
+    FTipo := Valor;
+    Invalidate;
+  end;
+end;
+
+{BOTÃO INSTALAR - 03/05}
 procedure TBotaoSteam.Paint;
 var
   Esq, Dir, CorTexto: TColor;
-  X, W, H, IconH, IconW, Gap, TextW, TextH, L, T: Integer;
+  X, W, H, IconH, IconW, Gap, TextW, TextH, L, T, Cx, Th: Integer;
 
   function Mistura(A, B: TColor; Pos, Total: Integer): TColor;
   begin
@@ -280,7 +299,7 @@ begin
   W := Width;
   H := Height;
 
-  // cores do gradiente (esquerda -> direita), como o botão JOGAR da Steam
+  // cores do gradiente (esquerda -> direita), como os botões JOGAR / INSTALAR da Steam
   if not Enabled then
   begin
     Esq := TColor(RGB(82, 90, 100));
@@ -290,20 +309,43 @@ begin
   else
   begin
     CorTexto := clWhite;
-    if FDown then
+    if FTipo = tbInstalar then
     begin
-      Esq := TColor(RGB(52, 160, 38));
-      Dir := TColor(RGB(16, 140, 70));
-    end
-    else if FHover then
-    begin
-      Esq := TColor(RGB(104, 224, 60));
-      Dir := TColor(RGB(36, 200, 108));
+      // azul (INSTALAR)
+      if FDown then
+      begin
+        Esq := TColor(RGB(30, 150, 210));
+        Dir := TColor(RGB(40, 100, 210));
+      end
+      else if FHover then
+      begin
+        Esq := TColor(RGB(90, 220, 255));
+        Dir := TColor(RGB(90, 160, 255));
+      end
+      else
+      begin
+        Esq := TColor(RGB(56, 205, 255));
+        Dir := TColor(RGB(70, 140, 255));
+      end;
     end
     else
     begin
-      Esq := TColor(RGB(84, 204, 48));
-      Dir := TColor(RGB(24, 178, 90));
+      // verde (JOGAR)
+      if FDown then
+      begin
+        Esq := TColor(RGB(52, 160, 38));
+        Dir := TColor(RGB(16, 140, 70));
+      end
+      else if FHover then
+      begin
+        Esq := TColor(RGB(104, 224, 60));
+        Dir := TColor(RGB(36, 200, 108));
+      end
+      else
+      begin
+        Esq := TColor(RGB(84, 204, 48));
+        Dir := TColor(RGB(24, 178, 90));
+      end;
     end;
   end;
 
@@ -313,8 +355,16 @@ begin
     Canvas.FillRect(Rect(X, 0, X + 1, H));
   end;
 
-  IconH := Round(H * 0.34);
-  IconW := Round(IconH * 0.9);
+  if FTipo = tbInstalar then
+  begin
+    IconH := Round(H * 0.38);
+    IconW := IconH;
+  end
+  else
+  begin
+    IconH := Round(H * 0.34);
+    IconW := Round(IconH * 0.9);
+  end;
   Gap := Round(H * 0.3);
 
   // diminui a fonte até o ícone + texto caberem no botão
@@ -334,7 +384,22 @@ begin
   Canvas.Brush.Style := bsSolid;
   Canvas.Brush.Color := CorTexto;
   Canvas.Pen.Color := CorTexto;
-  Canvas.Polygon([Point(L, T), Point(L, T + IconH), Point(L + IconW, T + IconH div 2)]);
+
+  if FTipo = tbInstalar then
+  begin
+    // ícone de download: seta para baixo + bandeja
+    Th := Max(2, IconH div 7);
+    Cx := L + IconW div 2;
+    Canvas.FillRect(Rect(Cx - Th div 2, T, Cx - Th div 2 + Th, T + Round(IconH * 0.50)));
+    Canvas.Polygon([Point(Cx - Round(IconW * 0.30), T + Round(IconH * 0.34)),
+                    Point(Cx + Round(IconW * 0.30), T + Round(IconH * 0.34)),
+                    Point(Cx, T + Round(IconH * 0.68))]);
+    Canvas.FillRect(Rect(L, T + Round(IconH * 0.60), L + Th, T + IconH));
+    Canvas.FillRect(Rect(L + IconW - Th, T + Round(IconH * 0.60), L + IconW, T + IconH));
+    Canvas.FillRect(Rect(L, T + IconH - Th, L + IconW, T + IconH));
+  end
+  else
+    Canvas.Polygon([Point(L, T), Point(L, T + IconH), Point(L + IconW, T + IconH div 2)]);
 
   Canvas.Brush.Style := bsClear;
   Canvas.TextOut(L + IconW + Gap, (H - TextH) div 2, Caption);
@@ -368,20 +433,32 @@ begin
 end;
 
 {JOGO INSTALADO - 15/19}
-{ Habilita o JOGAR só se o título tem motor, o usuário tem acesso e os arquivos estão na pasta. }
+{BOTÃO INSTALAR - 04/05}
+{ Sem permissão: botão desabilitado (cinza). Com permissão e não instalado: INSTALAR (azul).
+  Com permissão e instalado: JOGAR (verde). }
 procedure TfrmPrincipal.AtualizarBotaoJogar;
 var
-  TemMotor, Instalado: Boolean;
+  TemMotor, Instalado, Liberado: Boolean;
 begin
   TemMotor := (FTitulo <> nil) and (FTitulo.Motor <> nil);
   Instalado := TemMotor and FTitulo.Instalado(PastaJogos, EscolhaAtual);
-
-  btnJogar.Enabled := Instalado and not FOcupado and JogoLiberado(FJogo);
+  Liberado := JogoLiberado(FJogo);
 
   if TemMotor and not Instalado then
-    btnJogar.Caption := 'NÃO INSTALADO'
-  else if not FOcupado then
-    btnJogar.Caption := 'JOGAR';
+  begin
+    btnJogar.Tipo := tbInstalar;
+    btnJogar.Caption := 'INSTALAR';
+    btnJogar.Enabled := Liberado and not FOcupado;
+  end
+  else
+  begin
+    btnJogar.Tipo := tbJogar;
+    btnJogar.Enabled := Instalado and Liberado and not FOcupado;
+    if not FOcupado then
+      btnJogar.Caption := 'JOGAR';
+  end;
+  {MENU EXTRAS - 04/04}
+  AtualizarMenuExtras;   // acompanha o botão (troca de usuário, instalação etc.)
 end;
 
 procedure TfrmPrincipal.cbOpcaoChange(Sender: TObject);
@@ -440,8 +517,9 @@ var
   X, Y: Integer;
 begin
   {LISTA INSTALADOS - 05/07}
-  Liberado := (Item.Data <> nil) and JogoLiberado(TJogo(Item.Data)) and
-    JogoInstalado(TJogo(Item.Data));
+  {BOTÃO INSTALAR - 06/06}
+  // só a permissão desabilita o item; jogo liberado mas não instalado continua habilitado (botão vira INSTALAR)
+  Liberado := (Item.Data <> nil) and JogoLiberado(TJogo(Item.Data));
   Lista := lvJogos.SmallImages;
 
   with lvJogos.Canvas do
@@ -594,7 +672,12 @@ begin
   FAcesso := TAcesso.Create;
   if FAcesso.TentarSalvo <> rlOk then      // sem login gravado (ou inválido): pede
     if not TfrmLogin.Pedir(FAcesso) then
-    Halt(0);                             // cancelou o login: fecha o programa
+    begin
+      {LOGIN - FECHAR AO CANCELAR}
+      // Halt rodava a finalização com o form pela metade (FCatalogo ainda nil no FormDestroy)
+      // e o processo ficava preso no gerenciador de tarefas. Aqui ainda não há nada a limpar.
+      ExitProcess(0);
+    end;
 
     {STATUS REDE - 05/09}
   if StatusBar1.Panels.Count < 2 then
@@ -691,7 +774,8 @@ end;
 procedure TfrmPrincipal.FormDestroy(Sender: TObject);
 begin
   GEncerrando := True;
-  FCatalogo.LimparTemporarios(PastaJogos);
+  if FCatalogo <> nil then
+    FCatalogo.LimparTemporarios(PastaJogos);
   FCatalogo.Free;
   {LISTA INSTALADOS - 07/07}
   FInstalados.Free;
@@ -1116,6 +1200,14 @@ begin
   Titulo := FTitulo;
   if (Titulo = nil) or (Titulo.Motor = nil) or FOcupado then
     Exit;
+  {BOTÃO INSTALAR - 05/05}
+  if btnJogar.Tipo = tbInstalar then
+  begin
+    if JogoLiberado(FJogo) then
+      Application.MessageBox('A instalação ainda não está disponível.',
+        PChar(Application.Title), MB_ICONINFORMATION or MB_OK);
+    Exit;
+  end;
   {JOGOS BLOQUEADOS - 08/08}
   if not JogoLiberado(FJogo) then
     Exit;
@@ -1234,6 +1326,15 @@ begin
     mnuExtras.Add(Item);
   end;
   mnuExtras.Visible := mnuExtras.Count > 0;
+  {MENU EXTRAS - 02/04}
+  AtualizarMenuExtras;
+end;
+
+{MENU EXTRAS - 03/04}
+{ O menu Extras só fica habilitado se o usuário tem acesso ao jogo e ele está instalado. }
+procedure TfrmPrincipal.AtualizarMenuExtras;
+begin
+  mnuExtras.Enabled := (FJogo <> nil) and JogoLiberado(FJogo) and JogoInstalado(FJogo);
 end;
 
 procedure TfrmPrincipal.ExtraClick(Sender: TObject);
