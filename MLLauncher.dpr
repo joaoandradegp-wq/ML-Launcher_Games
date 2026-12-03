@@ -13,7 +13,8 @@ uses
   Cartoes in 'Cartoes.pas' {frmCartoes},
   Splash in 'Splash.pas',
   Acesso in 'Acesso.pas',
-  Login in 'Login.pas';
+  Login in 'Login.pas',
+  RegistroWin in 'RegistroWin.pas';
 
 {$R *.res}
 

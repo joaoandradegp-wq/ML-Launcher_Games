@@ -1,7 +1,8 @@
 ﻿unit Sobre;
 
-{ Janela "Registro": mostra o texto do arquivo Registro.txt (ao lado do .exe ou na pasta dos
-  jogos). Os dados do comprador ficam FORA do código, para não irem junto no projeto. }
+{ Janela "Registro": mostra os dados do comprador gravados no registro do Windows
+  (HKCU\Software\ML Launcher\Registro), preenchidos a cada login a partir do JSON.
+  Os dados do comprador ficam FORA do código, para não irem junto no projeto. }
 
 interface
 
@@ -21,24 +22,35 @@ type
 implementation
 
 uses
-  Funcoes, Imagens;
+  Funcoes, Imagens, RegistroWin;
 
 {$R *.dfm}
 
 procedure TfrmSobre.FormCreate(Sender: TObject);
 var
-  Arq: string;
+  D: TDadosRegistro;
+  Cabecalho: string;
+  GapBotao, AlturaAntes: Integer;
 begin
-  Arq := PastaDoExe + 'Registro.txt';
-  if not FileExists(Arq) then
-    Arq := PastaJogos + 'Registro.txt';
+  Cabecalho := 'ML Launcher' + sLineBreak + 'Versão ' + VERSAO_APP + sLineBreak +
+    sLineBreak + 'Powered by DOSBox and ScummVM';
 
-  if FileExists(Arq) then
-    lblTexto.Caption := Trim(TFile.ReadAllText(Arq))
+  GapBotao := ClientHeight - btnOk.Top;   // distância do botão OK até o fim da janela
+  AlturaAntes := lblTexto.Height;
+
+  if LerRegistro(D) then
+    lblTexto.Caption := Cabecalho + sLineBreak + sLineBreak + MontarTextoRegistro(D)
   else
-    lblTexto.Caption := 'ML Launcher'#13#10'Versão ' + VERSAO_APP + #13#10#13#10 +
-      'Para exibir aqui os dados de registro, crie um arquivo Registro.txt ' +
-      'ao lado do executável.';
+    lblTexto.Caption := Cabecalho;
+
+  lblTexto.WordWrap := True;
+  lblTexto.AutoSize := True;
+
+  if lblTexto.Height > AlturaAntes then
+  begin
+    ClientHeight := ClientHeight + (lblTexto.Height - AlturaAntes);
+    btnOk.Top := ClientHeight - GapBotao;
+  end;
 end;
 
 procedure TfrmSobre.pbLogoPaint(Sender: TObject);

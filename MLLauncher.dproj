@@ -123,6 +123,7 @@
         <DCCReference Include="Splash.pas"/>
         <DCCReference Include="Acesso.pas"/>
         <DCCReference Include="Login.pas"/>
+        <DCCReference Include="RegistroWin.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

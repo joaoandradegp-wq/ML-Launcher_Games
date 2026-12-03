@@ -10,7 +10,7 @@
 interface
 
 uses
-  System.SysUtils, System.Classes;
+  System.SysUtils, System.Classes, RegistroWin;
 
 const
   // >>> TROQUE pelo link "raw" do seu JSON no GitHub <<<
@@ -27,7 +27,7 @@ type
     function CaminhoIni: string;
     function BaixarJson(out Json: string): Boolean;
     function ProcurarUsuario(const Json, Usuario, SenhaHash: string;
-      out Jogos: string): Boolean;
+      out Jogos: string; out Dados: TDadosRegistro): Boolean;
     function JogosComoTexto: string;
     procedure CarregarJogos(const Lista: string);
     procedure DefinirAdmin;
@@ -129,7 +129,7 @@ end;
 { Procura o usuário no JSON. Devolve True só se usuário E senha conferem;
   Jogos recebe a lista liberada separada por "|". }
 function TAcesso.ProcurarUsuario(const Json, Usuario, SenhaHash: string;
-  out Jogos: string): Boolean;
+  out Jogos: string; out Dados: TDadosRegistro): Boolean;
 var
   Raiz, Item: TJSONValue;
   Lista, Jg: TJSONArray;
@@ -140,6 +140,7 @@ var
 begin
   Result := False;
   Jogos := '';
+  Dados := Default(TDadosRegistro);
   Raiz := TJSONObject.ParseJSONValue(Json);
   if Raiz = nil then
     Exit;
@@ -176,6 +177,10 @@ begin
             Jogos := Jogos + '|';
           Jogos := Jogos + Jg.Items[k].Value;
         end;
+      O.TryGetValue<string>('site', Dados.Site);
+      O.TryGetValue<string>('nome', Dados.Nome);
+      O.TryGetValue<string>('obs', Dados.Obs);
+      O.TryGetValue<string>('loginSite', Dados.LoginSite);
       Exit(True);
     end;
   finally
@@ -210,6 +215,7 @@ begin
   FAdmin := True;
   FUsuario := USUARIO_ADMIN;
   FJogos.Clear;
+  ApagarRegistro;
 end;
 
 procedure TAcesso.SalvarIni(const SenhaHash: string);
@@ -236,6 +242,7 @@ begin
   try
     if FileExists(CaminhoIni) then
       DeleteFile(CaminhoIni);
+    ApagarRegistro;
   except
   end;
 end;
@@ -243,6 +250,7 @@ end;
 function TAcesso.Entrar(const Usuario, Senha: string): TResultadoLogin;
 var
   H, Json, Lista: string;
+  D: TDadosRegistro;
 begin
   FAdmin := False;
   FJogos.Clear;
@@ -261,10 +269,11 @@ begin
   if not BaixarJson(Json) then
     Exit(rlSemInternet);
 
-  if ProcurarUsuario(Json, Usuario, H, Lista) then
+  if ProcurarUsuario(Json, Usuario, H, Lista, D) then
   begin
     FUsuario := Usuario;
     CarregarJogos(Lista);
+    GravarRegistro(D);
     SalvarIni(H);
     Result := rlOk;
   end
@@ -276,6 +285,7 @@ function TAcesso.TentarSalvo: TResultadoLogin;
 var
   Ini: TIniFile;
   U, H, Cache, Json, Lista: string;
+  D: TDadosRegistro;
 begin
   FAdmin := False;
   FJogos.Clear;
@@ -305,10 +315,11 @@ begin
 
   if BaixarJson(Json) then
   begin
-    if ProcurarUsuario(Json, U, H, Lista) then
+    if ProcurarUsuario(Json, U, H, Lista, D) then
     begin
       FUsuario := U;
       CarregarJogos(Lista);   // atualiza os jogos liberados
+      GravarRegistro(D);      // atualiza também os dados do registro
       SalvarIni(H);
       Result := rlOk;
     end
