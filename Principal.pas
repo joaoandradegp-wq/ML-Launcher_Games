@@ -15,7 +15,7 @@ uses
   Acesso,
   {JOGOS BLOQUEADOS - 01/08}
   Vcl.ImgList,
-  Jogos, Funcoes, Vcl.BaseImageCollection, Vcl.ImageCollection;
+  Jogos, Funcoes, Instalador, Vcl.BaseImageCollection, Vcl.ImageCollection;
 
 type
   { Um "card" no palco: a capa de um título clicável. }
@@ -34,6 +34,8 @@ type
     FHover: Boolean;
     FDown: Boolean;
     FTipo: TTipoBotao;
+    FProgresso: Integer;   // -1 = sem barra; 0..100 = barra de progresso
+    procedure SetProgresso(Valor: Integer);
     procedure SetTipo(Valor: TTipoBotao);
     procedure CMMouseEnter(var Message: TMessage); message CM_MOUSEENTER;
     procedure CMMouseLeave(var Message: TMessage); message CM_MOUSELEAVE;
@@ -48,6 +50,7 @@ type
     property Caption;
     property OnClick;
     property Tipo: TTipoBotao read FTipo write SetTipo;
+    property Progresso: Integer read FProgresso write SetProgresso;
   end;
 
   TfrmPrincipal = class(TForm)
@@ -109,6 +112,8 @@ type
     FInstalados: TDictionary<TJogo, Boolean>;   // resultado da checagem de arquivos, por jogo
     {BOTÃO STEAM - 03/11}
     btnJogar: TBotaoSteam;
+    FInstalador: TInstalador;
+    FInstalando: Boolean;
     {TÍTULO DO JOGO - 01/04}
     FTituloBase: string;   // texto original da janela ("ML Launcher")
     {ESC DUPLO - 06/09}
@@ -124,6 +129,9 @@ type
     function JogoLiberado(AJogo: TJogo): Boolean;
     {JOGO INSTALADO - 14/19}
     procedure AtualizarBotaoJogar;
+    procedure IniciarInstalacao;
+    procedure ProgressoInstalacao(Fase: TFaseInstalacao; Pct: Integer);
+    procedure TerminoInstalacao(Sucesso: Boolean; const Msg: string);
     procedure cbOpcaoChange(Sender: TObject);
     {LISTA INSTALADOS - 03/07}
     procedure VerificarInstalados;
@@ -223,6 +231,7 @@ begin
   Width := 240;
   Height := 40;
   Font.Name := 'Segoe UI';
+  FProgresso := -1;
 end;
 
 procedure TBotaoSteam.CMMouseEnter(var Message: TMessage);
@@ -271,6 +280,15 @@ begin
   Invalidate;
 end;
 
+procedure TBotaoSteam.SetProgresso(Valor: Integer);
+begin
+  if FProgresso <> Valor then
+  begin
+    FProgresso := Valor;
+    Invalidate;
+  end;
+end;
+
 {BOTÃO INSTALAR - 02/05}
 procedure TBotaoSteam.SetTipo(Valor: TTipoBotao);
 begin
@@ -284,8 +302,8 @@ end;
 {BOTÃO INSTALAR - 03/05}
 procedure TBotaoSteam.Paint;
 var
-  Esq, Dir, CorTexto: TColor;
-  X, W, H, IconH, IconW, Gap, TextW, TextH, L, T, Cx, Th: Integer;
+  Esq, Dir, CorTexto, Cor: TColor;
+  X, W, H, ProgX, IconH, IconW, Gap, TextW, TextH, L, T, Cx, Th: Integer;
 
   function Mistura(A, B: TColor; Pos, Total: Integer): TColor;
   begin
@@ -300,7 +318,7 @@ begin
   H := Height;
 
   // cores do gradiente (esquerda -> direita), como os botões JOGAR / INSTALAR da Steam
-  if not Enabled then
+  if not Enabled and (FProgresso < 0) then
   begin
     Esq := TColor(RGB(82, 90, 100));
     Dir := TColor(RGB(66, 72, 80));
@@ -349,9 +367,16 @@ begin
     end;
   end;
 
+  ProgX := -1;
+  if FProgresso >= 0 then
+    ProgX := W * Min(FProgresso, 100) div 100;
+
   for X := 0 to W - 1 do
   begin
-    Canvas.Brush.Color := Mistura(Esq, Dir, X, Max(W - 1, 1));
+    Cor := Mistura(Esq, Dir, X, Max(W - 1, 1));
+    if (ProgX >= 0) and (X >= ProgX) then
+      Cor := Mistura(Cor, TColor(RGB(30, 40, 56)), 65, 100);   // parte ainda não concluída
+    Canvas.Brush.Color := Cor;
     Canvas.FillRect(Rect(X, 0, X + 1, H));
   end;
 
@@ -440,6 +465,8 @@ procedure TfrmPrincipal.AtualizarBotaoJogar;
 var
   TemMotor, Instalado, Liberado: Boolean;
 begin
+  if FInstalando then
+    Exit;
   TemMotor := (FTitulo <> nil) and (FTitulo.Motor <> nil);
   Instalado := TemMotor and FTitulo.Instalado(PastaJogos, EscolhaAtual);
   Liberado := JogoLiberado(FJogo);
@@ -774,6 +801,8 @@ end;
 procedure TfrmPrincipal.FormDestroy(Sender: TObject);
 begin
   GEncerrando := True;
+  if FInstalador <> nil then
+    FInstalador.Cancelar;
   if FCatalogo <> nil then
     FCatalogo.LimparTemporarios(PastaJogos);
   FCatalogo.Free;
@@ -1164,6 +1193,85 @@ end;
 
 { ---------------------------------------------------------------- executar }
 
+procedure TfrmPrincipal.IniciarInstalacao;
+var
+  Titulo: TTitulo;
+  Ctx: TContexto;
+  Principal: string;
+  Lista: TStringList;
+  Extras: TArray<string>;
+  i: Integer;
+begin
+  Titulo := FTitulo;
+
+  // o motor do jogo diz onde ele é instalado (pasta principal e pastas de ISO)
+  Ctx.PastaJogos := PastaJogos;
+  Ctx.Escolha := EscolhaAtual;
+  Ctx.Janela := 0;
+  Lista := TStringList.Create;
+  try
+    Titulo.Motor.PastasInstalacao(Ctx, Principal, Lista);
+    SetLength(Extras, Lista.Count);
+    for i := 0 to Lista.Count - 1 do
+      Extras[i] := Lista[i];
+  finally
+    Lista.Free;
+  end;
+
+  if Principal = '' then
+  begin
+    Application.MessageBox('Não foi possível identificar a pasta de instalação deste jogo.',
+      PChar(Application.Title), MB_ICONWARNING or MB_OK);
+    Exit;
+  end;
+
+  FInstalando := True;
+  DefinirOcupado(True);
+  btnJogar.Progresso := 0;
+  btnJogar.Caption := 'BAIXANDO... 0%';
+
+  FInstalador := TInstalador.Create(Titulo.Id, PastaJogos,
+    ExtractFilePath(ParamStr(0)) + 'TEMP\', Principal, Extras,
+    procedure(Fase: TFaseInstalacao; Pct: Integer)
+    begin
+      if not GEncerrando then
+        ProgressoInstalacao(Fase, Pct);
+    end,
+    procedure(Sucesso: Boolean; const Msg: string)
+    begin
+      if not GEncerrando then
+        TerminoInstalacao(Sucesso, Msg);
+    end);
+  FInstalador.Start;
+end;
+
+procedure TfrmPrincipal.ProgressoInstalacao(Fase: TFaseInstalacao; Pct: Integer);
+begin
+  btnJogar.Progresso := Pct;
+  if Fase = fiBaixando then
+    btnJogar.Caption := Format('BAIXANDO... %d%%', [Pct])
+  else
+    btnJogar.Caption := Format('INSTALANDO... %d%%', [Pct]);
+end;
+
+procedure TfrmPrincipal.TerminoInstalacao(Sucesso: Boolean; const Msg: string);
+begin
+  FInstalador := nil;
+  FInstalando := False;
+  btnJogar.Progresso := -1;
+  VerificarInstalados;
+  DefinirOcupado(False);   // reabilita a tela e refaz o botão (JOGAR ou INSTALAR)
+  lvJogos.Invalidate;
+
+  if (not Sucesso) and (Msg <> '') then
+    Application.MessageBox(PChar(Msg), PChar(Application.Title), MB_ICONERROR or MB_OK)
+  else if Sucesso and (btnJogar.Tipo = tbInstalar) then
+    Application.MessageBox('A instalação terminou, mas o jogo não foi encontrado na pasta esperada. ' +
+      'Confira o conteúdo do ZIP: só os arquivos do jogo (sem a pasta DOS\JOGO) e, nos jogos ' +
+      'com ISO, a pasta da imagem com o mesmo nome da pasta final (ex.: ALONE1).',
+      PChar(Application.Title), MB_ICONWARNING or MB_OK);
+end;
+
 procedure TfrmPrincipal.DefinirOcupado(Valor: Boolean);
 begin
   FOcupado := Valor;
@@ -1173,9 +1281,12 @@ begin
   if Valor then
   begin
     {BOTÃO STEAM - 10/11}
-    btnJogar.Caption := 'ABRINDO...';
-    btnJogar.Enabled := False;
-    Cursor := crHourGlass;
+    if not FInstalando then
+    begin
+      btnJogar.Caption := 'ABRINDO...';
+      btnJogar.Enabled := False;
+      Cursor := crHourGlass;
+    end;
   end
   else
   begin
@@ -1204,8 +1315,7 @@ begin
   if btnJogar.Tipo = tbInstalar then
   begin
     if JogoLiberado(FJogo) then
-      Application.MessageBox('A instalação ainda não está disponível.',
-        PChar(Application.Title), MB_ICONINFORMATION or MB_OK);
+      IniciarInstalacao;
     Exit;
   end;
   {JOGOS BLOQUEADOS - 08/08}

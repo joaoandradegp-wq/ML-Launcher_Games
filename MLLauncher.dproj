@@ -124,6 +124,7 @@
         <DCCReference Include="Acesso.pas"/>
         <DCCReference Include="Login.pas"/>
         <DCCReference Include="RegistroWin.pas"/>
+        <DCCReference Include="Instalador.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

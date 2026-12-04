@@ -35,6 +35,13 @@ type
     {JOGO INSTALADO - 01/19}
     { Os arquivos do jogo estão na pasta? Se não, o botão JOGAR fica desabilitado. }
     function Disponivel(const Ctx: TContexto): Boolean; virtual;
+    {INSTALAÇÃO - 01/02}
+    { Onde o jogo é instalado (relativo à PastaJogos, sem '\' no final).
+      Principal = pasta que recebe os arquivos soltos do ZIP.
+      Extras    = outras pastas (ISO etc.) que o ZIP traz como subpasta de mesmo nome.
+      Principal vazio = o motor não sabe onde instalar. }
+    procedure PastasInstalacao(const Ctx: TContexto; out Principal: string;
+      Extras: TStrings); virtual;
   end;
 
   TJogo = class;
@@ -137,6 +144,13 @@ end;
 function TMotor.Disponivel(const Ctx: TContexto): Boolean;
 begin
   Result := True;   // por padrão assume que o jogo está presente
+end;
+
+{INSTALAÇÃO - 02/02}
+procedure TMotor.PastasInstalacao(const Ctx: TContexto; out Principal: string;
+  Extras: TStrings);
+begin
+  Principal := '';   // por padrão o motor não sabe onde instalar
 end;
 
 { TTitulo }

@@ -41,6 +41,9 @@ type
     procedure Limpar(const APastaJogos: string); override;
     {JOGO INSTALADO - 05/19}
     function Disponivel(const Ctx: TContexto): Boolean; override;
+    {INSTALAÇÃO - 03/07}
+    procedure PastasInstalacao(const Ctx: TContexto; out Principal: string;
+      Extras: TStrings); override;
   end;
 
   { Executa um .exe diretamente. }
@@ -56,6 +59,9 @@ type
     procedure Executar(const Ctx: TContexto); override;
     {JOGO INSTALADO - 06/19}
     function Disponivel(const Ctx: TContexto): Boolean; override;
+    {INSTALAÇÃO - 04/07}
+    procedure PastasInstalacao(const Ctx: TContexto; out Principal: string;
+      Extras: TStrings); override;
   end;
 
   // DOSBox: gera um .conf novo a partir de um modelo, aplicando os "ajustes"
@@ -90,6 +96,9 @@ type
     procedure Limpar(const APastaJogos: string); override;
     {JOGO INSTALADO - 07/19}
     function Disponivel(const Ctx: TContexto): Boolean; override;
+    {INSTALAÇÃO - 05/07}
+    procedure PastasInstalacao(const Ctx: TContexto; out Principal: string;
+      Extras: TStrings); override;
   end;
 
   { PIXRUN (Creature Crunch): PIXRUN.exe "<nome>" <pasta-dados> <drive> "<savegame>" 8 96 DEBUG }
@@ -101,6 +110,9 @@ type
     procedure Executar(const Ctx: TContexto); override;
     {JOGO INSTALADO - 08/19}
     function Disponivel(const Ctx: TContexto): Boolean; override;
+    {INSTALAÇÃO - 06/07}
+    procedure PastasInstalacao(const Ctx: TContexto; out Principal: string;
+      Extras: TStrings); override;
   end;
 
 implementation
@@ -265,6 +277,13 @@ begin
   System.SysUtils.DeleteFile(APastaJogos + FIniNome);
 end;
 
+{INSTALAÇÃO - 07/07}
+procedure TMotorScummVM.PastasInstalacao(const Ctx: TContexto; out Principal: string;
+  Extras: TStrings);
+begin
+  Principal := ExcludeTrailingPathDelimiter(FPasta);
+end;
+
 {JOGO INSTALADO - 10/19}
 function TMotorScummVM.Disponivel(const Ctx: TContexto): Boolean;
 begin
@@ -293,6 +312,13 @@ begin
     Trabalho := Ctx.PastaJogos;
   IniciarProcesso(Ctx.Janela, '"' + Ctx.PastaJogos + FExe + '"', FParametros,
     Trabalho, FMostrar);
+end;
+
+procedure TMotorExe.PastasInstalacao(const Ctx: TContexto; out Principal: string;
+  Extras: TStrings);
+begin
+  // a pasta do próprio .exe (ex.: 'POINT\MMD\Maniac.exe' -> 'POINT\MMD')
+  Principal := ExcludeTrailingPathDelimiter(ExtractFilePath(FExe));
 end;
 
 {JOGO INSTALADO - 11/19}
@@ -440,6 +466,47 @@ begin
   System.SysUtils.DeleteFile(APastaJogos + FConfNome);
 end;
 
+{ Lê o [autoexec] do jogo: "mount c" = pasta principal; as outras montagens (imgmount d ...
+  ISO\ALONE1\ALONECD.cue, mount d ...) viram pastas extras (a pasta que contém a imagem). }
+procedure TMotorDosBox.PastasInstalacao(const Ctx: TContexto; out Principal: string;
+  Extras: TStrings);
+var
+  i: Integer;
+  Linha, Caminho, Rel, Pasta: string;
+begin
+  Principal := '';
+  for i := 0 to FAutoexec.Count - 1 do
+  begin
+    Linha := Trim(Expandir(FAutoexec[i], Ctx));
+    if not (StartsText('mount ', Linha) or StartsText('imgmount ', Linha)) then
+      Continue;
+    Caminho := CaminhoDaMontagem(Linha, Ctx.PastaJogos);
+    if Caminho = '' then
+      Continue;
+    Rel := ExcludeTrailingPathDelimiter(Copy(Caminho, Length(Ctx.PastaJogos) + 1, MaxInt));
+    if Rel = '' then
+      Continue;   // sem caminho útil (ex.: opção do combo ainda vazia)
+
+    if StartsText('mount c ', Linha) then
+      Principal := Rel
+    else
+    begin
+      if ExtractFileExt(Rel) <> '' then   // arquivo de imagem: usa a pasta que o contém
+        Pasta := ExcludeTrailingPathDelimiter(ExtractFilePath(Rel))
+      else
+        Pasta := Rel;
+      if (Pasta <> '') and (Extras.IndexOf(Pasta) < 0) then
+        Extras.Add(Pasta);
+    end;
+  end;
+
+  // extra igual à pasta principal (ou dentro dela) já é coberto pelos arquivos soltos
+  for i := Extras.Count - 1 downto 0 do
+    if (Principal <> '') and (SameText(Extras[i], Principal) or
+       StartsText(Principal + '\', Extras[i])) then
+      Extras.Delete(i);
+end;
+
 {JOGO INSTALADO - 12/19}
 { Lê o próprio [autoexec] do jogo: toda pasta/imagem montada (mount, imgmount) precisa existir
   e o programa executado depois de "c:" (.exe, .com, .bat) precisa estar na unidade C. }
@@ -509,6 +576,12 @@ begin
     ExtractFileDrive(Ctx.PastaJogos) + ' "' + Save + '" 8 96 DEBUG';
 
   IniciarProcesso(Ctx.Janela, Ctx.PastaJogos + FExe, Params, Ctx.PastaJogos, SW_SHOW);
+end;
+
+procedure TMotorPixRun.PastasInstalacao(const Ctx: TContexto; out Principal: string;
+  Extras: TStrings);
+begin
+  Principal := ExcludeTrailingPathDelimiter(FPastaDados);
 end;
 
 {JOGO INSTALADO - 13/19}

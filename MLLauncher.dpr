@@ -14,7 +14,8 @@ uses
   Splash in 'Splash.pas',
   Acesso in 'Acesso.pas',
   Login in 'Login.pas',
-  RegistroWin in 'RegistroWin.pas';
+  RegistroWin in 'RegistroWin.pas',
+  Instalador in 'Instalador.pas';
 
 {$R *.res}
 
