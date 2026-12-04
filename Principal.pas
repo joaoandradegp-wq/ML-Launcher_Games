@@ -1266,9 +1266,7 @@ begin
   if (not Sucesso) and (Msg <> '') then
     Application.MessageBox(PChar(Msg), PChar(Application.Title), MB_ICONERROR or MB_OK)
   else if Sucesso and (btnJogar.Tipo = tbInstalar) then
-    Application.MessageBox('A instalação terminou, mas o jogo não foi encontrado na pasta esperada. ' +
-      'Confira o conteúdo do ZIP: só os arquivos do jogo (sem a pasta DOS\JOGO) e, nos jogos ' +
-      'com ISO, a pasta da imagem com o mesmo nome da pasta final (ex.: ALONE1).',
+    Application.MessageBox('Erro no arquivo do jogo baixado.',
       PChar(Application.Title), MB_ICONWARNING or MB_OK);
 end;
 
