@@ -114,6 +114,7 @@ type
     btnJogar: TBotaoSteam;
     FInstalador: TInstalador;
     FInstalando: Boolean;
+    FPacotes: TArray<TPacoteInstalacao>;   // JSON de instalação (versões dos jogos)
     {TÍTULO DO JOGO - 01/04}
     FTituloBase: string;   // texto original da janela ("ML Launcher")
     {ESC DUPLO - 06/09}
@@ -130,6 +131,11 @@ type
     {JOGO INSTALADO - 14/19}
     procedure AtualizarBotaoJogar;
     procedure IniciarInstalacao;
+    procedure CarregarPacotes;
+    function PacoteDesatualizado(const IdPacote: string): Boolean;
+    procedure ColetarPastas(AJogo: TJogo; const IdPacote: string; Principais, Extras: TStrings;
+      Fora: Boolean);
+    function PastasParaApagar(const IdPacote: string; Principais, Extras: TStrings): TArray<string>;
     procedure ProgressoInstalacao(Fase: TFaseInstalacao; Pct: Integer);
     procedure TerminoInstalacao(Sucesso: Boolean; const Msg: string);
     procedure cbOpcaoChange(Sender: TObject);
@@ -463,18 +469,22 @@ end;
   Com permissão e instalado: JOGAR (verde). }
 procedure TfrmPrincipal.AtualizarBotaoJogar;
 var
-  TemMotor, Instalado, Liberado: Boolean;
+  TemMotor, Instalado, Liberado, Atualizar: Boolean;
 begin
   if FInstalando then
     Exit;
   TemMotor := (FTitulo <> nil) and (FTitulo.Motor <> nil);
   Instalado := TemMotor and FTitulo.Instalado(PastaJogos, EscolhaAtual);
   Liberado := JogoLiberado(FJogo);
+  Atualizar := Instalado and PacoteDesatualizado(FTitulo.IdPacote);   // há versão nova do ZIP
 
-  if TemMotor and not Instalado then
+  if (TemMotor and not Instalado) or Atualizar then
   begin
     btnJogar.Tipo := tbInstalar;
-    btnJogar.Caption := 'INSTALAR';
+    if Atualizar then
+      btnJogar.Caption := 'ATUALIZAR'
+    else
+      btnJogar.Caption := 'INSTALAR';
     btnJogar.Enabled := Liberado and not FOcupado;
   end
   else
@@ -782,6 +792,7 @@ begin
   RegistrarJogos(FCatalogo);
   {LISTA INSTALADOS - 06/07}
   VerificarInstalados;
+  CarregarPacotes;   // versões dos jogos (JSON de instalação), em segundo plano
 
   StatusBar1.Panels[1].Text := '© ' + IntToStr(CurrentYear) + ', JMBA Softwares. Todos os direitos reservados.';
 
@@ -1193,45 +1204,191 @@ end;
 
 { ---------------------------------------------------------------- executar }
 
-procedure TfrmPrincipal.IniciarInstalacao;
-var
-  Titulo: TTitulo;
-  Ctx: TContexto;
-  Principal: string;
-  Lista: TStringList;
-  Extras: TArray<string>;
-  i: Integer;
+procedure TfrmPrincipal.CarregarPacotes;
 begin
-  Titulo := FTitulo;
+  TThread.CreateAnonymousThread(
+    procedure
+    var
+      Lista: TArray<TPacoteInstalacao>;
+    begin
+      if not BaixarListaPacotes(Lista) then
+        Exit;   // sem internet: nada de atualização por enquanto
+      TThread.Queue(nil,
+        procedure
+        begin
+          if GEncerrando then
+            Exit;
+          FPacotes := Lista;
+          AtualizarBotaoJogar;   // pode virar ATUALIZAR
+        end);
+    end).Start;
+end;
 
-  // o motor do jogo diz onde ele é instalado (pasta principal e pastas de ISO)
+// o pacote (ZIP) está instalado e o JSON tem uma versão maior que a instalada
+function TfrmPrincipal.PacoteDesatualizado(const IdPacote: string): Boolean;
+var
+  P: TPacoteInstalacao;
+  Local: string;
+begin
+  Result := False;
+  if IdPacote = '' then
+    Exit;
+  for P in FPacotes do
+    if SameText(P.Id, IdPacote) then
+    begin
+      Local := VersaoInstalada(PastaJogos, IdPacote);
+      if Local = '' then
+        Local := '1.0';   // instalado à mão: conta como a versão inicial
+      Result := CompararVersao(P.Versao, Local) > 0;
+      Break;
+    end;
+end;
+
+// Pastas (principais e extras) dos títulos do jogo, de todas as opções de idioma.
+// Fora = False: só os títulos do pacote IdPacote; Fora = True: só os que NÃO são dele.
+procedure TfrmPrincipal.ColetarPastas(AJogo: TJogo; const IdPacote: string;
+  Principais, Extras: TStrings; Fora: Boolean);
+var
+  T: TTitulo;
+  Op: TEscolha;
+  Ctx: TContexto;
+  Lista: TStringList;
+
+  procedure Coletar(ATitulo: TTitulo; const Escolha: string);
+  var
+    Princ, Pasta: string;
+  begin
+    Ctx.Escolha := Escolha;
+    Lista.Clear;
+    Princ := '';
+    ATitulo.Motor.PastasInstalacao(Ctx, Princ, Lista);
+    if (Princ <> '') and (Principais.IndexOf(Princ) < 0) then
+      Principais.Add(Princ);
+    for Pasta in Lista do
+      if Extras.IndexOf(Pasta) < 0 then
+        Extras.Add(Pasta);
+  end;
+
+begin
   Ctx.PastaJogos := PastaJogos;
-  Ctx.Escolha := EscolhaAtual;
   Ctx.Janela := 0;
   Lista := TStringList.Create;
   try
-    Titulo.Motor.PastasInstalacao(Ctx, Principal, Lista);
-    SetLength(Extras, Lista.Count);
-    for i := 0 to Lista.Count - 1 do
-      Extras[i] := Lista[i];
+    for T in AJogo.Titulos do
+      if (T.Motor <> nil) and (SameText(T.IdPacote, IdPacote) <> Fora) then
+      begin
+        if Length(T.Opcoes) > 0 then
+          for Op in T.Opcoes do
+            Coletar(T, Op.Valor)
+        else
+          Coletar(T, '');
+      end;
   finally
     Lista.Free;
   end;
+end;
 
-  if Principal = '' then
+// Atualização: pastas do pacote que podem ser apagadas por inteiro. Fora ficam as pastas de
+// 1º nível (INSTALL, ISO, DOS...) e qualquer pasta que outro pacote (ou outro jogo) também use.
+function TfrmPrincipal.PastasParaApagar(const IdPacote: string; Principais,
+  Extras: TStrings): TArray<string>;
+var
+  Outros, Candidatas: TStringList;
+  J: TJogo;
+  F, O: string;
+  Seguro: Boolean;
+begin
+  SetLength(Result, 0);
+  Outros := TStringList.Create;
+  Candidatas := TStringList.Create;
+  try
+    for J in FCatalogo.Jogos do
+      ColetarPastas(J, IdPacote, Outros, Outros, True);   // tudo que não é deste pacote
+
+    Candidatas.AddStrings(Principais);
+    for F in Extras do
+      if Candidatas.IndexOf(F) < 0 then
+        Candidatas.Add(F);
+
+    for F in Candidatas do
+    begin
+      Seguro := Pos('\', F) > 0;
+      for O in Outros do
+        if SameText(F, O) or
+           SameText(Copy(F, 1, Length(O) + 1), O + '\') or
+           SameText(Copy(O, 1, Length(F) + 1), F + '\') then
+        begin
+          Seguro := False;
+          Break;
+        end;
+      if Seguro then
+      begin
+        SetLength(Result, Length(Result) + 1);
+        Result[High(Result)] := F;
+      end;
+    end;
+  finally
+    Outros.Free;
+    Candidatas.Free;
+  end;
+end;
+
+procedure TfrmPrincipal.IniciarInstalacao;
+var
+  Jogo: TJogo;
+  Pacote: string;
+  ListaPrinc, ListaExtras: TStringList;
+  Principais, Extras, Apagar: TArray<string>;
+  Atualizando: Boolean;
+  i: Integer;
+begin
+  if (FTitulo = nil) or (FTitulo.Motor = nil) then
+    Exit;
+  Jogo := FJogo;
+  Pacote := FTitulo.IdPacote;   // o ZIP é do título (ex.: aitd2 inclui o Jack) ou do jogo todo
+
+  // jogo já instalado com versão nova no JSON = atualização (apaga as pastas antes)
+  Atualizando := FTitulo.Instalado(PastaJogos, EscolhaAtual) and PacoteDesatualizado(Pacote);
+  SetLength(Apagar, 0);
+
+  // os motores dos títulos do pacote dizem onde cada parte é instalada
+  ListaPrinc := TStringList.Create;
+  ListaExtras := TStringList.Create;
+  try
+    ColetarPastas(Jogo, Pacote, ListaPrinc, ListaExtras, False);
+    SetLength(Principais, ListaPrinc.Count);
+    for i := 0 to ListaPrinc.Count - 1 do
+      Principais[i] := ListaPrinc[i];
+    SetLength(Extras, ListaExtras.Count);
+    for i := 0 to ListaExtras.Count - 1 do
+      Extras[i] := ListaExtras[i];
+    if Atualizando then
+      Apagar := PastasParaApagar(Pacote, ListaPrinc, ListaExtras);
+  finally
+    ListaPrinc.Free;
+    ListaExtras.Free;
+  end;
+
+  if Length(Principais) = 0 then
   begin
     Application.MessageBox('Não foi possível identificar a pasta de instalação deste jogo.',
       PChar(Application.Title), MB_ICONWARNING or MB_OK);
     Exit;
   end;
 
+  if Atualizando then
+    if Application.MessageBox('Atualizar vai APAGAR a pasta completa deste jogo (inclusive ISOs e ' +
+         'jogos salvos que estejam dentro dela) e instalar a versão nova. Deseja continuar?',
+         PChar(Application.Title), MB_ICONQUESTION or MB_YESNO or MB_DEFBUTTON2) <> IDYES then
+      Exit;
+
   FInstalando := True;
   DefinirOcupado(True);
   btnJogar.Progresso := 0;
   btnJogar.Caption := 'BAIXANDO... 0%';
 
-  FInstalador := TInstalador.Create(Titulo.Id, PastaJogos,
-    ExtractFilePath(ParamStr(0)) + 'TEMP\', Principal, Extras,
+  FInstalador := TInstalador.Create(Pacote, PastaJogos,
+    ExtractFilePath(ParamStr(0)) + 'TEMP\', Principais, Extras, Apagar,
     procedure(Fase: TFaseInstalacao; Pct: Integer)
     begin
       if not GEncerrando then
@@ -1266,7 +1423,9 @@ begin
   if (not Sucesso) and (Msg <> '') then
     Application.MessageBox(PChar(Msg), PChar(Application.Title), MB_ICONERROR or MB_OK)
   else if Sucesso and (btnJogar.Tipo = tbInstalar) then
-    Application.MessageBox('Erro no arquivo do jogo baixado.',
+    Application.MessageBox('A instalação terminou, mas o jogo não foi encontrado na pasta esperada. ' +
+      'Confira o conteúdo do ZIP: cada título numa pasta com o nome final da pasta dele ' +
+      '(ex.: INDARK2) e, nos jogos com ISO, a pasta da imagem (ex.: ALONE1).',
       PChar(Application.Title), MB_ICONWARNING or MB_OK);
 end;
 

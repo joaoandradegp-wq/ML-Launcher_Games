@@ -118,6 +118,7 @@ begin
   J.Dica := 'Dê dois cliques em Alone in the Dark 2 para alternar entre este e Jack in the Dark.';
   //------------------------------------------------------------
   T := J.NovoTitulo('aitd1', 'ALONE IN THE DARK');
+  T.Pacote := 'aitd1';   {PACOTE ZIP - ALONE 1}
   T.Capa := 'aitd_1';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd1_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
@@ -132,6 +133,7 @@ begin
              'c:', 'cls', 'INDARK.exe', 'Exit.']);
   //------------------------------------------------------------
   T := J.NovoTitulo('aitd2', 'ALONE IN THE DARK 2');
+  T.Pacote := 'aitd2';   {PACOTE ZIP - ALONE 2 (junto com o Jack in the Dark)}
   T.Capa := 'aitd_2';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd2_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
@@ -146,6 +148,7 @@ begin
              'c:', 'cls', 'AITD2.exe', 'Exit.']);
   //------------------------------------------------------------
   Jack := J.NovoTitulo('jack', 'JACK IN THE DARK');
+  Jack.Pacote := 'aitd2';   {PACOTE ZIP - mesmo ZIP do Alone 2}
   Jack.Capa := 'aitd_jack';
   Jack.Oculto := True;
   Jack.Motor := TMotorDosBox.Create(CONF_PADRAO, 'aitd2b_dosbox.conf')
@@ -162,6 +165,7 @@ begin
   Jack.Alternativo := J.Titulos[1];
   //------------------------------------------------------------
   T := J.NovoTitulo('aitd3', 'ALONE IN THE DARK 3');
+  T.Pacote := 'aitd3';   {PACOTE ZIP - ALONE 3 (os 2 idiomas e as 2 ISOs)}
   T.Capa := 'aitd_3';
   T.OpcaoRotulo := 'Áudio:';
   T.Opcoes := [TEscolha.Criar('Português (Brasil)', 'INSTALL\INFOGRAM\INDARK3|ISO\ALONE3\AITD3.cue'),

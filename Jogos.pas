@@ -64,6 +64,7 @@ type
     EsperaDepois: Integer;        // ms até o botão voltar a ficar habilitado
     Oculto: Boolean;              // True = não vira card; só aparece como alternativo de outro título
     Alternativo: TTitulo;         // título que entra no lugar ao dar duplo clique
+    Pacote: string;               // id do ZIP de instalação deste título; vazio = o ZIP é do jogo (Jogo.Id)
     OpcaoRotulo: string;          // texto ao lado do combo de opções (ex.: 'Idioma do áudio:')
     Opcoes: TArray<TEscolha>;     // opções fixas
     CarregarOpcoes: TFunc<string, TArray<TEscolha>>; // opções dinâmicas (recebe PastaJogos)
@@ -72,6 +73,7 @@ type
     constructor Create(AJogo: TJogo; const AId, ALegenda: string);
     destructor Destroy; override;
     function ArquivoVoz(const APastaJogos: string): string;
+    function IdPacote: string;   // id do ZIP/versão: Pacote, ou o id do jogo se não houver
     function ObterOpcoes(const APastaJogos: string): TArray<TEscolha>;
     function TemOpcoes: Boolean;
     {JOGO INSTALADO - 02/19}
@@ -170,6 +172,16 @@ destructor TTitulo.Destroy;
 begin
   FMotor.Free;
   inherited;
+end;
+
+function TTitulo.IdPacote: string;
+begin
+  if Pacote <> '' then
+    Result := Pacote
+  else if Jogo <> nil then
+    Result := Jogo.Id
+  else
+    Result := Id;
 end;
 
 function TTitulo.ArquivoVoz(const APastaJogos: string): string;

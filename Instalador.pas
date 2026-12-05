@@ -1,13 +1,17 @@
 ﻿unit Instalador;
 
-{ Instalação de jogos pelo botão INSTALAR.
-  1) consulta o JSON de instalação no GitHub (id do jogo -> url do ZIP);
-  2) baixa o ZIP para a pasta TEMP (ao lado do .exe), informando o progresso;
-  3) descompacta informando o progresso, no destino que o motor do jogo indica:
-     arquivos soltos do ZIP -> pasta principal do jogo (ex.: DOS\PAN);
-     subpasta do ZIP com o nome de uma pasta extra (ex.: ALONE1) -> essa pasta (ISO\ALONE1);
-     as pastas são criadas se não existirem;
-  4) apaga o ZIP.
+{ Instalação e atualização de jogos pelo botão INSTALAR / ATUALIZAR.
+  Cada ZIP é de um JOGO (uma linha da lista), com todos os títulos dele juntos.
+  1) consulta o JSON de instalação no GitHub (id do jogo -> versão, link oficial e link backup);
+  2) baixa o ZIP para a pasta TEMP (ao lado do .exe); se o link oficial falhar, usa o backup;
+     (atualização: só depois de baixar e conferir o ZIP é que as pastas antigas do jogo são
+     apagadas por inteiro, ISOs incluídos; assim uma falha no download não deixa o jogo sem arquivos)
+  3) descompacta informando o progresso. Destino de cada item do ZIP:
+       - uma pasta do ZIP cujo nome é o final de uma pasta do jogo (INDARK2, ALONE1...) vai
+         para essa pasta (INSTALL\INFOGRAM\INDARK2, ISO\ALONE1...);
+       - jogo com uma só pasta principal: o que não casar com nada vai para ela (ex.: DOS\PAN);
+       - as pastas são criadas se não existirem;
+  4) grava a versão instalada (BIN\versoes.ini) e apaga o ZIP.
   Tudo roda em uma thread própria; os avisos chegam à tela pelo TThread.Queue. }
 
 interface
@@ -25,14 +29,25 @@ type
   TProgressoInstalacao = reference to procedure(Fase: TFaseInstalacao; Percentual: Integer);
   TTerminoInstalacao = reference to procedure(Sucesso: Boolean; const Mensagem: string);
 
+  // um item do JSON de instalação
+  TPacoteInstalacao = record
+    Id: string;       // id do jogo (o mesmo do Catalogo.pas)
+    Versao: string;   // versão do ZIP do jogo (ex.: 1.0)
+    Url: string;      // link oficial
+    Backup: string;   // link reserva, usado se o oficial falhar
+  end;
+
   TInstalador = class(TThread)
   private
     FIdJogo: string;
     FPastaJogos: string;
     FPastaTemp: string;
-    FPrincipal: string;           // pasta principal do jogo, relativa à PastaJogos
+    FPrincipais: TArray<string>;  // pastas principais dos títulos, relativas à PastaJogos
     FExtras: TArray<string>;      // pastas extras (ISO etc.), relativas à PastaJogos
+    FApagar: TArray<string>;      // pastas a apagar antes de instalar (só na atualização)
     FUrl: string;
+    FBackup: string;
+    FVersao: string;
     FZip: string;
     FCancelado: Boolean;
     FFaseAnt: TFaseInstalacao;
@@ -42,27 +57,174 @@ type
     procedure Avisar(Fase: TFaseInstalacao; Pct: Integer);
     procedure Terminar(Sucesso: Boolean; const Msg: string);
     procedure BuscarPacote;
+    procedure BaixarDe(const Url: string);
     procedure Baixar;
     function DestinoDe(const Base, Nome: string): string;
+    procedure ValidarZip;
+    procedure ApagarPastas;
     procedure Descompactar;
     procedure ReceberDados(const Sender: TObject; AContentLength, AReadCount: Int64;
       var AAbort: Boolean);
   protected
     procedure Execute; override;
   public
-    constructor Create(const IdJogo, PastaJogos, PastaTemp, PastaPrincipal: string;
-      const PastasExtras: TArray<string>;
+    constructor Create(const IdJogo, PastaJogos, PastaTemp: string;
+      const Principais, Extras, Apagar: TArray<string>;
       NoProgresso: TProgressoInstalacao; NoTermino: TTerminoInstalacao);
     procedure Cancelar;
   end;
 
+// Baixa o JSON de instalação (chamar fora da thread da tela). False se não conseguiu.
+function BaixarListaPacotes(out Lista: TArray<TPacoteInstalacao>): Boolean;
+// Versão do jogo gravada na instalação ('' = sem registro, ex.: instalado à mão).
+function VersaoInstalada(const PastaJogos, IdJogo: string): string;
+procedure GravarVersaoInstalada(const PastaJogos, IdJogo, Versao: string);
+// <0 se A < B, 0 se iguais, >0 se A > B (compara 1.0, 1.2.10 etc. número a número).
+function CompararVersao(const A, B: string): Integer;
+
 implementation
 
 uses
-  System.JSON, System.Zip, System.Net.HttpClient, System.Net.URLClient;
+  System.IOUtils, System.JSON, System.Zip, System.IniFiles, System.Net.HttpClient, System.Net.URLClient;
 
-constructor TInstalador.Create(const IdJogo, PastaJogos, PastaTemp, PastaPrincipal: string;
-  const PastasExtras: TArray<string>;
+{ ---- versões ---- }
+
+function CompararVersao(const A, B: string): Integer;
+var
+  PA, PB: TArray<string>;
+  I, N, VA, VB: Integer;
+begin
+  PA := Trim(A).Split(['.']);
+  PB := Trim(B).Split(['.']);
+  N := Length(PA);
+  if Length(PB) > N then
+    N := Length(PB);
+  for I := 0 to N - 1 do
+  begin
+    if I < Length(PA) then VA := StrToIntDef(Trim(PA[I]), 0) else VA := 0;
+    if I < Length(PB) then VB := StrToIntDef(Trim(PB[I]), 0) else VB := 0;
+    if VA < VB then Exit(-1);
+    if VA > VB then Exit(1);
+  end;
+  Result := 0;
+end;
+
+function ArquivoVersoes(const PastaJogos: string): string;
+begin
+  Result := IncludeTrailingPathDelimiter(PastaJogos) + 'BIN\versoes.ini';
+end;
+
+function VersaoInstalada(const PastaJogos, IdJogo: string): string;
+var
+  Ini: TIniFile;
+begin
+  Result := '';
+  try
+    if not FileExists(ArquivoVersoes(PastaJogos)) then
+      Exit;
+    Ini := TIniFile.Create(ArquivoVersoes(PastaJogos));
+    try
+      Result := Trim(Ini.ReadString('Versoes', IdJogo, ''));
+    finally
+      Ini.Free;
+    end;
+  except
+    Result := '';
+  end;
+end;
+
+procedure GravarVersaoInstalada(const PastaJogos, IdJogo, Versao: string);
+var
+  Ini: TIniFile;
+begin
+  try
+    ForceDirectories(ExtractFilePath(ArquivoVersoes(PastaJogos)));
+    Ini := TIniFile.Create(ArquivoVersoes(PastaJogos));
+    try
+      Ini.WriteString('Versoes', IdJogo, Versao);
+    finally
+      Ini.Free;
+    end;
+  except
+    // sem permissão de gravação: o jogo foi instalado, só não fica registrada a versão
+  end;
+end;
+
+// ---- JSON de instalação ----
+// {"jogos": [ {"id": "aitd", "versao": "1.0", "url": "...", "backup": "..."} ]}
+
+function BaixarListaPacotes(out Lista: TArray<TPacoteInstalacao>): Boolean;
+var
+  Http: THTTPClient;
+  Resp: IHTTPResponse;
+  Url, Txt: string;
+  Raiz: TJSONValue;
+  Arr: TJSONArray;
+  O: TJSONObject;
+  P: TPacoteInstalacao;
+  I: Integer;
+begin
+  Result := False;
+  SetLength(Lista, 0);
+  try
+    Url := URL_INSTALACAO;
+    if Pos('?', Url) > 0 then
+      Url := Url + '&'
+    else
+      Url := Url + '?';
+    Url := Url + 't=' + FormatDateTime('yyyymmddhhnnss', Now);   // anti-cache
+
+    Http := THTTPClient.Create;
+    try
+      Http.ConnectionTimeout := 8000;
+      Http.ResponseTimeout := 10000;
+      Resp := Http.Get(Url);
+      if Resp.StatusCode <> 200 then
+        Exit;
+      Txt := Resp.ContentAsString(TEncoding.UTF8);
+    finally
+      Http.Free;
+    end;
+
+    Raiz := TJSONObject.ParseJSONValue(Txt);
+    if Raiz = nil then
+      Exit;
+    try
+      if (Raiz is TJSONObject) and TJSONObject(Raiz).TryGetValue<TJSONArray>('jogos', Arr) then
+        for I := 0 to Arr.Count - 1 do
+          if Arr.Items[I] is TJSONObject then
+          begin
+            O := TJSONObject(Arr.Items[I]);
+            P := Default(TPacoteInstalacao);
+            O.TryGetValue<string>('id', P.Id);
+            O.TryGetValue<string>('versao', P.Versao);
+            O.TryGetValue<string>('url', P.Url);
+            O.TryGetValue<string>('backup', P.Backup);
+            P.Id := Trim(P.Id);
+            P.Versao := Trim(P.Versao);
+            P.Url := Trim(P.Url);
+            P.Backup := Trim(P.Backup);
+            if P.Versao = '' then
+              P.Versao := '1.0';
+            if P.Id <> '' then
+            begin
+              SetLength(Lista, Length(Lista) + 1);
+              Lista[High(Lista)] := P;
+            end;
+          end;
+    finally
+      Raiz.Free;
+    end;
+    Result := True;
+  except
+    Result := False;
+  end;
+end;
+
+{ ---- TInstalador ---- }
+
+constructor TInstalador.Create(const IdJogo, PastaJogos, PastaTemp: string;
+  const Principais, Extras, Apagar: TArray<string>;
   NoProgresso: TProgressoInstalacao; NoTermino: TTerminoInstalacao);
 begin
   inherited Create(True);
@@ -70,8 +232,9 @@ begin
   FIdJogo := IdJogo;
   FPastaJogos := PastaJogos;
   FPastaTemp := IncludeTrailingPathDelimiter(PastaTemp);
-  FPrincipal := ExcludeTrailingPathDelimiter(PastaPrincipal);
-  FExtras := PastasExtras;
+  FPrincipais := Principais;
+  FExtras := Extras;
+  FApagar := Apagar;
   FZip := FPastaTemp + IdJogo + '.zip';
   FNoProgresso := NoProgresso;
   FNoTermino := NoTermino;
@@ -115,59 +278,27 @@ begin
       end);
 end;
 
-// Procura o jogo no JSON de instalação:
-// {"jogos": [ {"id": "aitd2", "url": "https://.../aitd2.zip"} ]}
 procedure TInstalador.BuscarPacote;
 var
-  Http: THTTPClient;
-  Resp: IHTTPResponse;
-  Url, Txt, Id: string;
-  Raiz: TJSONValue;
-  Arr: TJSONArray;
-  O: TJSONObject;
-  I: Integer;
+  Lista: TArray<TPacoteInstalacao>;
+  P: TPacoteInstalacao;
 begin
-  Url := URL_INSTALACAO;
-  if Pos('?', Url) > 0 then
-    Url := Url + '&'
-  else
-    Url := Url + '?';
-  Url := Url + 't=' + FormatDateTime('yyyymmddhhnnss', Now);   // anti-cache
-
-  Http := THTTPClient.Create;
-  try
-    Http.ConnectionTimeout := 8000;
-    Http.ResponseTimeout := 10000;
-    Resp := Http.Get(Url);
-    if Resp.StatusCode <> 200 then
-      raise Exception.Create('Não foi possível consultar a lista de instalação.');
-    Txt := Resp.ContentAsString(TEncoding.UTF8);
-  finally
-    Http.Free;
-  end;
+  if not BaixarListaPacotes(Lista) then
+    raise Exception.Create('Não foi possível consultar a lista de instalação.');
 
   FUrl := '';
-  Raiz := TJSONObject.ParseJSONValue(Txt);
-  if Raiz = nil then
-    raise Exception.Create('A lista de instalação está inválida.');
-  try
-    if (Raiz is TJSONObject) and TJSONObject(Raiz).TryGetValue<TJSONArray>('jogos', Arr) then
-      for I := 0 to Arr.Count - 1 do
-        if Arr.Items[I] is TJSONObject then
-        begin
-          O := TJSONObject(Arr.Items[I]);
-          if O.TryGetValue<string>('id', Id) and SameText(Trim(Id), FIdJogo) then
-          begin
-            O.TryGetValue<string>('url', FUrl);
-            Break;
-          end;
-        end;
-  finally
-    Raiz.Free;
-  end;
+  FBackup := '';
+  FVersao := '1.0';
+  for P in Lista do
+    if SameText(P.Id, FIdJogo) then
+    begin
+      FUrl := P.Url;
+      FBackup := P.Backup;
+      FVersao := P.Versao;
+      Break;
+    end;
 
-  FUrl := Trim(FUrl);
-  if FUrl = '' then
+  if (FUrl = '') and (FBackup = '') then
     raise Exception.Create('Este jogo ainda não está disponível para instalação.');
 end;
 
@@ -179,7 +310,7 @@ begin
     Avisar(fiBaixando, Integer(AReadCount * 100 div AContentLength));
 end;
 
-procedure TInstalador.Baixar;
+procedure TInstalador.BaixarDe(const Url: string);
 var
   Http: THTTPClient;
   Resp: IHTTPResponse;
@@ -196,7 +327,7 @@ begin
       Http.ConnectionTimeout := 15000;
       Http.ResponseTimeout := 30000;
       Http.OnReceiveData := ReceberDados;
-      Resp := Http.Get(FUrl, Fs);
+      Resp := Http.Get(Url, Fs);
       if FCancelado then
         Exit;
       if (Resp.StatusCode < 200) or (Resp.StatusCode >= 300) then
@@ -210,24 +341,144 @@ begin
   Avisar(fiBaixando, 100);
 end;
 
-{ Para onde vai um item do ZIP: se a 1ª pasta do caminho tem o mesmo nome de uma pasta extra
-  (ex.: ALONE1 -> ISO\ALONE1) o item vai para essa pasta; o resto vai para a pasta principal. }
+// tenta o link oficial; se falhar (não existe, sem rede...), tenta o backup
+procedure TInstalador.Baixar;
+begin
+  if FUrl = '' then
+  begin
+    BaixarDe(FBackup);
+    Exit;
+  end;
+
+  try
+    BaixarDe(FUrl);
+  except
+    on E: Exception do
+    begin
+      if FCancelado or (FBackup = '') then
+        raise;
+      Avisar(fiBaixando, 0);
+      try
+        BaixarDe(FBackup);
+      except
+        on E2: Exception do
+          if FCancelado then
+            raise
+          else
+            raise Exception.Create('Não foi possível baixar o jogo: o link oficial e o backup ' +
+              'estão indisponíveis.');
+      end;
+    end;
+  end;
+end;
+
+{ Para onde vai um item do ZIP.
+  Compara as primeiras pastas do caminho do item com o FINAL de cada pasta do jogo
+  (INDARK2 -> INSTALL\INFOGRAM\INDARK2; ALONE1 -> ISO\ALONE1; INFOGRAM\INDARK3 -> ...).
+  Vale a combinação mais longa; empate entre pasta principal e pasta de ISO vale o ISO.
+  Sem combinação: se o jogo tem uma só pasta principal, o item vai para ela. }
 function TInstalador.DestinoDe(const Base, Nome: string): string;
 var
-  Rel, Topo, Resto, Extra: string;
-  P: Integer;
+  Segs: TArray<string>;
+  Rel, Melhor, Dest: string;
+  MelhorK: Integer;
+  MelhorExtra, Ambiguo: Boolean;
+
+  procedure Testar(const D: string; IsExtra: Boolean);
+  var
+    DS: TArray<string>;
+    K, MaxK, J: Integer;
+    Ok: Boolean;
+  begin
+    DS := D.Split(['\']);
+    MaxK := Length(DS);
+    if Length(Segs) - 1 < MaxK then
+      MaxK := Length(Segs) - 1;
+    for K := MaxK downto 1 do
+    begin
+      Ok := True;
+      for J := 0 to K - 1 do
+        if not SameText(Segs[J], DS[Length(DS) - K + J]) then
+        begin
+          Ok := False;
+          Break;
+        end;
+      if Ok then
+      begin
+        if (K > MelhorK) or ((K = MelhorK) and IsExtra and not MelhorExtra) then
+        begin
+          MelhorK := K;
+          Melhor := D;
+          MelhorExtra := IsExtra;
+          Ambiguo := False;
+        end
+        else if (K = MelhorK) and (IsExtra = MelhorExtra) and not SameText(D, Melhor) then
+          Ambiguo := True;
+        Break;
+      end;
+    end;
+  end;
+
 begin
   Rel := StringReplace(Nome, '/', '\', [rfReplaceAll]);
-  P := Pos('\', Rel);
-  if P > 1 then
+  Segs := Rel.Split(['\']);
+  MelhorK := 0;
+  Melhor := '';
+  MelhorExtra := False;
+  Ambiguo := False;
+
+  for Dest in FPrincipais do
+    Testar(Dest, False);
+  for Dest in FExtras do
+    Testar(Dest, True);
+
+  if MelhorK > 0 then
   begin
-    Topo := Copy(Rel, 1, P - 1);
-    Resto := Copy(Rel, P + 1, MaxInt);
-    for Extra in FExtras do
-      if SameText(ExtractFileName(Extra), Topo) then
-        Exit(Base + Extra + '\' + Resto);
+    if Ambiguo then
+      raise Exception.CreateFmt('A pasta "%s" do ZIP serve para mais de uma pasta do jogo. ' +
+        'Inclua também a pasta-pai (ex.: INFOGRAM\%s).', [Segs[0], Segs[0]]);
+    Exit(Base + Melhor + '\' + string.Join('\', Copy(Segs, MelhorK, Length(Segs))));
   end;
-  Result := Base + FPrincipal + '\' + Rel;
+
+  if Length(FPrincipais) = 1 then
+    Exit(Base + FPrincipais[0] + '\' + Rel);
+
+  raise Exception.CreateFmt('Não sei onde instalar "%s". Coloque os arquivos de cada título ' +
+    'dentro de uma pasta com o nome final da pasta dele (ex.: INDARK2).', [Nome]);
+end;
+
+procedure TInstalador.ValidarZip;
+begin
+  if not TZipFile.IsValid(FZip) then
+    raise Exception.Create('O arquivo baixado está corrompido ou não é um ZIP válido.');
+end;
+
+// Atualização: apaga as pastas do jogo por inteiro (ISOs incluídos) antes de instalar de novo.
+procedure TInstalador.ApagarPastas;
+var
+  Base, Rel, Completo: string;
+begin
+  if Length(FApagar) = 0 then
+    Exit;
+  Base := IncludeTrailingPathDelimiter(FPastaJogos);
+  Avisar(fiInstalando, 0);
+  for Rel in FApagar do
+  begin
+    if FCancelado then
+      Exit;
+    // segurança: só pastas de 2 níveis ou mais (nunca INSTALL, ISO, DOS... inteiras)
+    if (Pos('\', Rel) = 0) or Rel.Contains('..') or (Pos(':', Rel) > 0) or Rel.StartsWith('\') then
+      Continue;
+    Completo := Base + Rel;
+    if DirectoryExists(Completo) then
+      try
+        TDirectory.Delete(Completo, True);
+      except
+        on Exception do
+          raise Exception.CreateFmt('Não foi possível apagar a pasta "%s". ' +
+            'Feche o jogo e tente novamente.', [Rel]);
+      end;
+  end;
 end;
 
 procedure TInstalador.Descompactar;
@@ -242,9 +493,6 @@ var
   Saida: TFileStream;
   Buf: TBytes;
 begin
-  if not TZipFile.IsValid(FZip) then
-    raise Exception.Create('O arquivo baixado está corrompido ou não é um ZIP válido.');
-
   // raiz dos jogos; o destino de cada item é calculado por DestinoDe
   Base := IncludeTrailingPathDelimiter(FPastaJogos);
   ForceDirectories(Base);
@@ -316,8 +564,12 @@ begin
       if FCancelado then Exit;
       Baixar;
       if FCancelado then Exit;
+      ValidarZip;
+      ApagarPastas;
+      if FCancelado then Exit;
       Descompactar;
       if FCancelado then Exit;
+      GravarVersaoInstalada(FPastaJogos, FIdJogo, FVersao);
       Terminar(True, '');
     except
       on E: Exception do
