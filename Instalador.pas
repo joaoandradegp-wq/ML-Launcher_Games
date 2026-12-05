@@ -519,7 +519,7 @@ begin
         raise Exception.Create('O pacote contém um caminho inválido.');
 
       Caminho := DestinoDe(Base, Nome);
-      if Nome.EndsWith('/') then
+      if Nome.EndsWith('/') or Nome.EndsWith('\') then
         ForceDirectories(Caminho)                      // pasta (inclusive vazia)
       else
       begin
