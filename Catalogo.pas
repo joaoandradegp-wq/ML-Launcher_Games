@@ -320,17 +320,17 @@ begin
   //------------------------------------------------------------
 
   {INDIANA JONES}
-  J := Cat.Novo('indy', 'Indiana Jones', 'ico_indy');
+  J := Cat.Novo('indiana', 'Indiana Jones', 'ico_indiana');
   FundoLucas(J);
   J.Voz := 'BIN\WAV\indiana_voice.wav';
   //------------------------------------------------------------
-  T := J.NovoTitulo('indy3', 'LAST CRUSADE');
-  T.Capa := 'indy_1';
+  T := J.NovoTitulo('crusade', 'LAST CRUSADE');
+  T.Capa := 'indiana_crusade';
   T.CapaEscala := 1.5;
-  T.Motor := TMotorScummVM.Create('POINT\CRUSADE', 'indy3');
+  T.Motor := TMotorScummVM.Create('POINT\CRUSADE', 'crusade');
   //------------------------------------------------------------
   T := J.NovoTitulo('atlantis', 'FATE OF ATLANTIS');
-  T.Capa := 'indy_2';
+  T.Capa := 'indiana_atlantis';
   T.CapaEscala := 1.5;
   T.Motor := TMotorScummVM.Create('POINT\ATLANTIS', 'atlantis');
   //------------------------------------------------------------
