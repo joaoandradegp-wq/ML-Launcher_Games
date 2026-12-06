@@ -1,1 +1,1 @@
-python3 criar_zips.py --so bball
+python3 criar_zips.py --so meujogo
