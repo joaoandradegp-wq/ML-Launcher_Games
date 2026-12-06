@@ -109,5 +109,5 @@ A ideia é simples: encontrar um jogo, escolher sua versão, instalar quando nec
 ---
 
 <p align="center">
-  <i>🎮 Reviva os clássicos. Escolha seu próximo jogo.</i>
+  🎮 Reviva os clássicos. Escolha seu próximo jogo.
 </p>
