@@ -1,4 +1,5 @@
- <h1 align="center">🎮 ML Launcher</h1>
+
+<h1 align="center">🎮 ML Launcher</h1>
 
 <p align="center">
   O ML Launcher é uma central de jogos clássicos para Windows. Reúne games de diferentes épocas em uma biblioteca visual, com capas, fundos temáticos, introduções sonoras e opções específicas para cada título.
@@ -9,7 +10,6 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-orange">
   <img src="https://img.shields.io/badge/Plataforma-Windows-blue?logo=windows">
-  <img src="https://img.shields.io/badge/Interface-VCL-orange">
   <img src="https://img.shields.io/badge/Jogos-34-purple">
   <img src="https://img.shields.io/badge/Idioma-PT--BR-green">
 </p>
@@ -26,7 +26,7 @@ O ML Launcher foi criado para reunir jogos clássicos em uma experiência organi
 
 <table>
 <tr>
-<td width="50%" valign="top">
+<td width="50%" valign="top" style="padding: 15px;">
 
 #### 🎮 BIBLIOTECA DE JOGOS
 
@@ -37,9 +37,10 @@ O ML Launcher foi criado para reunir jogos clássicos em uma experiência organi
 <li>Alternância entre versões e títulos relacionados</li>
 <li>Opções específicas, como idioma ou partida salva, quando disponíveis</li>
 </ul>
+<br/>
 
 </td>
-<td width="50%" valign="top">
+<td width="50%" valign="top" style="padding: 15px;">
 
 #### 📦 INSTALAÇÃO E ATUALIZAÇÃO
 
@@ -51,12 +52,13 @@ O ML Launcher foi criado para reunir jogos clássicos em uma experiência organi
 <li>Uso de fontes alternativas quando o download principal falha</li>
 <li>Organização e limpeza de arquivos temporários</li>
 </ul>
+<br/>
 
 </td>
 </tr>
 
 <tr>
-<td width="50%" valign="top">
+<td width="50%" valign="top" style="padding: 15px;">
 
 #### 🖼️ EXPERIÊNCIA VISUAL
 
@@ -68,9 +70,10 @@ O ML Launcher foi criado para reunir jogos clássicos em uma experiência organi
 <li>Tela de abertura com indicador de carregamento</li>
 <li>Áudios de apresentação personalizados por jogo</li>
 </ul>
+<br/>
 
 </td>
-<td width="50%" valign="top">
+<td width="50%" valign="top" style="padding: 15px;">
 
 #### 🚀 INICIALIZAÇÃO DOS JOGOS
 
@@ -82,12 +85,13 @@ O ML Launcher foi criado para reunir jogos clássicos em uma experiência organi
 <li>Carregamento de savegames em títulos compatíveis</li>
 <li>Execução dos games sem bloquear a interface</li>
 </ul>
+<br/>
 
 </td>
 </tr>
 
 <tr>
-<td width="50%" valign="top">
+<td width="50%" valign="top" style="padding: 15px;">
 
 #### 📚 EXTRAS E CONTEÚDO
 
@@ -98,9 +102,10 @@ O ML Launcher foi criado para reunir jogos clássicos em uma experiência organi
 <li>Áreas clicáveis que abrem documentos relacionados</li>
 <li>Efeitos sonoros associados aos cartões</li>
 </ul>
+<br/>
 
 </td>
-<td width="50%" valign="top">
+<td width="50%" valign="top" style="padding: 15px;">
 
 #### 🔐 ACESSO E ORGANIZAÇÃO
 
@@ -112,6 +117,7 @@ O ML Launcher foi criado para reunir jogos clássicos em uma experiência organi
 <li>Indicação do estado da conexão com o diretório de rede</li>
 <li>Encerramento de alguns jogos por duplo pressionamento de ESC</li>
 </ul>
+<br/>
 
 </td>
 </tr>
@@ -125,7 +131,7 @@ O catálogo reúne jogos clássicos de diferentes gêneros, incluindo aventuras 
 
 <table>
 <tr>
-<td width="50%" valign="top">
+<td width="50%" valign="top" style="padding: 15px;">
 
 <ul>
 <li>Ace Ventura: The CD-ROM Game</li>
@@ -146,14 +152,15 @@ O catálogo reúne jogos clássicos de diferentes gêneros, incluindo aventuras 
 <li>Gabriel Knight: Sins of the Fathers</li>
 <li>Hell Cab</li>
 </ul>
+<br/>
 
 </td>
-<td width="50%" valign="top">
+<td width="50%" valign="top" style="padding: 15px;">
 
 <ul>
 <li>Home Alone</li>
-<li>Indiana Jones and the Last Crusade</li>
 <li>Indiana Jones and the Fate of Atlantis</li>
+<li>Indiana Jones and the Last Crusade</li>
 <li>Indianapolis 500</li>
 <li>Jack in the Dark</li>
 <li>Lakers vs. Celtics</li>
@@ -176,6 +183,7 @@ O catálogo reúne jogos clássicos de diferentes gêneros, incluindo aventuras 
 <li>Twinsen</li>
 <li>Warcraft II</li>
 </ul>
+<br/>
 
 </td>
 </tr>
@@ -187,45 +195,105 @@ O catálogo reúne jogos clássicos de diferentes gêneros, incluindo aventuras 
 
 O ML Launcher seleciona o mecanismo apropriado para cada título, tornando a inicialização simples e consistente.
 
-| Mecanismo | Utilização |
-|---|---|
-| DOSBox | Jogos clássicos de MS-DOS |
-| ScummVM | Aventuras gráficas compatíveis |
-| Execução Windows | Games que iniciam por executável próprio |
-| PIXRUN | Inicialização de Creature Crunch |
+<table>
+<tr>
+<th align="left">Mecanismo</th>
+<th align="left">Utilização</th>
+</tr>
+<tr>
+<td>DOSBox</td>
+<td>Jogos clássicos de MS-DOS</td>
+</tr>
+<tr>
+<td>ScummVM</td>
+<td>Aventuras gráficas compatíveis</td>
+</tr>
+<tr>
+<td>Execução Windows</td>
+<td>Games que iniciam por executável próprio</td>
+</tr>
+<tr>
+<td>PIXRUN</td>
+<td>Inicialização de Creature Crunch</td>
+</tr>
+</table>
 
 ---
 
 ## 📁 Organização dos arquivos
 
-| Arquivo | Responsabilidade |
-|---|---|
-| `Principal.pas` | Tela principal, biblioteca, pesquisa, seleção, instalação e inicialização dos games. |
-| `Jogos.pas` | Estrutura de jogos, títulos, opções e conteúdo adicional. |
-| `Catalogo.pas` | Cadastro dos jogos, suas versões e configurações específicas. |
-| `Motores.pas` | Regras para iniciar os jogos com os mecanismos compatíveis. |
-| `Funcoes.pas` | Recursos auxiliares utilizados pelo launcher. |
-| `Imagens.pas` | Carregamento e organização de capas, imagens e ícones. |
-| `Cartoes.pas` | Exibição dos cartões de referência e áreas clicáveis. |
-| `Instalador.pas` | Download, instalação, atualização e acompanhamento de progresso dos pacotes. |
-| `Acesso.pas` | Validação e manutenção das informações de acesso. |
-| `Login.pas` | Interface de login. |
-| `RegistroWin.pas` | Recursos relacionados ao registro no Windows. |
-| `Splash.pas` | Tela de abertura e progresso de carregamento. |
-| `Sobre.pas` | Tela de informações sobre o aplicativo. |
+<table>
+<tr>
+<th align="left">Arquivo</th>
+<th align="left">Responsabilidade</th>
+</tr>
+<tr>
+<td><code>Principal.pas</code></td>
+<td>Tela principal, biblioteca, pesquisa, seleção, instalação e inicialização dos games.</td>
+</tr>
+<tr>
+<td><code>Jogos.pas</code></td>
+<td>Estrutura de jogos, títulos, opções e conteúdo adicional.</td>
+</tr>
+<tr>
+<td><code>Catalogo.pas</code></td>
+<td>Cadastro dos jogos, suas versões e configurações específicas.</td>
+</tr>
+<tr>
+<td><code>Motores.pas</code></td>
+<td>Regras para iniciar os jogos com os mecanismos compatíveis.</td>
+</tr>
+<tr>
+<td><code>Funcoes.pas</code></td>
+<td>Recursos auxiliares utilizados pelo launcher.</td>
+</tr>
+<tr>
+<td><code>Imagens.pas</code></td>
+<td>Carregamento e organização de capas, imagens e ícones.</td>
+</tr>
+<tr>
+<td><code>Cartoes.pas</code></td>
+<td>Exibição dos cartões de referência e áreas clicáveis.</td>
+</tr>
+<tr>
+<td><code>Instalador.pas</code></td>
+<td>Download, instalação, atualização e acompanhamento de progresso dos pacotes.</td>
+</tr>
+<tr>
+<td><code>Acesso.pas</code></td>
+<td>Validação e manutenção das informações de acesso.</td>
+</tr>
+<tr>
+<td><code>Login.pas</code></td>
+<td>Interface de login.</td>
+</tr>
+<tr>
+<td><code>RegistroWin.pas</code></td>
+<td>Recursos relacionados ao registro no Windows.</td>
+</tr>
+<tr>
+<td><code>Splash.pas</code></td>
+<td>Tela de abertura e progresso de carregamento.</td>
+</tr>
+<tr>
+<td><code>Sobre.pas</code></td>
+<td>Tela de informações sobre o aplicativo.</td>
+</tr>
+</table>
 
 ---
 
 ## 🛠️ Tecnologias
 
 <ul>
-<li>Delphi / Object Pascal</li>
-<li>VCL (Visual Component Library)</li>
 <li>DOSBox</li>
 <li>ScummVM</li>
 <li>PIXRUN</li>
 <li>Windows API</li>
-<li>Componentes de interface e gerenciamento de imagens</li>
+<li>Gerenciamento de processos</li>
+<li>Download e extração de arquivos</li>
+<li>Recursos de áudio e imagens</li>
+<li>Integração com diretórios de rede</li>
 </ul>
 
 ---
@@ -234,6 +302,6 @@ O ML Launcher seleciona o mecanismo apropriado para cada título, tornando a ini
   <strong>ML Launcher</strong>
   <br/>
   <i>Bringing classic games back to life.</i>
-  <br/>
+  <br/><br/>
   🎮 Classic games. One place. One launcher.
 </p>
