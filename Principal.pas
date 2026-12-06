@@ -474,7 +474,8 @@ begin
   if FInstalando then
     Exit;
   TemMotor := (FTitulo <> nil) and (FTitulo.Motor <> nil);
-  Instalado := TemMotor and FTitulo.Instalado(PastaJogos, EscolhaAtual);
+  Instalado := TemMotor and (not FTitulo.TemOpcoes or cbOpcao.Visible) and
+    FTitulo.Instalado(PastaJogos, EscolhaAtual);
   Liberado := JogoLiberado(FJogo);
   Atualizar := Instalado and PacoteDesatualizado(FTitulo.IdPacote);   // há versão nova do ZIP
 
@@ -977,6 +978,7 @@ end;
 procedure TfrmPrincipal.CarregarOpcoesDoTitulo(const ValorAnterior: string);
 var
   i, Sel: Integer;
+  Instalado: Boolean;
 begin
   cbOpcao.Items.Clear;
   FEscolhas := nil;
@@ -994,6 +996,20 @@ begin
     if cbOpcao.Items.Count > 0 then
       cbOpcao.ItemIndex := Sel;
     lblOpcao.Caption := FTitulo.OpcaoRotulo;
+
+    // jogo não instalado (nenhuma das opções tem arquivos): não mostra o combo
+    Instalado := False;
+    for i := 0 to High(FEscolhas) do
+      if FTitulo.Instalado(PastaJogos, FEscolhas[i].Valor) then
+      begin
+        Instalado := True;
+        Break;
+      end;
+    if not Instalado then
+    begin
+      cbOpcao.Items.Clear;
+      FEscolhas := nil;
+    end;
   end;
 
   cbOpcao.Visible := cbOpcao.Items.Count > 0;
@@ -1025,7 +1041,7 @@ const
   MARGEM = 24;
   GAP = 28;
   {BOTÃO STEAM - 07/11}
-  BTN_W = 142;      // mesma proporção (163x46) do botão JOGAR da Steam
+  BTN_W = 170;      // largo o bastante para 'INSTALANDO... 100%' sem espremer o texto
   BTN_H = 40;
   BASE = 24;
   {BOTÃO STEAM - 08/11}
@@ -1417,6 +1433,8 @@ begin
   FInstalando := False;
   btnJogar.Progresso := -1;
   VerificarInstalados;
+  CarregarOpcoesDoTitulo('');   // agora instalado: o combo pode aparecer
+  Reposicionar;
   DefinirOcupado(False);   // reabilita a tela e refaz o botão (JOGAR ou INSTALAR)
   lvJogos.Invalidate;
 
