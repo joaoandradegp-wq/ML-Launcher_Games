@@ -1,5 +1,4 @@
-
-<h3 align="center">🎮 ML Launcher</h3>
+<h1 align="center">🎮 ML Launcher</h3>
 
 <p align="center">
   Uma coleção de jogos clássicos, reunida em um só lugar.<br/>
@@ -7,9 +6,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Windows-0078D4?logo=windows&logoColor=white">
-  <img src="https://img.shields.io/badge/Idioma-PT--BR-green">
-  <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-orange">
+  <img src="https://img.shields.io/badge/Status-Em%20desenvolvimento-green">  
+  <img src="https://img.shields.io/badge/Plataforma-Windows-blue?logo=windows">
+  <img src="https://img.shields.io/badge/Powered-DOSBox | ScummVM-orange">  
+  <img src="https://img.shields.io/badge/Idioma-PT--BR-purple">
+
 </p>
 
 ---
@@ -143,19 +144,6 @@ Uma biblioteca que mistura aventuras gráficas, clássicos de MS-DOS, jogos de e
 
 ---
 
-<h3>⚙️ Execução dos jogos</h3>
-
-O launcher identifica o mecanismo configurado para cada título e realiza sua inicialização.
-
-| Mecanismo | Aplicação |
-|---|---|
-| DOSBox | Jogos clássicos de MS-DOS |
-| ScummVM | Aventuras gráficas compatíveis |
-| Windows | Jogos com executável próprio |
-| PIXRUN | Creature Crunch |
-
----
-
 <h3>🗂️ Organização do projeto</h3>
 
 | Módulo | Descrição |
@@ -171,6 +159,19 @@ O launcher identifica o mecanismo configurado para cada título e realiza sua in
 | Funcoes | Rotinas auxiliares |
 | Splash / Sobre | Telas do aplicativo |
 | RegistroWin | Recursos de integração com Windows |
+
+---
+
+<h3>🛠️ Tecnologias</h3>
+
+- Delphi / Object Pascal
+- VCL (Visual Component Library)
+- Windows API
+- JSON (Catálogo e gerenciamento de versões)
+- Autenticação de usuário e senha
+- Conexões de rede e compartilhamentos Windows
+- HTTP / HTTPS (Download de pacotes)
+- ZIP (Extração e instalação de jogos)
 
 ---
 
