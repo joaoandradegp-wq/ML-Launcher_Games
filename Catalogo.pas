@@ -403,6 +403,35 @@ begin
     .Linhas(['win c:\runexit\runexit C:\HELLCAB\HELLCAB.EXE', 'Exit.']);
   //------------------------------------------------------------
 
+  {LENNY´S MUSIC TOONS}
+  J := Cat.Novo('lenny', 'Lenny´s Music Toons', 'ico_lenny');
+  J.Fundo := 'lenny_bg';
+  J.ModoFundo := miEsticar;
+  J.CorFundo := clBlack;
+  J.Voz := 'INSTALL\WIN\LENNY\LENNY\TEST.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('lenny', 'JOGAR');
+  T.FecharComEsc := 'DOSBox.exe';
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'lenny_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','original')
+    .Ajuste('output'        ,'ddraw')
+    .Ajuste('memsize'       ,'32')
+    .Ajuste('aspect'        ,'false')
+    .Ajuste('scaler'        ,'normal2x')
+    .Ajuste('core'          ,'auto')
+    .Ajuste('cputype'       ,'auto')
+    .Ajuste('cycles'        ,'max')
+    .Ajuste('cycleup'       ,'1000')
+    .Ajuste('cycledown'     ,'1000')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}INSTALL\WIN\LENNY" -freesize 5000',
+             'imgmount d "{APP}ISO\LENNY\LENNY_V1.CUE" -t iso',
+             'c:'])
+    .Linhas(LINHAS_WIN95)
+    .Linhas(['win c:\runexit\runexit C:\LENNY\LENNY.EXE', 'Exit.']);
+  //------------------------------------------------------------
+
   {TWINSEN'S ODYSSEY}
   J := Cat.Novo('ody', 'Twinsen''s Odyssey', 'ico_ody');
   J.Fundo := 'ody_bg';

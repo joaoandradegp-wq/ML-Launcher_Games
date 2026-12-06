@@ -6,8 +6,8 @@ object frmPrincipal: TfrmPrincipal
   Margins.Right = 9
   Margins.Bottom = 9
   Caption = 'ML Launcher'
-  ClientHeight = 1620
-  ClientWidth = 2910
+  ClientHeight = 1519
+  ClientWidth = 2544
   Color = clBtnFace
   Constraints.MinHeight = 1680
   Constraints.MinWidth = 2580
@@ -28,7 +28,7 @@ object frmPrincipal: TfrmPrincipal
     Left = 0
     Top = 0
     Width = 855
-    Height = 1563
+    Height = 1462
     Margins.Left = 9
     Margins.Top = 9
     Margins.Right = 9
@@ -36,6 +36,7 @@ object frmPrincipal: TfrmPrincipal
     Align = alLeft
     BevelOuter = bvNone
     TabOrder = 0
+    ExplicitHeight = 1257
     object edtBusca: TEdit
       AlignWithMargins = True
       Left = 9
@@ -55,7 +56,7 @@ object frmPrincipal: TfrmPrincipal
       Left = 0
       Top = 74
       Width = 855
-      Height = 1489
+      Height = 1388
       Margins.Left = 9
       Margins.Top = 9
       Margins.Right = 9
@@ -78,13 +79,15 @@ object frmPrincipal: TfrmPrincipal
       TabOrder = 1
       ViewStyle = vsReport
       OnSelectItem = lvJogosSelectItem
+      ExplicitTop = 87
+      ExplicitHeight = 1170
     end
   end
   object pnlPalco: TPanel
     Left = 855
     Top = 0
-    Width = 2055
-    Height = 1563
+    Width = 1689
+    Height = 1462
     Margins.Left = 9
     Margins.Top = 9
     Margins.Right = 9
@@ -96,11 +99,13 @@ object frmPrincipal: TfrmPrincipal
     ParentDoubleBuffered = False
     TabOrder = 1
     OnResize = pnlPalcoResize
+    ExplicitWidth = 1650
+    ExplicitHeight = 1257
     object pbPalco: TPaintBox
       Left = 0
       Top = 0
-      Width = 2055
-      Height = 1563
+      Width = 1689
+      Height = 1462
       Margins.Left = 9
       Margins.Top = 9
       Margins.Right = 9
@@ -110,6 +115,8 @@ object frmPrincipal: TfrmPrincipal
       OnMouseDown = pbPalcoMouseDown
       OnMouseMove = pbPalcoMouseMove
       OnPaint = pbPalcoPaint
+      ExplicitWidth = 1650
+      ExplicitHeight = 1257
     end
     object lblDica: TLabel
       Left = 72
@@ -206,8 +213,8 @@ object frmPrincipal: TfrmPrincipal
   end
   object StatusBar1: TStatusBar
     Left = 0
-    Top = 1563
-    Width = 2910
+    Top = 1462
+    Width = 2544
     Height = 57
     Margins.Left = 9
     Margins.Top = 9
@@ -220,6 +227,8 @@ object frmPrincipal: TfrmPrincipal
       item
         Width = 150
       end>
+    ExplicitTop = 1257
+    ExplicitWidth = 2505
   end
   object MainMenu1: TMainMenu
     Left = 309
