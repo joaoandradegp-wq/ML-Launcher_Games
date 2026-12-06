@@ -1,0 +1,223 @@
+Relatório de criação dos ZIPs - 05/12/2026 10:37
+Raiz: /home/phobos/Deimos/DOS
+
+== aitd1
+   INSTALL/INFOGRAM/INDARK  ->  (raiz do ZIP)
+   ISO/ALONE1  ->  /ALONE1/
+   51 arquivos, 346.1 MB
+   ZIP: aitd1.zip  (267.7 MB)
+
+== aitd2
+   INSTALL/INFOGRAM/INDARK2  ->  /INDARK2/
+   ISO/ALONE2  ->  /ALONE2/
+   154 arquivos, 529.4 MB
+   ZIP: aitd2.zip  (396.2 MB)
+
+== aitd3
+   INSTALL/INFOGRAM/INDARK3  ->  /INFOGRAM/INDARK3/
+   INSTALL/I-MOTION/INDARK3  ->  /I-MOTION/INDARK3/
+   ISO/ALONE3  ->  /ALONE3/
+   ISO/ALONE3_ENG  ->  /ALONE3_ENG/
+   284 arquivos, 1001.8 MB
+   [save ignorado] INFOGRAM/INDARK3/SAVE02/SAVE0.ITD
+   [save ignorado] INFOGRAM/INDARK3/SAVE02/SAVE1.ITD
+   [save ignorado] INFOGRAM/INDARK3/SAVE02/SAVE2.ITD
+   [save ignorado] INFOGRAM/INDARK3/SAVE02/SAVE3.ITD
+   [save ignorado] INFOGRAM/INDARK3/SAVE02/SAVE4.ITD
+   [save ignorado] INFOGRAM/INDARK3/SAVE02/SAVE5.ITD
+   [save ignorado] INFOGRAM/INDARK3/SAVE03/SAVE0.ITD
+   [save ignorado] INFOGRAM/INDARK3/SAVE03/SAVE1.ITD
+   [save ignorado] INFOGRAM/INDARK3/SAVE03/SAVE2.ITD
+   [save ignorado] INFOGRAM/INDARK3/SAVE03/SAVE3.ITD
+   [save ignorado] I-MOTION/INDARK3/SAVE02/SAVE0.ITD
+   [save ignorado] I-MOTION/INDARK3/SAVE02/SAVE1.ITD
+   [save ignorado] I-MOTION/INDARK3/SAVE02/SAVE2.ITD
+   [save ignorado] I-MOTION/INDARK3/SAVE02/SAVE3.ITD
+   [save ignorado] I-MOTION/INDARK3/SAVE02/SAVE4.ITD
+   [save ignorado] I-MOTION/INDARK3/SAVE02/SAVE5.ITD
+   [save ignorado] I-MOTION/INDARK3/SAVE03/SAVE0.ITD
+   [save ignorado] I-MOTION/INDARK3/SAVE03/SAVE1.ITD
+   [save ignorado] I-MOTION/INDARK3/SAVE03/SAVE2.ITD
+   [save ignorado] I-MOTION/INDARK3/SAVE03/SAVE3.ITD
+   ZIP: aitd3.zip  (800.7 MB)
+
+== atmos
+   INSTALL/WIN/FEAR  ->  /WIN/FEAR/
+   ISO/ATMOSFEAR  ->  /ATMOSFEAR/
+   1660 arquivos, 438.9 MB
+   ZIP: atmos.zip  (347.6 MB)
+
+== hell
+   INSTALL/WIN/HELLCAB  ->  /WIN/HELLCAB/
+   ISO/HELLCAB  ->  /HELLCAB/
+   769 arquivos, 505.4 MB
+   ZIP: hell.zip  (257.0 MB)
+
+== blood
+   INSTALL/BLOOD  ->  (raiz do ZIP)
+   69 arquivos, 359.3 MB
+   ZIP: blood.zip  (278.6 MB)
+
+== crunch
+   ISO/ISO  ->  (raiz do ZIP)
+   2220 arquivos, 506.6 MB
+   ZIP: crunch.zip  (324.5 MB)
+
+== dig
+   POINT/DIG  ->  (raiz do ZIP)
+   76 arquivos, 630.6 MB
+   ZIP: dig.zip  (493.8 MB)
+
+== ft
+   POINT/FT  ->  (raiz do ZIP)
+   203 arquivos, 493.4 MB
+   ZIP: ft.zip  (275.0 MB)
+
+== knight
+   POINT/GK  ->  (raiz do ZIP)
+   469 arquivos, 412.3 MB
+   ZIP: knight.zip  (247.2 MB)
+
+== loom
+   POINT/LOOM  ->  (raiz do ZIP)
+   8 arquivos, 280.8 MB
+   ZIP: loom.zip  (226.6 MB)
+
+== samnmax
+   POINT/SAMNMAX  ->  (raiz do ZIP)
+   7 arquivos, 188.1 MB
+   ZIP: samnmax.zip  (108.3 MB)
+
+== dott
+   POINT/MMD  ->  /MMD/
+   POINT/DOTT/tentacle  ->  /tentacle/
+   51 arquivos, 123.6 MB
+   ZIP: dott.zip  (99.2 MB)
+
+== indy
+   POINT/CRUSADE  ->  /CRUSADE/
+   POINT/ATLANTIS  ->  /ATLANTIS/
+   106 arquivos, 157.5 MB
+   ZIP: indy.zip  (77.5 MB)
+
+== monkey
+   POINT/MONKEY  ->  /MONKEY/
+   POINT/MONKEY2  ->  /MONKEY2/
+   46 arquivos, 1.23 GB
+   ZIP: monkey.zip  (1.21 GB)
+
+== gate
+   INSTALL/INFOGRAM/TIMEGATE  ->  (raiz do ZIP)
+   ISO/TIMEGATE  ->  /TIMEGATE/
+   904 arquivos, 233.1 MB
+   ZIP: gate.zip  (204.6 MB)
+
+== ody
+   INSTALL/TWINSEN  ->  (raiz do ZIP)
+   ISO/TWINSEN  ->  /TWINSEN/
+   102 arquivos, 737.1 MB
+   ZIP: ody.zip  (662.4 MB)
+
+== time
+   INSTALL/TIME  ->  (raiz do ZIP)
+   ISO/COMMANDO  ->  /COMMANDO/
+   43 arquivos, 589.1 MB
+   ZIP: time.zip  (509.7 MB)
+
+== constructor
+   INSTALL/ACCLAIM/CN  ->  /ACCLAIM/CN/
+   ISO/CONSTRUCTOR  ->  /CONSTRUCTOR/
+   27 arquivos, 863.2 MB
+   ZIP: constructor.zip  (529.5 MB)
+
+== ace
+   INSTALL/WIN/ACE  ->  (raiz do ZIP)
+   ISO/ACE  ->  /ACE/
+   841 arquivos, 625.0 MB
+   ZIP: ace.zip  (450.1 MB)
+
+== arcade
+   INSTALL/WIN/ARCADE  ->  (raiz do ZIP)
+   ISO/ARCADE  ->  /ARCADE/
+   778 arquivos, 344.4 MB
+   ZIP: arcade.zip  (243.0 MB)
+
+== sierra
+   INSTALL/SIERRA/Phantasmagoria  ->  (raiz do ZIP)
+   1113 arquivos, 2.13 GB
+   ZIP: sierra.zip  (2.12 GB)
+   ATENÇÃO: passa de 2 GiB, não cabe em release do GitHub; hospede em outro lugar.
+
+== necro
+   INSTALL/NECRO  ->  (raiz do ZIP)
+   83 arquivos, 186.5 MB
+   ZIP: necro.zip  (166.9 MB)
+
+== war2
+   INSTALL/WAR2  ->  (raiz do ZIP)
+   188 arquivos, 141.0 MB
+   ZIP: war2.zip  (118.4 MB)
+
+== sban
+   DOS/SBAN  ->  (raiz do ZIP)
+   63 arquivos, 314 KB
+   ZIP: sban.zip  (114 KB)
+
+== carmen
+   DOS/CARMEN  ->  (raiz do ZIP)
+   6 arquivos, 662 KB
+   ZIP: carmen.zip  (426 KB)
+
+== elifoot
+   DOS/ELIFOOT  ->  (raiz do ZIP)
+   6 arquivos, 157 KB
+   ZIP: elifoot.zip  (56 KB)
+
+== home
+   DOS/HOME  ->  (raiz do ZIP)
+   45 arquivos, 644 KB
+   ZIP: home.zip  (485 KB)
+
+== srod
+   DOS/SROD  ->  (raiz do ZIP)
+   16 arquivos, 1.1 MB
+   [save ignorado] HOTROD1.SAV
+   ZIP: srod.zip  (594 KB)
+
+== prince
+   DOS/PRINCE  ->  (raiz do ZIP)
+   41 arquivos, 516 KB
+   [save ignorado] PRINCE.SAV
+   ZIP: prince.zip  (362 KB)
+
+== prince2
+   DOS/PRINCE2  ->  (raiz do ZIP)
+   55 arquivos, 6.4 MB
+   ZIP: prince2.zip  (4.7 MB)
+
+== california
+   DOS/CG2  ->  (raiz do ZIP)
+   15 arquivos, 946 KB
+   ZIP: california.zip  (860 KB)
+
+== indy500
+   DOS/INDY  ->  (raiz do ZIP)
+   11 arquivos, 560 KB
+   ZIP: indy500.zip  (511 KB)
+
+== tunnels
+   DOS/TUNNELS  ->  (raiz do ZIP)
+   34 arquivos, 1.6 MB
+   ZIP: tunnels.zip  (899 KB)
+
+== bball
+   DOS/BBALL  ->  (raiz do ZIP)
+   35 arquivos, 438 KB
+   [CONFIRA: pode ser save, foi incluído] TSAV
+   ZIP: bball.zip  (188 KB)
+
+== pan
+   DOS/PAN  ->  (raiz do ZIP)
+   2 arquivos, 6.8 MB
+   ZIP: pan.zip  (6.5 MB)
+
