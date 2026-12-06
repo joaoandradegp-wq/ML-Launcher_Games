@@ -1,4 +1,4 @@
-<h1 align="center">🎮 ML Launcher</h3>
+<h1 align="center">🎮 ML Launcher Games</h1>
 
 <p align="center">
   Uma coleção de jogos clássicos, reunida em um só lugar.<br/>
@@ -15,7 +15,7 @@
 
 ---
 
-<h2>🎯 Sobre o projeto</h3>
+## 🎯 Sobre o projeto
 
 O ML Launcher nasceu para reunir jogos clássicos de PC em uma biblioteca própria, com uma interface visual inspirada no universo dos games.
 
@@ -23,7 +23,7 @@ A ideia é simples: encontrar um jogo, escolher sua versão, instalar quando nec
 
 ---
 
-<h2>✨ Recursos</h3>
+## ✨ Recursos
 
 <table>
 <tr>
@@ -87,82 +87,7 @@ A ideia é simples: encontrar um jogo, escolher sua versão, instalar quando nec
 
 ---
 
-<h2>🕹️ Catálogo</h3>
-
-Uma biblioteca que mistura aventuras gráficas, clássicos de MS-DOS, jogos de estratégia, corrida e outras pérolas da época.
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-- **Alone in the Dark**
-- **Atmosfear**
-- **Blood**
-- **Creature Crunch**
-- **The Dig**
-- **Full Throttle**
-- **Gabriel Knight**
-- **Loom**
-- **Sam & Max Hit the Road**
-- **Day of the Tentacle**
-- **Indiana Jones**
-- **Monkey Island**
-- **Timegate**
-- **Hell Cab**
-- **Twinsen**
-- **Phantasmagoria**
-- **Time Commando**
-
-<br>
-
-</td>
-<td width="50%" valign="top">
-
-- **Sokoban**
-- **Carmen Sandiego**
-- **Elifoot 2**
-- **Home Alone**
-- **Necrodome**
-- **Street Rod**
-- **Prince of Persia**
-- **Prince of Persia II**
-- **Warcraft II**
-- **Constructor**
-- **Califórnia Games II**
-- **Indianapolis 500**
-- **Tunnels of Armageddon**
-- **Lakers vs Celtics**
-- **Peter Pan**
-- **Ace Ventura**
-- **Arcade America**
-
-<br>
-
-</td>
-</tr>
-</table>
-
----
-
-<h2>🗂️ Organização do projeto</h3>
-
-| Módulo | Descrição |
-|---|---|
-| Principal | Biblioteca, pesquisa, seleção e inicialização |
-| Jogos | Estruturas e opções dos games |
-| Catalogo | Cadastro, versões e configurações |
-| Motores | Inicialização dos jogos |
-| Instalador | Download, instalação e atualização |
-| Cartoes | Cartões interativos e conteúdo extra |
-| Imagens | Capas, imagens e ícones |
-| Acesso / Login | Controle de acesso |
-| Funcoes | Rotinas auxiliares |
-| Splash / Sobre | Telas do aplicativo |
-| RegistroWin | Recursos de integração com Windows |
-
----
-
-<h2>🛠️ Tecnologias</h3>
+## 🛠️ Tecnologias
 
 - Delphi / Object Pascal
 - VCL (Visual Component Library)
@@ -172,6 +97,14 @@ Uma biblioteca que mistura aventuras gráficas, clássicos de MS-DOS, jogos de e
 - Conexões de rede e compartilhamentos Windows
 - HTTP / HTTPS (Download de pacotes)
 - ZIP (Extração e instalação de jogos)
+
+---
+
+## 📸 Preview
+
+<p align="center">
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/63ca5d67-fabc-4621-a1fd-ed3942ce7317" />
+</p>
 
 ---
 
