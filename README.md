@@ -1,9 +1,9 @@
- <h1 align="center">🎮 ML Launcher</h1>
+<h1 align="center">🎮 ML Launcher</h1>
 
 <p align="center">
-  O ML Launcher é uma central de jogos clássicos para Windows, desenvolvida em Delphi. Reúne diferentes gerações de games em uma única interface, com capas personalizadas, fundos temáticos, introduções sonoras e múltiplos motores de execução.
+  O ML Launcher é uma central de jogos clássicos para Windows, desenvolvida em Delphi. Reúne games de diferentes épocas em uma biblioteca visual, com capas, fundos temáticos, introduções sonoras e opções específicas para cada título.
   <br/>
-  Permite iniciar jogos através de DOSBox, ScummVM, executáveis Windows e PIXRUN, com configurações individuais para cada título.
+  Além de organizar a coleção, permite instalar os jogos, escolher versões e idiomas quando disponíveis, carregar partidas salvas e iniciar cada game com a configuração adequada.
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
   <img src="https://img.shields.io/badge/Plataforma-Windows-blue?logo=windows">
   <img src="https://img.shields.io/badge/Linguagem-Delphi-red">
   <img src="https://img.shields.io/badge/Interface-VCL-orange">
-  <img src="https://img.shields.io/badge/Jogos-24-purple">
+  <img src="https://img.shields.io/badge/Jogos-34-purple">
   <img src="https://img.shields.io/badge/Idioma-PT--BR-green">
 </p>
 
@@ -20,101 +20,130 @@
 ## ✨ Funcionalidades
 
 <table>
-
 <tr>
 <td width="50%" valign="top">
 
 #### 🎮 BIBLIOTECA DE JOGOS
-
 <ul>
-<li>Catálogo com 24 jogos cadastrados</li>
-<li>Pesquisa instantânea pelo nome</li>
-<li>Ícones e capas personalizados</li>
-<li>Fundos individuais para cada jogo</li>
-<li>Seleção entre diferentes títulos do mesmo jogo</li>
-<li>Alternância de versões através de duplo clique</li>
+<li>Biblioteca visual com games clássicos de diferentes gêneros</li>
+<li>Pesquisa pelo nome para encontrar títulos rapidamente</li>
+<li>Capas, ícones e fundos personalizados para os jogos</li>
+<li>Alternância entre versões e títulos relacionados</li>
+<li>Opções específicas, como idioma ou partida salva, quando disponíveis</li>
 </ul><br>
 
 </td>
 <td width="50%" valign="top">
 
-#### 🚀 MOTORES DE EXECUÇÃO
-
+#### 📦 INSTALAÇÃO E ATUALIZAÇÃO
 <ul>
-<li>DOSBox para jogos clássicos de MS-DOS</li>
-<li>ScummVM para aventuras gráficas</li>
-<li>Execução direta de arquivos EXE</li>
-<li>Motor específico PIXRUN para Creature Crunch</li>
-<li>Parâmetros individuais por título</li>
-<li>Geração automática de configurações DOSBox</li>
-</ul><br>
-
-</td>
-</tr>
-
-<tr>
-<td width="50%" valign="top">
-
-#### 🖼️ INTERFACE VISUAL
-
-<ul>
-<li>Botão JOGAR personalizado, inspirado na Steam</li>
-<li>Capas e fundos com redimensionamento automático</li>
-<li>Cartões visuais para títulos alternativos</li>
-<li>Suporte a imagens externas</li>
-<li>Adaptação da interface a diferentes escalas de DPI</li>
-<li>Splash screen com indicador de carregamento</li>
-</ul><br>
-
-</td>
-<td width="50%" valign="top">
-
-#### ⚙️ CONFIGURAÇÕES DOS JOGOS
-
-<ul>
-<li>Configurações individuais para cada título</li>
-<li>Ajustes de resolução, CPU, memória e áudio no DOSBox</li>
-<li>Seleção de idioma e imagens de CD</li>
-<li>Carregamento dinâmico de savegames</li>
-<li>Comandos automatizados após iniciar o jogo</li>
-<li>Introduções sonoras personalizadas</li>
+<li>Instalação dos jogos diretamente pelo launcher</li>
+<li>Download dos pacotes de instalação e extração automática</li>
+<li>Indicador de progresso durante as etapas de instalação</li>
+<li>Verificação da versão instalada para identificar atualizações</li>
+<li>Uso de fontes alternativas quando o download principal falha</li>
+<li>Organização e limpeza de arquivos temporários</li>
 </ul><br>
 
 </td>
 </tr>
-
 <tr>
 <td width="50%" valign="top">
 
-#### 📚 EXTRAS E REFERÊNCIAS
-
+#### 🖼️ EXPERIÊNCIA VISUAL
 <ul>
-<li>Menu de extras específico por jogo</li>
-<li>Cartões de referência interativos</li>
-<li>Áreas clicáveis (Hotspots) sobre imagens</li>
-<li>Abertura de documentos PDF</li>
+<li>Interface inspirada em bibliotecas modernas de games</li>
+<li>Botão principal que indica se o jogo está pronto para jogar ou precisa ser instalado</li>
+<li>Capas e fundos ajustados automaticamente à interface</li>
+<li>Cartões para selecionar versões alternativas</li>
+<li>Tela de abertura com indicador de carregamento</li>
+<li>Áudios de apresentação personalizados por jogo</li>
+</ul><br>
+
+</td>
+<td width="50%" valign="top">
+
+#### 🚀 INICIALIZAÇÃO DOS JOGOS
+<ul>
+<li>Suporte a jogos de MS-DOS, aventuras gráficas e títulos Windows</li>
+<li>Inicialização preparada para cada game, sem exigir ajustes manuais a cada partida</li>
+<li>Configurações próprias para resolução, desempenho e áudio, conforme o jogo</li>
+<li>Comandos automáticos de inicialização para facilitar a entrada no game</li>
+<li>Carregamento de savegames em títulos compatíveis</li>
+<li>Execução dos games sem bloquear a interface do launcher</li>
+</ul><br>
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+#### 📚 EXTRAS E CONTEÚDO
+<ul>
+<li>Menu de extras para jogos selecionados</li>
+<li>Manuais e documentos em PDF</li>
+<li>Cartões de referência com imagens interativas</li>
+<li>Áreas clicáveis que abrem documentos relacionados</li>
 <li>Efeitos sonoros associados aos cartões</li>
-<li>Redimensionamento automático das áreas interativas</li>
 </ul><br>
 
 </td>
 <td width="50%" valign="top">
 
-#### 🛠️ GERENCIAMENTO
-
+#### 🔐 ACESSO E ORGANIZAÇÃO
 <ul>
-<li>Execução de jogos sem bloquear a interface</li>
-<li>Reprodução de áudio em thread dedicada</li>
-<li>Encerramento de processos com duplo ESC</li>
-<li>Limpeza de arquivos temporários do DOSBox</li>
-<li>Diretório externo para armazenamento dos jogos</li>
-<li>Suporte a compartilhamento de rede</li>
+<li>Área de acesso com validação de login</li>
+<li>Registro do acesso para facilitar as próximas aberturas</li>
+<li>Verificação dos jogos disponíveis para instalação</li>
+<li>Possibilidade de manter a coleção em diretório externo ou compartilhado</li>
+<li>Indicação do estado da conexão com o diretório de rede</li>
+<li>Encerramento de alguns jogos por duplo pressionamento de ESC</li>
 </ul><br>
 
 </td>
 </tr>
-
 </table>
+
+---
+
+## 🎮 Jogos disponíveis
+
+O catálogo atual reúne os seguintes jogos e experiências:
+
+- **Alone in the Dark** — Alone in the Dark, Alone in the Dark 2, Jack in the Dark e Alone in the Dark 3
+- **Atmosfear**
+- **Blood** — One Unit: Whole Blood e Cryptic Passage
+- **Creature Crunch**
+- **The Dig**
+- **Full Throttle**
+- **Gabriel Knight: Sins of the Fathers**
+- **Loom**
+- **Sam & Max Hit the Road**
+- **Day of the Tentacle** — inclui Maniac Mansion
+- **Indiana Jones** — The Last Crusade e Fate of Atlantis
+- **Monkey Island** — Monkey Island e Monkey Island 2
+- **Timegate**
+- **Hell Cab**
+- **Twinsen**
+- **Phantasmagoria**
+- **Time Commando**
+- **Sokoban**
+- **Carmen Sandiego**
+- **Elifoot 2**
+- **Home Alone**
+- **Necrodome**
+- **Street Rod**
+- **Prince of Persia**
+- **Prince of Persia II**
+- **Warcraft II**
+- **Constructor**
+- **Califórnia Games II**
+- **Indianapolis 500**
+- **Tunnels of Armageddon**
+- **Lakers vs Celtics**
+- **Peter Pan - A Story Painting Adventure**
+- **Ace Ventura: The CD-ROM Game**
+- **Arcade America**
 
 ---
 
@@ -122,181 +151,96 @@
 
 ### 1. Preparar os arquivos
 
-O ML Launcher utiliza uma estrutura de diretórios organizada, com os executáveis dos motores, imagens e arquivos dos jogos.
+O ML Launcher utiliza uma estrutura de diretórios com os arquivos dos jogos e componentes necessários para executá-los. Os motores externos devem estar disponíveis na pasta `BIN`, de acordo com os títulos cadastrados.
 
-Os componentes externos devem estar disponíveis na pasta `BIN`, conforme os motores utilizados:
+Exemplos:
+- `BIN\DOSBox.exe`
+- `BIN\scummvm.exe`
+- Imagens em `BIN\LOGO\`
+- Áudios em `BIN\WAV\`
 
-<ul>
-<li><b>DOSBox:</b> `BIN\DOSBox.exe`</li>
-<li><b>ScummVM:</b> `BIN\scummvm.exe`</li>
-<li><b>Imagens:</b> `BIN\LOGO\`</li>
-<li><b>Áudios:</b> `BIN\WAV\`</li>
-</ul>
+Os diretórios de cada jogo seguem a organização definida no catálogo.
 
-Os diretórios dos jogos devem seguir os caminhos definidos no catálogo em `Catalogo.pas`.
+### 2. Configurar o diretório da coleção
 
-### 2. Configurar o diretório dos jogos
-
-Por padrão, o launcher utiliza a pasta onde seu executável está localizado.
-
-Para utilizar outro diretório, crie um arquivo `MLLauncher.ini` ao lado do executável:
+Por padrão, o launcher utiliza a pasta onde está o executável. Para indicar outro local, crie o arquivo `MLLauncher.ini` ao lado do executável:
 
 ```ini
 [Geral]
 PastaJogos=D:\Games\
 ```
 
-O diretório informado precisa existir. Caso contrário, o launcher continuará utilizando sua própria pasta como raiz.
+O diretório informado deve existir. Se não estiver disponível, o launcher utiliza sua própria pasta como raiz.
 
-### 3. Adicionar as imagens
+### 3. Instalar e jogar
 
-As imagens podem ser incorporadas ao `ImageCollection` do projeto Delphi ou disponibilizadas externamente.
+1. Abra `MLLauncher.exe`.
+2. Faça o acesso solicitado, quando aplicável.
+3. Encontre um game pela lista ou pelo campo de pesquisa.
+4. Selecione o jogo e, quando houver, escolha uma versão, idioma ou savegame.
+5. Caso o game ainda não esteja instalado ou precise de atualização, utilize o botão **INSTALAR**.
+6. Quando estiver pronto, clique em **JOGAR**.
 
-Para utilizar arquivos externos, coloque-os em:
+### 4. Utilizar os extras
 
-```text
-BIN\LOGO\
-```
+Em games que oferecem conteúdo complementar, o menu de extras permite abrir manuais em PDF e consultar cartões de referência. Algumas imagens possuem áreas clicáveis que levam a documentos e reproduzem sons associados.
 
-São aceitos os formatos:
+### 5. Encerrar um jogo
 
-<ul>
-<li>PNG</li>
-<li>JPG</li>
-<li>JPEG</li>
-<li>BMP</li>
-</ul>
-
-O nome do arquivo, sem extensão, deve corresponder ao identificador utilizado no catálogo.
-
-Exemplo:
-
-```text
-BIN\LOGO\
-├── ico_prince.png
-├── prince_bg.jpg
-├── ico_blood.png
-├── blood_bg.jpg
-├── ico_monkey.png
-└── monkey_bg.jpg
-```
-
-As imagens incorporadas ao `ImageCollection` têm prioridade. Arquivos externos com nomes já cadastrados não são duplicados.
-
-### 4. Executar o launcher
-
-Com os arquivos preparados, execute:
-
-```text
-MLLauncher.exe
-```
-
-A tela principal apresentará o catálogo de jogos disponíveis.
-
-<ul>
-<li><b>Pesquisar:</b> digite o nome do jogo no campo de busca.</li>
-<li><b>Selecionar:</b> clique no jogo desejado na lista lateral.</li>
-<li><b>Escolher título:</b> quando houver versões alternativas, selecione o cartão correspondente.</li>
-<li><b>Configurar:</b> selecione as opções disponíveis, como idioma ou savegame.</li>
-<li><b>Jogar:</b> clique no botão JOGAR para iniciar.</li>
-</ul>
-
-### 5. Utilizar os recursos adicionais
-
-Alguns jogos possuem opções complementares no menu de extras.
-
-Dependendo do cadastro, é possível:
-
-<ul>
-<li>Abrir manuais e documentos PDF.</li>
-<li>Consultar cartões de referência.</li>
-<li>Interagir com áreas específicas de uma imagem.</li>
-<li>Reproduzir efeitos sonoros associados aos cartões.</li>
-</ul>
-
-### 6. Encerrar os jogos
-
-Alguns títulos possuem suporte ao encerramento através de dois pressionamentos rápidos da tecla `ESC`.
-
-O intervalo máximo entre os dois pressionamentos é de 500 ms.
-
-Esse comportamento depende da configuração `FecharComEsc` no título correspondente.
+Alguns títulos permitem o encerramento pelo launcher ao pressionar `ESC` duas vezes rapidamente. Esse recurso depende do game e de sua configuração.
 
 ---
 
-## 🎮 Motores de execução
+## 🧩 Compatibilidade de execução
 
-O ML Launcher utiliza uma arquitetura extensível baseada na classe abstrata `TMotor`.
+O ML Launcher seleciona o mecanismo apropriado para cada título, por exemplo:
 
-Cada motor implementa sua própria lógica de inicialização, permitindo adicionar novos mecanismos sem modificar a estrutura principal do catálogo.
-
-| Motor | Descrição |
+| Mecanismo | Utilização |
 |---|---|
-| `TMotorDosBox` | Gera configurações personalizadas e executa jogos através do DOSBox. |
-| `TMotorScummVM` | Inicializa aventuras gráficas utilizando o ScummVM. |
-| `TMotorExe` | Executa diretamente programas Windows com parâmetros personalizados. |
-| `TMotorPixRun` | Inicializa Creature Crunch através do PIXRUN. |
+| DOSBox | Jogos clássicos de MS-DOS |
+| ScummVM | Aventuras gráficas compatíveis |
+| Execução Windows | Games que iniciam por executável próprio |
+| PIXRUN | Inicialização de Creature Crunch |
 
-### DOSBox
-
-O motor DOSBox permite modificar parâmetros do arquivo de configuração base e acrescentar comandos ao bloco `[autoexec]`.
-
-Também oferece substituição dinâmica de variáveis:
-
-| Variável | Descrição |
-|---|---|
-| `{APP}` | Diretório raiz dos jogos. |
-| `{ESCOLHA}` | Valor completo da opção selecionada. |
-| `{ESCOLHA1}` | Primeiro valor da opção, antes do separador `\|`. |
-| `{ESCOLHA2}` | Segundo valor da opção, depois do separador `\|`. |
-
-É possível automatizar sequências de teclas após a inicialização, incluindo comandos como `{ENTER}`, `{ESC}`, `{SPACE}`, `{TAB}` e `{F1}` até `{F12}`, além de intervalos de espera.
+Essa seleção fica configurada no catálogo, para que a experiência de iniciar cada jogo seja simples e consistente.
 
 ---
 
-## 📁 Arquivos
+## 📁 Organização dos arquivos Delphi
 
-| Arquivo | Descrição |
+| Arquivo | Responsabilidade |
 |---|---|
-| `Principal.pas` | Formulário principal, interface, pesquisa, seleção e inicialização dos jogos. |
-| `Jogos.pas` | Modelo de dados, catálogo, títulos, opções, extras e Hotspots. |
-| `Catalogo.pas` | Cadastro dos jogos e configurações individuais. |
-| `Motores.pas` | Implementação dos motores DOSBox, ScummVM, EXE e PIXRUN. |
-| `Funcoes.pas` | Funções utilitárias, processos, áudio, imagens e manipulação de teclas. |
-| `Imagens.pas` | Carregamento e gerenciamento das imagens e ícones. |
-| `Cartoes.pas` | Interface dos cartões de referência e áreas interativas. |
-| `Splash.pas` | Tela de abertura e indicador de progresso. |
-| `Sobre.pas` | Informações de registro e apresentação da aplicação. |
+| `Principal.pas` | Tela principal, biblioteca, pesquisa, seleção, instalação e inicialização dos games. |
+| `Jogos.pas` | Estrutura de jogos, títulos, opções e conteúdo adicional. |
+| `Catalogo.pas` | Cadastro dos jogos, suas versões e configurações específicas. |
+| `Motores.pas` | Regras para iniciar os jogos com os mecanismos compatíveis. |
+| `Funcoes.pas` | Recursos auxiliares usados pelo launcher. |
+| `Imagens.pas` | Carregamento e organização de capas, imagens e ícones. |
+| `Cartoes.pas` | Exibição dos cartões de referência e áreas clicáveis. |
+| `Instalador.pas` | Download, instalação, atualização e acompanhamento de progresso dos pacotes. |
+| `Acesso.pas` | Validação e manutenção das informações de acesso. |
+| `Login.pas` | Interface de login. |
+| `RegistroWin.pas` | Recursos relacionados ao registro no Windows. |
+| `Splash.pas` | Tela de abertura e progresso de carregamento. |
+| `Sobre.pas` | Tela de informações sobre o aplicativo. |
 
 ---
 
 ## 🛠️ Tecnologias
 
-<ul>
-<li>Delphi / Object Pascal</li>
-<li>VCL (Visual Component Library)</li>
-<li>DOSBox</li>
-<li>ScummVM</li>
-<li>Windows API</li>
-<li>ShellExecute</li>
-<li>TThread (execução assíncrona)</li>
-<li>TImageCollection e TVirtualImageList</li>
-<li>TIniFile</li>
-<li>WinSock / Windows Networking API</li>
-</ul>
+- Delphi / Object Pascal
+- VCL (Visual Component Library)
+- DOSBox
+- ScummVM
+- PIXRUN
+- Windows API
+- Componentes de interface e gerenciamento de imagens do Delphi
 
 ---
 
-## 🎯 Casos de uso
+## 🎯 Objetivo
 
-<ul>
-<li>Centralizar uma coleção de jogos clássicos em um único launcher.</li>
-<li>Organizar diferentes versões e títulos de uma mesma franquia.</li>
-<li>Executar jogos de MS-DOS sem precisar configurar manualmente cada inicialização.</li>
-<li>Reunir aventuras gráficas compatíveis com ScummVM.</li>
-<li>Preservar manuais, cartões e materiais complementares dos jogos.</li>
-<li>Personalizar a experiência visual de uma biblioteca de jogos retrô.</li>
-</ul>
+O ML Launcher foi criado para reunir jogos clássicos em uma experiência organizada e personalizada. A proposta é facilitar a instalação e a inicialização dos títulos, preservar materiais extras e oferecer uma biblioteca visual que valorize cada game.
 
 ---
 
@@ -304,12 +248,10 @@ Também oferece substituição dinâmica de variáveis:
 
 <ul>
 <li>O launcher foi desenvolvido para Windows utilizando Delphi e VCL.</li>
-<li>Os motores externos precisam estar disponíveis nos caminhos esperados pelo catálogo.</li>
-<li>Os arquivos de configuração e os diretórios dos jogos devem respeitar os caminhos definidos em `Catalogo.pas`.</li>
-<li>As imagens externas devem ser disponibilizadas em `BIN\LOGO`.</li>
-<li>As opções de idioma e savegame dependem da implementação de cada jogo.</li>
-<li>O encerramento por duplo ESC só funciona nos títulos que possuem um processo configurado em `FecharComEsc`.</li>
-<li>O suporte a compartilhamento de rede depende da disponibilidade do servidor e das credenciais configuradas no ambiente.</li>
+<li>A execução depende dos arquivos dos jogos e dos mecanismos externos necessários.</li>
+<li>Os diretórios dos games e os componentes devem respeitar a organização esperada pelo catálogo.</li>
+<li>Os recursos de instalação, acesso e rede dependem da disponibilidade dos serviços e arquivos correspondentes.</li>
+<li>Idioma, savegames, extras e encerramento por ESC variam conforme o jogo.</li>
 </ul>
 
 ---
