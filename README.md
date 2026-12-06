@@ -15,7 +15,7 @@
 
 ---
 
-<h3>🎯 Sobre o projeto</h3>
+<h2>🎯 Sobre o projeto</h3>
 
 O ML Launcher nasceu para reunir jogos clássicos de PC em uma biblioteca própria, com uma interface visual inspirada no universo dos games.
 
@@ -23,7 +23,7 @@ A ideia é simples: encontrar um jogo, escolher sua versão, instalar quando nec
 
 ---
 
-<h3>✨ Recursos</h3>
+<h2>✨ Recursos</h3>
 
 <table>
 <tr>
@@ -87,7 +87,7 @@ A ideia é simples: encontrar um jogo, escolher sua versão, instalar quando nec
 
 ---
 
-<h3>🕹️ Catálogo</h3>
+<h2>🕹️ Catálogo</h3>
 
 Uma biblioteca que mistura aventuras gráficas, clássicos de MS-DOS, jogos de estratégia, corrida e outras pérolas da época.
 
@@ -144,7 +144,7 @@ Uma biblioteca que mistura aventuras gráficas, clássicos de MS-DOS, jogos de e
 
 ---
 
-<h3>🗂️ Organização do projeto</h3>
+<h2>🗂️ Organização do projeto</h3>
 
 | Módulo | Descrição |
 |---|---|
@@ -162,7 +162,7 @@ Uma biblioteca que mistura aventuras gráficas, clássicos de MS-DOS, jogos de e
 
 ---
 
-<h3>🛠️ Tecnologias</h3>
+<h2>🛠️ Tecnologias</h3>
 
 - Delphi / Object Pascal
 - VCL (Visual Component Library)
