@@ -176,6 +176,5 @@ Uma biblioteca que mistura aventuras gráficas, clássicos de MS-DOS, jogos de e
 ---
 
 <p align="center">
-  <strong>ML Launcher</strong><br/>
-  <i>Reviva os clássicos. Escolha seu próximo jogo. 🎮</i>
+  <i>🎮 Reviva os clássicos. Escolha seu próximo jogo.</i>
 </p>
