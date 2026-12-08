@@ -382,7 +382,6 @@ begin
   J.Voz := 'BIN\WAV\hell_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('hell', 'JOGAR');
-  T.FecharComEsc := 'DOSBox.exe';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'hell_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','original')
@@ -407,11 +406,9 @@ begin
   J := Cat.Novo('lenny', 'Lenny´s Music Toons', 'ico_lenny');
   J.Fundo := 'lenny_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := clBlack;
   J.Voz := 'INSTALL\WIN\LENNY\LENNY\TEST.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('lenny', 'JOGAR');
-  T.FecharComEsc := 'DOSBox.exe';
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'lenny_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','original')
@@ -436,8 +433,7 @@ begin
   J := Cat.Novo('ody', 'Twinsen''s Odyssey', 'ico_ody');
   J.Fundo := 'ody_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := clBlack;
-  J.Voz := 'BIN\WAV\to_voice.wav';
+  J.Voz := 'BIN\WAV\ody_voice.wav';
   T := J.NovoTitulo('ody', 'JOGAR');
   T.Capa := 'ody_logo';
   T.CapaEscala := 0.3;
@@ -452,7 +448,6 @@ begin
   J := Cat.Novo('sierra', 'Phantasmagoria', 'ico_sierra');
   J.Fundo := 'sierra_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\WAV\sierra_voice.wav';
   T := J.NovoTitulo('sierra', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'sierra_dosbox.conf')
@@ -481,7 +476,6 @@ begin
   J := Cat.Novo('time', 'Time Commando', 'ico_time');
   J.Fundo := 'time_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\WAV\time_voice.wav';
   T := J.NovoTitulo('time', 'JOGAR');
   T.Capa := 'time_logo';
@@ -539,7 +533,6 @@ begin
   J := Cat.Novo('elifoot', 'Elifoot 2', 'ico_elifoot');
   J.Fundo := 'elifoot_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := TColor(RGB(0, 0, 0));
   //------------------------------------------------------------
   T := J.NovoTitulo('elifoot', 'JOGAR');
   T.FecharComEsc := 'DOSBox.exe';
@@ -583,7 +576,6 @@ begin
   J := Cat.Novo('necro', 'Necrodome', 'ico_necro');
   J.Fundo := 'necro_bg';
   J.ModoFundo := miLadrilhar;
-  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\WAV\necro_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('necro', 'JOGAR');
@@ -617,7 +609,6 @@ begin
   J := Cat.Novo('prince', 'Prince of Persia', 'ico_prince');
   J.Fundo := 'prince_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\WAV\prince_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('prince', 'JOGAR');
@@ -640,7 +631,6 @@ begin
   J := Cat.Novo('prince2', 'Prince of Persia II', 'ico_prince2');
   J.Fundo := 'prince2_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\WAV\prince2_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('prince2', 'JOGAR');
@@ -663,7 +653,6 @@ begin
   J := Cat.Novo('war2', 'Warcraft II', 'ico_war2');
   J.Fundo := 'war2_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := TColor(RGB(49, 8, 10));
   J.Voz := 'BIN\WAV\war2_voice.wav';
   J.Dica := 'No jogo, selecione apenas as campanhas de Beyond the Dark Portal.';
   //------------------------------------------------------------
@@ -691,7 +680,6 @@ begin
   J := Cat.Novo('constructor', 'Constructor', 'ico_constructor');
   J.Fundo := 'constructor_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := clBlack;
   J.Voz := 'INSTALL\ACCLAIM\CN\MUSIC\TEST.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('constructor', 'JOGAR');
@@ -715,7 +703,6 @@ begin
   J := Cat.Novo('california', 'Califórnia Games II', 'ico_california');
   J.Fundo := 'california_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := TColor(RGB(0, 0, 0));
   //------------------------------------------------------------
   T := J.NovoTitulo('california', 'JOGAR');
   T.Capa := 'california_logo';
@@ -747,7 +734,6 @@ begin
   J := Cat.Novo('indy', 'Indianapolis 500', 'ico_indydos');
   J.Fundo := 'indy_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := TColor(RGB(0, 0, 0));
   //------------------------------------------------------------
   T := J.NovoTitulo('indy', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'indy_dosbox.conf')
@@ -777,7 +763,6 @@ begin
   J := Cat.Novo('tunnels', 'Tunnels of Armageddon', 'ico_tunnels');
   J.Fundo := 'tunnels_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := TColor(RGB(0, 0, 0));
   //------------------------------------------------------------
   T := J.NovoTitulo('tunnels', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'tunnels_dosbox.conf')
@@ -808,7 +793,6 @@ begin
   J := Cat.Novo('bball', 'Lakers vs Celtics', 'ico_bball');
   J.Fundo := 'bball_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := TColor(RGB(0, 0, 0));
   //------------------------------------------------------------
   T := J.NovoTitulo('bball', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'bball_dosbox.conf')
@@ -839,7 +823,6 @@ begin
   J := Cat.Novo('pan', 'Peter Pan - A Story Painting Adventure', 'ico_pan');
   J.Fundo := 'pan_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := TColor(RGB(0, 0, 0));
   //------------------------------------------------------------
   T := J.NovoTitulo('pan', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'pan_dosbox.conf')
@@ -869,7 +852,6 @@ begin
   J := Cat.Novo('ace', 'Ace Ventura: The CD-ROM Game', 'ico_ace');
   J.Fundo := 'ace_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\WAV\ace_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('ace', 'JOGAR');
@@ -896,7 +878,6 @@ begin
   J := Cat.Novo('arcade', 'Arcade America', 'ico_arcade');
   J.Fundo := 'arcade_bg';
   J.ModoFundo := miEsticar;
-  J.CorFundo := TColor(RGB(0, 0, 0));
   J.Voz := 'BIN\WAV\arcade_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('arcade', 'JOGAR');
@@ -919,6 +900,51 @@ begin
              'c:'])
     .Linhas(LINHAS_WIN95)
     .Linhas(['win c:\runexit\runexit C:\7THLEVEL\ARCADE\ARCADE.EXE', 'Exit.']);
+  //------------------------------------------------------------
+
+  {WORMS}
+  J := Cat.Novo('worms', 'Worms', 'ico_worms');
+  J.CorFundo := TColor(RGB(117, 20, 2));
+  J.Voz := 'BIN\WAV\worms_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('worms', 'JOGAR');
+  T.Capa := 'worms_logo';
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'worms_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('memsize'       ,'16')
+    .Ajuste('aspect'        ,'true')
+    .Ajuste('core'          ,'dynamic')
+    .Ajuste('cputype'       ,'pentium_slow')
+    .Ajuste('cycles'        ,'max')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}INSTALL\WORMS"',
+             'imgmount d "{APP}ISO\WORMS\CDWORMS.cue" -t iso',
+             'c:', 'cls', 'WORMS.EXE', 'Exit.']);
+  //------------------------------------------------------------
+
+  {MDK}
+  J := Cat.Novo('mdk', 'MDK', 'ico_mdk');
+  J.Fundo := 'mdk_bg';
+  J.ModoFundo := miEsticar;
+  J.Voz := 'BIN\WAV\mdk_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('mdk', 'JOGAR');
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'mdk_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Ajuste('machine'       ,'svga_s3')
+    .Ajuste('memsize'       ,'32')
+    .Ajuste('aspect'        ,'true')
+    .Ajuste('core'          ,'dynamic')
+    .Ajuste('cputype'       ,'pentium_slow')
+    .Ajuste('cycles'        ,'max')
+    .Ajuste('prebuffer'     ,'80')
+    .Linhas(['@ECHO OFF',
+             'mount c "{APP}INSTALL\SHINY\MDK"',
+             'imgmount d "{APP}ISO\MDK\MDK.iso" -t iso',
+             'c:', 'cls', 'MDK.EXE', 'Exit.']);
   //------------------------------------------------------------
 
 end;
