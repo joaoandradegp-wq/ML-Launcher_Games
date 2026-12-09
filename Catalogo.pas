@@ -30,6 +30,7 @@ const
 const
 CONF_PADRAO = 'BIN\dosbox-0.74.conf';
 CONF_DOSBOXX = 'BIN\DOSBOX-X\dosbox-x.conf';
+EXE_DOSBOXX  = 'BIN\DOSBOX-X\dosbox-x.exe';
 
 procedure FundoLucas(J: TJogo);
 begin
@@ -954,9 +955,10 @@ begin
   J.ModoFundo := miEsticar;
   //------------------------------------------------------------
   T := J.NovoTitulo('hunter', 'JOGAR');
-  T.Motor := TMotorDosBox.Create(CONF_DOSBOXX, 'hunter_dosbox.conf')
+  T.Motor := TMotorDosBox.Create(CONF_DOSBOXX, 'hunter_dosbox.conf', EXE_DOSBOXX)
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
+    .Argumentos(' -noconsole', SW_SHOW)
     .Linhas(['@ECHO OFF',
              'IMGMOUNT 2 "{APP}INSTALL\WIN\HH\SO.IMG" -SIZE 512,63,64,520 -T HDD -FS NONE -IDE 1M',
              'IMGMOUNT D "{APP}ISO\HH\Hunter-Hunted.iso" -T ISO -IDE 2M',

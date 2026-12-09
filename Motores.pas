@@ -73,6 +73,7 @@ type
   private
     FConfBase: string;      // modelo, relativo à PastaJogos (ex.: 'BIN\dosbox-0.74.conf')
     FConfNome: string;      // conf gerado, relativo à PastaJogos
+    FExe: string;           // executável do DOSBox, relativo à PastaJogos (ex.: 'BIN\DOSBox.exe')
     FAjustes: TStringList;  // chave=valor
     FAutoexec: TStringList;
     FArgumentos: string;
@@ -82,7 +83,10 @@ type
     function Expandir(const Linha: string; const Ctx: TContexto): string;
     procedure GerarConf(const Ctx: TContexto);
   public
-    constructor Create(const AConfBase, AConfNome: string);
+    // AExe: executável a abrir (padrão: o DOSBox 0.74 em BIN\DOSBox.exe).
+    // Para o DOSBox-X use ex.: 'BIN\DOSBOXX\dosbox-x.exe'.
+    constructor Create(const AConfBase, AConfNome: string;
+      const AExe: string = 'BIN\DOSBox.exe');
     destructor Destroy; override;
     // Cada um devolve Self para permitir encadear: Create(...).Ajuste(...).Linha(...)
     function Ajuste(const Chave, Valor: string): TMotorDosBox;
@@ -329,11 +333,12 @@ end;
 
 { TMotorDosBox }
 
-constructor TMotorDosBox.Create(const AConfBase, AConfNome: string);
+constructor TMotorDosBox.Create(const AConfBase, AConfNome, AExe: string);
 begin
   inherited Create;
   FConfBase := AConfBase;
   FConfNome := AConfNome;
+  FExe := AExe;
   FAjustes := TStringList.Create;
   FAutoexec := TStringList.Create;
   FArgumentos := ' -noconsole -c "exit"';
@@ -409,7 +414,7 @@ end;
 procedure TMotorDosBox.GerarConf(const Ctx: TContexto);
 var
   Conf: TStringList;
-  i, j: Integer;
+  i, j, P: Integer;
   Chave: string;
   TemAutoexec: Boolean;
 begin
@@ -422,11 +427,14 @@ begin
     Conf.LoadFromFile(Ctx.PastaJogos + FConfBase);
 
     // 1) troca o valor das chaves listadas em Ajuste(...)
+    //    (aceita espaços em volta do '=', como no dosbox-x.conf: "fullscreen        = false")
     for i := 0 to Conf.Count - 1 do
       for j := 0 to FAjustes.Count - 1 do
       begin
         Chave := FAjustes.Names[j];
-        if StartsStr(Chave + '=', Conf[i]) then
+        P := Pos('=', Conf[i]);
+        if (P > 0) and (Conf[i][1] <> '#') and
+           SameText(Trim(Copy(Conf[i], 1, P - 1)), Chave) then
         begin
           Conf[i] := Chave + '=' + FAjustes.ValueFromIndex[j];
           Break;
@@ -455,7 +463,7 @@ end;
 procedure TMotorDosBox.Executar(const Ctx: TContexto);
 begin
   GerarConf(Ctx);
-  IniciarProcesso(Ctx.Janela, Ctx.PastaJogos + 'BIN\DOSBox.exe',
+  IniciarProcesso(Ctx.Janela, Ctx.PastaJogos + FExe,
     '-conf ' + FConfNome + FArgumentos, Ctx.PastaJogos, FMostrar);
   if FTeclas <> '' then
     EnviarTeclasAoDOSBox(FTeclasAtraso, FTeclas);
