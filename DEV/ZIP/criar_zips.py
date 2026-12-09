@@ -14,6 +14,8 @@ Uso (abra o terminal na pasta raiz dos jogos, a que tem BIN, DOS, INSTALL, ISO e
 Os ZIPs vão para a pasta de saída (padrão abaixo) com o nome <id>.zip, no layout que o instalador
 do ML Launcher espera. Saves de jogos ficam de fora (as pastas SAVE* entram vazias).
 Não precisa instalar nada: usa só o Python 3 que já vem no Linux Mint.
+
+Para incluir um jogo novo, veja o bloco "COMO ACRESCENTAR UM JOGO NOVO" logo acima do dicionário PACOTES.
 """
 import argparse
 import os
@@ -23,6 +25,53 @@ import time
 import zipfile
 
 SAIDA_PADRAO = '/home/phobos/Server/Phobos/Setup/ML Launcher'
+
+# =============================================================================================
+# COMO ACRESCENTAR UM JOGO NOVO
+# =============================================================================================
+# Cada linha do dicionário PACOTES é um ZIP:
+#
+#     'id': [(pasta_de_origem, destino_no_zip), (pasta_de_origem, destino_no_zip), ...],
+#
+#   id              nome do pacote: o MESMO id do pacote no instalar.json. O ZIP sai como <id>.zip.
+#   pasta_de_origem caminho a partir da raiz dos jogos (a pasta que tem BIN, DOS, INSTALL, ISO,
+#                   POINT), com barras normais "/". Maiúsculas/minúsculas não importam.
+#   destino_no_zip  '' (vazio) = o CONTEÚDO da pasta vai solto na raiz do ZIP.
+#                   'X'        = vai para dentro da pasta X do ZIP (pode ter subpastas: 'WIN/HH').
+#
+# Passo a passo:
+#   1. Descubra de onde o jogo é lido no Catalogo.pas. Cada "mount"/"imgmount" do autoexec aponta
+#      para uma pasta ou imagem (ex.: {APP}INSTALL\WORMS e {APP}ISO\WORMS\CDWORMS.cue).
+#      Cada pasta usada vira uma tupla (pasta_de_origem, destino_no_zip).
+#   2. Copie o destino de um jogo PARECIDO que já funciona e que já está na lista abaixo:
+#        - DOSBox com "mount c" + ISO (Timegate, Twinsen, Ace Ventura): a pasta do "mount c" com
+#          destino '' e a pasta da ISO com destino = nome do jogo.
+#        - Windows 3.11 (Atmosfear, Hell Cab): INSTALL/WIN/<jogo> com destino 'WIN/<jogo>'.
+#        - Windows 95 por imagem de disco (Hunter Hunted): igual ao anterior, mas a pasta
+#          INSTALL/WIN/<jogo> guarda a imagem do Windows (SO.IMG).
+#        - ScummVM / EXE (POINT): a pasta POINT/<jogo> com destino ''.
+#      O script só empacota: o layout certo depende do instalar.json e do instalador. Se o jogo
+#      novo for diferente de todos, o ZIP sai, mas pode não instalar direito.
+#   3. Acrescente a linha no FIM do dicionário (no ponto marcado "JOGOS NOVOS").
+#   4. Confira antes de gravar (não escreve nada):
+#          python3 criar_zips.py --listar                  # o id novo aparece na lista?
+#          python3 criar_zips.py --simular --so <id>       # pastas, arquivos, tamanho, saves
+#   5. Crie só o ZIP novo:
+#          python3 criar_zips.py --so <id>
+#      Relatório com tudo que foi feito: zips_relatorio.txt, na pasta de saída.
+#   6. Crie a entrada do mesmo id no instalar.json. Este script só faz o ZIP.
+#
+# Cuidados:
+#   - Pasta não encontrada: o script mostra ERRO e não cria o ZIP. Confira o caminho da origem.
+#   - CONFLITO: uma pasta solta dentro do ZIP com o mesmo nome de uma pasta de destino. Mude o
+#     destino ou a organização das pastas.
+#   - Saves ficam de fora: pastas SAVE00, SAVEGAME, SAVES... entram vazias e arquivos *.sav são
+#     ignorados. Para outro nome de save, ajuste PASTAS_SAVE / ARQUIVOS_SAVE mais abaixo.
+#     Arquivos que PODEM ser save (como TSAV) entram no ZIP e aparecem como CONFIRA.
+#   - Mais de 2 GiB: o script avisa que não cabe em release do GitHub.
+#   - Imagens de disco (.img do Windows 95): o script não olha dentro delas. Use uma cópia limpa
+#     (sem jogo salvo nem arquivos de teste), com o DOSBox-X fechado.
+# =============================================================================================
 
 # ---------------------------------------------------------------------------------------------
 # PACOTES: id do JSON -> lista de (pasta de origem a partir da raiz, destino dentro do ZIP)
@@ -73,6 +122,12 @@ PACOTES = {
     'tunnels': [('DOS/TUNNELS', '')],
     'bball': [('DOS/BBALL', '')],
     'pan': [('DOS/PAN', '')],
+    # ---- JOGOS NOVOS: acrescente as linhas abaixo (veja "COMO ACRESCENTAR UM JOGO NOVO") ----
+    # DOSBox com ISO/CUE, mesmo modelo do Timegate
+    'worms': [('INSTALL/WORMS', ''), ('ISO/WORMS', 'WORMS')],
+    'mdk': [('INSTALL/SHINY/MDK', ''), ('ISO/MDK', 'MDK')],
+    # Windows 95 por imagem de disco (SO.IMG em INSTALL/WIN/HH), mesmo modelo do Atmosfear
+    'hunter': [('INSTALL/WIN/HH', 'WIN/HH'), ('ISO/HH', 'HH')],
 }
 
 # ---- o que NÃO entra nos ZIPs -----------------------------------------------------------------
