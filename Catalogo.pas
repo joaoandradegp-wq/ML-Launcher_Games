@@ -29,6 +29,7 @@ const
 
 const
 CONF_PADRAO = 'BIN\dosbox-0.74.conf';
+CONF_DOSBOXX = 'BIN\DOSBOX-X\dosbox-x.conf';
 
 procedure FundoLucas(J: TJogo);
 begin
@@ -945,6 +946,21 @@ begin
              'mount c "{APP}INSTALL\SHINY\MDK"',
              'imgmount d "{APP}ISO\MDK\MDK.iso" -t iso',
              'c:', 'cls', 'MDK.EXE', 'Exit.']);
+  //------------------------------------------------------------
+
+  {HUNTER HUNTED}
+  J := Cat.Novo('hunter', 'Hunter Hunted', 'ico_hunter');
+  J.Fundo := 'hunter_bg';
+  J.ModoFundo := miEsticar;
+  //------------------------------------------------------------
+  T := J.NovoTitulo('hunter', 'JOGAR');
+  T.Motor := TMotorDosBox.Create(CONF_DOSBOXX, 'hunter_dosbox.conf')
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Linhas(['@ECHO OFF',
+             'IMGMOUNT 2 "{APP}INSTALL\WIN\HH\SO.IMG" -SIZE 512,63,64,520 -T HDD -FS NONE -IDE 1M',
+             'IMGMOUNT D "{APP}ISO\HH\Hunter-Hunted.iso" -T ISO -IDE 2M',
+             'CLS', 'boot -l c:']);
   //------------------------------------------------------------
 
 end;
