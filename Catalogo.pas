@@ -933,16 +933,10 @@ begin
   J.Voz := 'BIN\WAV\mdk_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('mdk', 'JOGAR');
-  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'mdk_dosbox.conf')
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'mdk_dosbox.conf', EXE_DOSBOXX)
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','desktop')
-    .Ajuste('machine'       ,'svga_s3')
-    .Ajuste('memsize'       ,'32')
-    .Ajuste('aspect'        ,'true')
-    .Ajuste('core'          ,'dynamic')
-    .Ajuste('cputype'       ,'pentium_slow')
-    .Ajuste('cycles'        ,'max')
-    .Ajuste('prebuffer'     ,'80')
+    .Argumentos(' -noconsole', SW_SHOW)
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL\SHINY\MDK"',
              'imgmount d "{APP}ISO\MDK\MDK.iso" -t iso',

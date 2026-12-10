@@ -481,6 +481,8 @@ procedure TMotorDosBox.PastasInstalacao(const Ctx: TContexto; out Principal: str
 var
   i: Integer;
   Linha, Caminho, Rel, Pasta: string;
+  {HD EM IMAGEM - 01/03}
+  EhDiscoC, EhHdImagem: Boolean;
 begin
   Principal := '';
   for i := 0 to FAutoexec.Count - 1 do
@@ -495,8 +497,22 @@ begin
     if Rel = '' then
       Continue;   // sem caminho útil (ex.: opção do combo ainda vazia)
 
-    if StartsText('mount c ', Linha) then
+    {HD EM IMAGEM - 02/03}
+    // DOSBox-X: "imgmount 2 ...\SO.IMG -t hdd" (ou "imgmount c") é o disco C: do jogo;
+    // a pasta que contém a imagem é a pasta principal de instalação.
+    EhDiscoC := StartsText('mount c ', Linha);
+    EhHdImagem := StartsText('imgmount 2 ', Linha) or StartsText('imgmount c ', Linha);
+
+    {HD EM IMAGEM - 03/03}
+    if EhDiscoC then
       Principal := Rel
+    else if EhHdImagem then
+    begin
+      if ExtractFileExt(Rel) <> '' then
+        Principal := ExcludeTrailingPathDelimiter(ExtractFilePath(Rel))
+      else
+        Principal := Rel;
+    end
     else
     begin
       if ExtractFileExt(Rel) <> '' then   // arquivo de imagem: usa a pasta que o contém
