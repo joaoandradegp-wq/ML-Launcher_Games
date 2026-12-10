@@ -911,15 +911,10 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('worms', 'JOGAR');
   T.Capa := 'worms_logo';
-  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'worms_dosbox.conf')
-    .Ajuste('fullscreen'    ,'true')
+  T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'worms_dosbox.conf', EXE_DOSBOXX)
+    .Ajuste('fullscreen'    ,'false')
     .Ajuste('fullresolution','desktop')
-    .Ajuste('memsize'       ,'16')
-    .Ajuste('aspect'        ,'true')
-    .Ajuste('core'          ,'dynamic')
-    .Ajuste('cputype'       ,'pentium_slow')
-    .Ajuste('cycles'        ,'max')
-    .Ajuste('prebuffer'     ,'80')
+    .Argumentos(' -noconsole', SW_SHOW)
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL\WORMS"',
              'imgmount d "{APP}ISO\WORMS\CDWORMS.cue" -t iso',
@@ -947,6 +942,7 @@ begin
   J := Cat.Novo('hunter', 'Hunter Hunted', 'ico_hunter');
   J.Fundo := 'hunter_bg';
   J.ModoFundo := miEsticar;
+  J.Voz := 'BIN\WAV\hh_voice.wav';
   //------------------------------------------------------------
   T := J.NovoTitulo('hunter', 'JOGAR');
   T.Motor := TMotorDosBox.Create(CONF_DOSBOXX, 'hunter_dosbox.conf', EXE_DOSBOXX)
