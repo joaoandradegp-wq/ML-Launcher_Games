@@ -104,6 +104,9 @@ A ideia é simples: encontrar um jogo, escolher sua versão, instalar quando nec
 
 <p align="center">
 <img width="500" alt="image" src="https://github.com/user-attachments/assets/63ca5d67-fabc-4621-a1fd-ed3942ce7317" />
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/0b25cfa4-2abb-4cb3-9a60-50cd53f05977" />
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/4e9d0aa0-0f09-4327-af84-91cf3f15eaac" />
+<img width="500" alt="image" src="https://github.com/user-attachments/assets/236047f5-90d1-4cdf-b785-0db5331a3745" />
 </p>
 
 ---
