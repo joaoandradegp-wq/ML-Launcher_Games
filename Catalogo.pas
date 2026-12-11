@@ -955,6 +955,26 @@ begin
              'CLS', 'boot -l c:']);
   //------------------------------------------------------------
 
+  {SANITARIUM}
+  J := Cat.Novo('sanit', 'Sanitarium', 'ico_sanit');
+  J.Fundo := 'sanit_bg';
+  J.ModoFundo := miEsticar;
+  J.Voz := 'BIN\WAV\sanit_voice.wav';
+  //------------------------------------------------------------
+  T := J.NovoTitulo('sanit', 'JOGAR');
+  T.Capa := 'sanit_logo';
+  T.Motor := TMotorDosBox.Create(CONF_DOSBOXX, 'sanit_dosbox.conf', EXE_DOSBOXX)
+    .Ajuste('fullscreen'    ,'true')
+    .Ajuste('fullresolution','desktop')
+    .Argumentos(' -noconsole', SW_SHOW)
+    .Linhas(['@ECHO OFF',
+             'IMGMOUNT 2 "{APP}INSTALL\WIN\SANITARIUM\SAN.IMG" -SIZE 512,63,64,520 -T HDD -FS NONE -IDE 1M',
+             {CDS SANITARIUM - 01/01}
+             // os 3 CDs na mesma unidade D:; a troca de disco é feita com o jogo aberto
+             'IMGMOUNT D "{APP}ISO\SANITARIUM\SANITARIUM1.iso" "{APP}ISO\SANITARIUM\SANITARIUM2.iso" "{APP}ISO\SANITARIUM\SANITARIUM3.iso" -T ISO -IDE 2M',
+             'CLS', 'boot -l c:']);
+  //------------------------------------------------------------
+
 end;
 
 end.

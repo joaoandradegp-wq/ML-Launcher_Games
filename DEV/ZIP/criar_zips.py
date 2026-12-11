@@ -126,8 +126,10 @@ PACOTES = {
     # DOSBox com ISO/CUE, mesmo modelo do Timegate
     'worms': [('INSTALL/WORMS', ''), ('ISO/WORMS', 'WORMS')],
     'mdk': [('INSTALL/SHINY/MDK', ''), ('ISO/MDK', 'MDK')],
+    'lenny': [('INSTALL/WIN/LENNY', 'WIN/LENNY'), ('ISO/LENNY', 'LENNY')],
     # Windows 95 por imagem de disco (SO.IMG em INSTALL/WIN/HH), mesmo modelo do Atmosfear
     'hunter': [('INSTALL/WIN/HH', 'WIN/HH'), ('ISO/HH', 'HH')],
+    'sanit': [('INSTALL/WIN/SANITARIUM', 'WIN/SANITARIUM'), ('ISO/SANITARIUM', 'SANIT')],
 }
 
 # ---- o que NÃO entra nos ZIPs -----------------------------------------------------------------
