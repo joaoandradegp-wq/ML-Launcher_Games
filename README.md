@@ -103,10 +103,10 @@ A ideia é simples: encontrar um jogo, escolher sua versão, instalar quando nec
 ## 📸 Preview
 
 <p align="center">
-<img width="400" alt="image" src="https://github.com/user-attachments/assets/d09447ef-c201-4bff-a558-d1ee4b7da890" />
-<img width="400" alt="image" src="https://github.com/user-attachments/assets/0b25cfa4-2abb-4cb3-9a60-50cd53f05977" />
-<img width="400" alt="image" src="https://github.com/user-attachments/assets/4e9d0aa0-0f09-4327-af84-91cf3f15eaac" />
-<img width="400" alt="image" src="https://github.com/user-attachments/assets/236047f5-90d1-4cdf-b785-0db5331a3745" />
+<img width="320" alt="image" src="https://github.com/user-attachments/assets/d09447ef-c201-4bff-a558-d1ee4b7da890" />
+<img width="320" alt="image" src="https://github.com/user-attachments/assets/0b25cfa4-2abb-4cb3-9a60-50cd53f05977" />
+<img width="320" alt="image" src="https://github.com/user-attachments/assets/4e9d0aa0-0f09-4327-af84-91cf3f15eaac" />
+<img width="320" alt="image" src="https://github.com/user-attachments/assets/236047f5-90d1-4cdf-b785-0db5331a3745" />
 </p>
 
 ---
