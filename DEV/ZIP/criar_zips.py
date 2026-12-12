@@ -129,7 +129,7 @@ PACOTES = {
     'lenny': [('INSTALL/WIN/LENNY', 'WIN/LENNY'), ('ISO/LENNY', 'LENNY')],
     # Windows 95 por imagem de disco (SO.IMG em INSTALL/WIN/HH), mesmo modelo do Atmosfear
     'hunter': [('INSTALL/WIN/HH', 'WIN/HH'), ('ISO/HH', 'HH')],
-    'sanit': [('INSTALL/WIN/SANITARIUM', 'WIN/SANITARIUM'), ('ISO/SANITARIUM', 'SANIT')],
+    'sanit': [('INSTALL/WIN/SANITARIUM', 'WIN/SANITARIUM'), ('ISO/SANITARIUM', 'SANITARIUM')],
 }
 
 # ---- o que NÃO entra nos ZIPs -----------------------------------------------------------------
