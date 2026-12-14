@@ -15,7 +15,8 @@ uses
   Acesso in 'Acesso.pas',
   Login in 'Login.pas',
   RegistroWin in 'RegistroWin.pas',
-  Instalador in 'Instalador.pas';
+  Instalador in 'Instalador.pas',
+  Atualizador in 'Atualizador.pas';
 
 {$R *.res}
 
@@ -39,6 +40,10 @@ begin
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
   Application.Title := 'ML Launcher';
+
+  {ATUALIZACAO - 02/02}
+  if not VerificarAtualizacao then
+    Exit;
 
   {SPLASH - 03/04}
   frmSplash := TfrmSplash.Create(nil);
