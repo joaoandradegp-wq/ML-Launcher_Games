@@ -1,4 +1,6 @@
-<h1 align="center">🎮 ML Launcher Games</h1>
+<h1 align="center">
+  <img width="400" alt="ML Launcher Games Logo" src="https://github.com/user-attachments/assets/d47c03e9-ebfc-4b7f-ac3d-b9e31bc49a43" />
+</h1>
 
 <p align="center">
   Uma coleção de jogos clássicos, reunida em um só lugar.<br/>
