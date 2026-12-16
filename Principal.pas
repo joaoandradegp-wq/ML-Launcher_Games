@@ -4,7 +4,7 @@ interface
 
 uses
   System.SysUtils, System.Classes, System.Types, System.StrUtils, System.UITypes,
-  Winapi.Windows, Winapi.Messages,
+  Winapi.Windows, Winapi.Messages, Winapi.TlHelp32,
   Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls,
   Vcl.ComCtrls, Vcl.Menus,
   {LISTA INSTALADOS - 01/07}
@@ -25,7 +25,7 @@ type
   end;
 
   {BOTÃO INSTALAR - 01/05}
-  TTipoBotao = (tbJogar, tbInstalar);
+  TTipoBotao = (tbJogar, tbInstalar, tbParar);
 
   {BOTÃO STEAM - 02/11}
   { Botão estilo Steam (gradiente): verde com ícone de play (JOGAR) ou azul com ícone de download (INSTALAR). }
@@ -122,7 +122,17 @@ type
     FProcessoEsc: string;        // processo a encerrar (vazio = nenhum jogo marcado em execução)
     FEscPressionada: Boolean;
     FEscUltimo: UInt64;
+    {BOTÃO PARAR}
+    FTimerJogo: TTimer;
+    FJogoAtivo: Boolean;         // há um jogo em execução (botão em modo PARAR)
+    FProcessoJogo: string;       // nome extra a vigiar (Titulo.FecharComEsc; pode ser vazio)
     procedure TimerEscTimer(Sender: TObject);
+    {BOTÃO PARAR}
+    procedure TimerJogoTimer(Sender: TObject);
+    function ListarProcessosJogo(const NomeExtra: string): TArray<DWORD>;
+    procedure EntrarModoParar(const Processo: string);
+    procedure SairModoParar;
+    procedure PararJogo;
     procedure FecharJogoAtual;
     function S(Valor: Integer): Integer;
     procedure AjustarIcones;
@@ -333,9 +343,9 @@ begin
   else
   begin
     CorTexto := clWhite;
-    if FTipo = tbInstalar then
+    if FTipo in [tbInstalar, tbParar] then
     begin
-      // azul (INSTALAR)
+      // azul (INSTALAR / PARAR)
       if FDown then
       begin
         Esq := TColor(RGB(30, 150, 210));
@@ -386,7 +396,7 @@ begin
     Canvas.FillRect(Rect(X, 0, X + 1, H));
   end;
 
-  if FTipo = tbInstalar then
+  if FTipo in [tbInstalar, tbParar] then
   begin
     IconH := Round(H * 0.38);
     IconW := IconH;
@@ -428,6 +438,15 @@ begin
     Canvas.FillRect(Rect(L, T + Round(IconH * 0.60), L + Th, T + IconH));
     Canvas.FillRect(Rect(L + IconW - Th, T + Round(IconH * 0.60), L + IconW, T + IconH));
     Canvas.FillRect(Rect(L, T + IconH - Th, L + IconW, T + IconH));
+  end
+  else if FTipo = tbParar then
+  begin
+    // ícone X estilo Steam: duas barras diagonais de espessura uniforme, pontas cortadas retas
+    Th := Max(3, Round(IconW * 0.21));
+    Canvas.Polygon([Point(L + Th, T), Point(L + IconW, T + IconH - Th),
+                    Point(L + IconW - Th, T + IconH), Point(L, T + Th)]);
+    Canvas.Polygon([Point(L + IconW - Th, T), Point(L + IconW, T + Th),
+                    Point(L + Th, T + IconH), Point(L, T + IconH - Th)]);
   end
   else
     Canvas.Polygon([Point(L, T), Point(L, T + IconH), Point(L + IconW, T + IconH div 2)]);
@@ -473,6 +492,14 @@ var
 begin
   if FInstalando then
     Exit;
+  if FJogoAtivo then   // jogo em execução: botão vira PARAR
+  begin
+    btnJogar.Tipo := tbParar;
+    btnJogar.Caption := 'PARAR';
+    btnJogar.Enabled := not FOcupado;
+    AtualizarMenuExtras;
+    Exit;
+  end;
   TemMotor := (FTitulo <> nil) and (FTitulo.Motor <> nil);
   Instalado := TemMotor and (not FTitulo.TemOpcoes or cbOpcao.Visible) and
     FTitulo.Instalado(PastaJogos, EscolhaAtual);
@@ -808,6 +835,11 @@ begin
   FTimerEsc := TTimer.Create(Self);
   FTimerEsc.Interval := 30;
   FTimerEsc.OnTimer := TimerEscTimer;
+  {BOTÃO PARAR}
+  FTimerJogo := TTimer.Create(Self);
+  FTimerJogo.Enabled := False;
+  FTimerJogo.Interval := 500;
+  FTimerJogo.OnTimer := TimerJogoTimer;
 end;
 
 procedure TfrmPrincipal.FormDestroy(Sender: TObject);
@@ -959,7 +991,7 @@ end;
 
 procedure TfrmPrincipal.AlternarTitulo;
 begin
-  if FOcupado or (FTitulo = nil) or (FTitulo.Alternativo = nil) or (FSlot < 0) then
+  if FOcupado or FJogoAtivo or (FTitulo = nil) or (FTitulo.Alternativo = nil) or (FSlot < 0) then
     Exit;
   FCartoes[FSlot].Titulo := FTitulo.Alternativo;
   AplicarTitulo(FTitulo.Alternativo);
@@ -1196,7 +1228,7 @@ procedure TfrmPrincipal.pbPalcoMouseDown(Sender: TObject; Button: TMouseButton;
 var
   i: Integer;
 begin
-  if FOcupado or (Button <> mbLeft) then
+  if FOcupado or FJogoAtivo or (Button <> mbLeft) then
     Exit;
   i := CartaoEm(X, Y);
   if (i >= 0) and (i <> FSlot) then
@@ -1207,7 +1239,7 @@ end;
 
 procedure TfrmPrincipal.pbPalcoMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
 begin
-  if (TotalDeCards > 1) and (CartaoEm(X, Y) >= 0) then
+  if (TotalDeCards > 1) and not FJogoAtivo and (CartaoEm(X, Y) >= 0) then
     pbPalco.Cursor := crHandPoint
   else
     pbPalco.Cursor := crDefault;
@@ -1450,9 +1482,9 @@ end;
 procedure TfrmPrincipal.DefinirOcupado(Valor: Boolean);
 begin
   FOcupado := Valor;
-  lvJogos.Enabled := not Valor;
-  edtBusca.Enabled := not Valor;
-  cbOpcao.Enabled := not Valor;
+  lvJogos.Enabled := not (Valor or FJogoAtivo);   // jogo aberto: lista, busca e opção travadas
+  edtBusca.Enabled := not (Valor or FJogoAtivo);
+  cbOpcao.Enabled := not (Valor or FJogoAtivo);
   if Valor then
   begin
     {BOTÃO STEAM - 10/11}
@@ -1483,6 +1515,12 @@ var
   Voz: string;
   Antes, Depois: Integer;
 begin
+  {BOTÃO PARAR}
+  if btnJogar.Tipo = tbParar then
+  begin
+    PararJogo;
+    Exit;
+  end;
   Titulo := FTitulo;
   if (Titulo = nil) or (Titulo.Motor = nil) or FOcupado then
     Exit;
@@ -1538,7 +1576,10 @@ begin
             procedure
             begin
               if not GEncerrando then
+              begin
+                EntrarModoParar(Titulo.FecharComEsc);
                 DefinirOcupado(False);
+              end;
             end);
       end;
     end).Start;
@@ -1571,6 +1612,95 @@ begin
       FEscUltimo := Agora;
   end;
   FEscPressionada := Pressionada;
+end;
+
+{BOTÃO PARAR}
+{ Processos do jogo em execução: (1) filhos diretos deste launcher (DOSBox, ScummVM, .exe...),
+  qualquer que seja o motor; (2) o processo NomeExtra (Titulo.FecharComEsc), se informado. }
+function TfrmPrincipal.ListarProcessosJogo(const NomeExtra: string): TArray<DWORD>;
+var
+  Snap: THandle;
+  PE: TProcessEntry32;
+  Meu: DWORD;
+  Alvo: string;
+  Lista: TList<DWORD>;
+begin
+  Meu := GetCurrentProcessId;
+  Alvo := NomeExtra;
+  if (Alvo <> '') and (ExtractFileExt(Alvo) = '') then
+    Alvo := Alvo + '.exe';
+  Lista := TList<DWORD>.Create;
+  try
+    Snap := CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if Snap <> INVALID_HANDLE_VALUE then
+    try
+      PE.dwSize := SizeOf(PE);
+      if Process32First(Snap, PE) then
+        repeat
+          if PE.th32ProcessID = Meu then
+            Continue;
+          if SameText(PE.szExeFile, 'taskkill.exe') or SameText(PE.szExeFile, 'conhost.exe') then
+            Continue;
+          if (PE.th32ParentProcessID = Meu) or
+             ((Alvo <> '') and SameText(PE.szExeFile, Alvo)) then
+            Lista.Add(PE.th32ProcessID);
+        until not Process32Next(Snap, PE);
+    finally
+      CloseHandle(Snap);
+    end;
+    Result := Lista.ToArray;
+  finally
+    Lista.Free;
+  end;
+end;
+
+procedure TfrmPrincipal.EntrarModoParar(const Processo: string);
+begin
+  FProcessoJogo := Processo;
+  if Length(ListarProcessosJogo(Processo)) = 0 then   // nada rodando: continua como JOGAR
+    Exit;
+  FJogoAtivo := True;
+  FTimerJogo.Enabled := True;
+end;
+
+procedure TfrmPrincipal.SairModoParar;
+begin
+  FTimerJogo.Enabled := False;
+  FJogoAtivo := False;
+  FProcessoJogo := '';
+  FProcessoEsc := '';
+  FEscUltimo := 0;
+  lvJogos.Enabled := not FOcupado;   // destrava lista, busca e opção
+  edtBusca.Enabled := not FOcupado;
+  cbOpcao.Enabled := not FOcupado;
+  AtualizarBotaoJogar;   // volta para JOGAR
+end;
+
+procedure TfrmPrincipal.TimerJogoTimer(Sender: TObject);
+begin
+  if not FJogoAtivo then
+  begin
+    FTimerJogo.Enabled := False;
+    Exit;
+  end;
+  if Length(ListarProcessosJogo(FProcessoJogo)) = 0 then
+    SairModoParar;   // jogo fechado (pelo PARAR, pelo ESC duplo ou normalmente)
+end;
+
+procedure TfrmPrincipal.PararJogo;
+var
+  Pids: TArray<DWORD>;
+  Args: string;
+  Pid: DWORD;
+begin
+  Pids := ListarProcessosJogo(FProcessoJogo);
+  if Length(Pids) = 0 then
+    Exit;
+  Args := '/F /T';
+  for Pid in Pids do
+    Args := Args + ' /PID ' + IntToStr(Pid);
+  ShellExecute(0, 'open', 'taskkill', PChar(Args), nil, SW_HIDE);
+  // o TimerJogo percebe que o processo sumiu e devolve o botão para JOGAR
 end;
 
 procedure TfrmPrincipal.FecharJogoAtual;
@@ -1660,7 +1790,7 @@ end;
 {DESLOGAR - 04/04}
 procedure TfrmPrincipal.mnuDeslogarClick(Sender: TObject);
 begin
-  if FOcupado then
+  if FOcupado or FJogoAtivo then
     Exit;
   if MessageBox(Handle, 'Deslogar e entrar com outro usuário?',
     PChar(Application.Title), MB_ICONQUESTION or MB_YESNO) <> IDYES then

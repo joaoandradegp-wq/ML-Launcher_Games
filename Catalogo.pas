@@ -582,7 +582,7 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('necro', 'JOGAR');
   T.Capa := 'necro_logo';
-  T.Motor := TMotorExe.Create('INSTALL\NECRO\NECRO95.exe', 'NECRO');
+  T.Motor := TMotorExe.Create('INSTALL\NECRO\NECRO95.exe', 'INSTALL\NECRO');
   //------------------------------------------------------------
 
   {STREET ROD}
