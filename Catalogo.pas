@@ -62,14 +62,8 @@ T.Capa := Logo;
 T.EsperaAntes := EsperaAntes;
 T.Motor := TMotorScummVM.Create(Pasta, IdScummVM);
 
-   if (Id = 'ft') then
-   T.CapaEscala := 1.2;
-
-   if (Id = 'dig')  then
-   T.CapaEscala := 0.3;
-
-   if (Id = 'loom')  then
-   T.CapaEscala := 0.8;
+   //if (Id = 'ft') then
+   //T.CapaEscala := 1.2;
 
 end;
 
@@ -438,7 +432,6 @@ begin
   J.Voz := 'BIN\WAV\ody_voice.wav';
   T := J.NovoTitulo('ody', 'JOGAR');
   T.Capa := 'ody_logo';
-  T.CapaEscala := 0.3;
   T.Motor := DosBoxAudio22k(TMotorDosBox.Create(CONF_PADRAO, 'twinsen_dosbox.conf'))
     .Linhas(['@ECHO OFF',
              'mount c "{APP}INSTALL\TWINSEN"',
@@ -884,7 +877,6 @@ begin
   //------------------------------------------------------------
   T := J.NovoTitulo('arcade', 'JOGAR');
   T.Capa := 'arcade_logo';
-  T.CapaEscala := 0.3;
   T.Motor := TMotorDosBox.Create(CONF_PADRAO, 'arcade_dosbox.conf')
     .Ajuste('fullscreen'    ,'true')
     .Ajuste('fullresolution','original')
