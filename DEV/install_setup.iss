@@ -10,8 +10,8 @@ AppPublisherURL=http://phobosfreeware.blogspot.com.br
 AppSupportURL=http://phobosfreeware.blogspot.com.br
 AppUpdatesURL=http://phobosfreeware.blogspot.com.br
 
-; Instala√ß√£o por usu√°rio, sem necessidade de administrador
-DefaultDirName={localappdata}\Programs\JMBA Softwares\ML Launcher
+; InstalaÁ„o por usu·rio, sem necessidade de administrador
+DefaultDirName=C:\JMBA Softwares\ML Launcher
 DefaultGroupName=ML Launcher
 PrivilegesRequired=lowest
 
@@ -21,7 +21,7 @@ DisableProgramGroupPage=yes
 OutputDir=D:\
 OutputBaseFilename=MLL_Setup_1.0
 
-SetupIconFile=D:\GitHUB\ML-Launcher_Games\MLLauncher_Icon.ico
+SetupIconFile=D:\ML\BIN\MLLauncher_Icon.ico
 
 Compression=lzma2
 SolidCompression=yes
