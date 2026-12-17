@@ -105,7 +105,7 @@ A ideia é simples: encontrar um jogo, escolher sua versão, instalar quando nec
 ## 📸 Preview
 
 <p align="center">
-<img src="./DEV/preview.gif" width="500" alt="Preview">
+<img src="./DEV/preview.gif" width="600" alt="Preview">
 </p>
 
 ---
